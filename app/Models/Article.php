@@ -1,0 +1,210 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+
+class Article extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'category_id',
+        'title',
+        'slug',
+        'content',
+        'excerpt',
+        'featured_image_url',
+        'status',
+        'published_at',
+        'is_featured',
+        'is_popular',
+        'is_trending',
+        'display_priority',
+        'views_count',
+    ];
+
+    protected $casts = [
+        'published_at' => 'datetime',
+    ];
+
+    /**
+     * Boot the model.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($article) {
+            if (empty($article->slug)) {
+                $article->slug = Str::slug($article->title);
+            }
+        });
+
+        static::updating(function ($article) {
+            if ($article->isDirty('title') && empty($article->slug)) {
+                $article->slug = Str::slug($article->title);
+            }
+        });
+    }
+
+    /**
+     * Get the user that owns the article.
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the category that owns the article.
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * The tags that belong to the article.
+     */
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Get the analytics for the article.
+     */
+    public function analytics()
+    {
+        return $this->hasMany(Analytics::class);
+    }
+
+    /**
+     * Scope for published articles.
+     */
+    public function scopePublished($query)
+    {
+        return $query->where('status', 'published')
+                    ->whereNotNull('published_at')
+                    ->where('published_at', '<=', now());
+    }
+
+    /**
+     * Scope for featured articles.
+     */
+    public function scopeFeatured($query)
+    {
+        return $query->where('is_featured', true);
+    }
+
+    /**
+     * Scope for popular articles.
+     */
+    public function scopePopular($query)
+    {
+        return $query->where('is_popular', true);
+    }
+
+    /**
+     * Scope for trending articles.
+     */
+    public function scopeTrending($query)
+    {
+        return $query->where('is_trending', true);
+    }
+
+    /**
+     * Scope for ordered by priority.
+     */
+    public function scopeByPriority($query)
+    {
+        return $query->orderBy('display_priority', 'desc')
+                    ->orderBy('published_at', 'desc');
+    }
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
+    /**
+     * Get view count for this article.
+     */
+    public function getViewCountAttribute()
+    {
+        return $this->analytics()->count();
+    }
+
+    /**
+     * Get the full URL for featured image.
+     */
+    public function getFeaturedImageUrlAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+        
+        // If it's already a full URL, return as is (for backward compatibility)
+        if (str_starts_with($value, 'http')) {
+            return $value;
+        }
+        
+        // If it starts with storage/, remove it to avoid double prefixing
+        if (str_starts_with($value, 'storage/')) {
+            $value = substr($value, 8);
+        }
+        
+        // Only return storage URL if file actually exists
+        if (Storage::disk('public')->exists($value)) {
+            return asset('storage/' . $value);
+        }
+        
+        // Return null if file doesn't exist - let templates handle fallback
+        return null;
+    }
+
+    /**
+     * Check if the featured image file exists in storage.
+     */
+    public function hasValidImageAttribute()
+    {
+        if (empty($this->getAttributes()['featured_image_url'])) {
+            return false;
+        }
+
+        $rawValue = $this->getAttributes()['featured_image_url'];
+        
+        // Skip validation for external URLs
+        if (str_starts_with($rawValue, 'http')) {
+            return true;
+        }
+        
+        // Check if file exists in storage
+        return Storage::disk('public')->exists($rawValue);
+    }
+
+    /**
+     * Get a static placeholder image URL.
+     */
+    public function getImagePlaceholderAttribute()
+    {
+        // Use a static placeholder that doesn't change on refresh
+        return 'https://via.placeholder.com/800x400/3B82F6/FFFFFF?text=' . urlencode('No Image');
+    }
+
+    /**
+     * Get a small static placeholder image URL for thumbnails.
+     */
+    public function getSmallImagePlaceholderAttribute()
+    {
+        return 'https://via.placeholder.com/200x150/3B82F6/FFFFFF?text=' . urlencode('No Image');
+    }
+}

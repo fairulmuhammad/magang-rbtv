@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Page Tests</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        .test-pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .test-fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body class="p-8">
+    <h1 class="text-2xl font-bold mb-6">Article Page Component Tests</h1>
+
+    <div id="test-results"></div>
+
+    <script>
+        // Simple test framework
+        const tests = [];
+        const testResults = document.getElementById('test-results');
+
+        function test(description, testFn) {
+            tests.push({ description, testFn });
+        }
+
+        function expect(actual) {
+            return {
+                toBe: (expected) => actual === expected,
+                toContain: (expected) => actual.includes(expected),
+                toExist: () => actual !== null && actual !== undefined,
+                toHaveClass: (className) => actual && actual.classList && actual.classList.contains(className)
+            };
+        }
+
+        function runTests() {
+            tests.forEach(({ description, testFn }) => {
+                try {
+                    const result = testFn();
+                    if (result) {
+                        addTestResult(description, true);
+                    } else {
+                        addTestResult(description, false);
+                    }
+                } catch (error) {
+                    addTestResult(description, false, error.message);
+                }
+            });
+        }
+
+        function addTestResult(description, passed, error = '') {
+            const div = document.createElement('div');
+            div.className = `test-result ${passed ? 'test-pass' : 'test-fail'}`;
+            div.innerHTML = `
+                <strong>${passed ? '✓' : '✗'} ${description}</strong>
+                ${error ? `<br><small>Error: ${error}</small>` : ''}
+            `;
+            testResults.appendChild(div);
+        }
+
+        // Load the article page in an iframe for testing
+        const iframe = document.createElement('iframe');
+        iframe.src = 'article-page.html';
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+
+        iframe.onload = function() {
+            const doc = iframe.contentDocument;
+
+            // Test cases
+            test('Header exists and has correct structure', () => {
+                const header = doc.querySelector('header');
+                return expect(header).toExist();
+            });
+
+            test('Logo text is present', () => {
+                const logo = doc.querySelector('h1');
+                return expect(logo.textContent).toContain('Kabar Jogja');
+            });
+
+            test('Search bar exists', () => {
+                const searchBar = doc.querySelector('input, [class*="Cari berita"]');
+                return expect(searchBar).toExist();
+            });
+
+            test('Login button exists', () => {
+                const loginButton = doc.querySelector('button');
+                return expect(loginButton).toExist();
+            });
+
+            test('Navigation menu exists', () => {
+                const nav = doc.querySelector('nav');
+                return expect(nav).toExist();
+            });
+
+            test('Main article title exists', () => {
+                const title = doc.querySelector('h1');
+                return expect(title).toExist();
+            });
+
+            test('Article content exists', () => {
+                const article = doc.querySelector('article');
+                return expect(article).toExist();
+            });
+
+            test('Sidebar exists', () => {
+                const sidebar = doc.querySelector('aside');
+                return expect(sidebar).toExist();
+            });
+
+            test('Popular articles section exists', () => {
+                const popular = doc.querySelector('[class*="TERPOPULER"]');
+                return expect(popular).toExist();
+            });
+
+            test('Related articles section exists', () => {
+                const related = doc.querySelector('[class*="TERKAIT"]');
+                return expect(related).toExist();
+            });
+
+            test('Footer exists', () => {
+                const footer = doc.querySelector('footer');
+                return expect(footer).toExist();
+            });
+
+            test('Article tags exist', () => {
+                const tags = doc.querySelector('[class*="Tags"]');
+                return expect(tags).toExist();
+            });
+
+            test('Article image exists', () => {
+                const image = doc.querySelector('article img');
+                return expect(image).toExist();
+            });
+
+            test('Article meta information exists', () => {
+                const meta = doc.querySelector('time');
+                return expect(meta).toExist();
+            });
+
+            test('Other articles section exists', () => {
+                const otherArticles = doc.querySelector('[class*="LAINNYA"]');
+                return expect(otherArticles).toExist();
+            });
+
+            test('Responsive classes are applied', () => {
+                const responsiveElement = doc.querySelector('[class*="max-md:"]');
+                return expect(responsiveElement).toExist();
+            });
+
+            test('Tailwind classes are applied', () => {
+                const tailwindElement = doc.querySelector('[class*="flex"]');
+                return expect(tailwindElement).toExist();
+            });
+
+            test('Yellow accent color is used', () => {
+                const yellowElement = doc.querySelector('[class*="yellow-600"]');
+                return expect(yellowElement).toExist();
+            });
+
+            test('Indigo text color is used', () => {
+                const indigoElement = doc.querySelector('[class*="indigo-900"]');
+                return expect(indigoElement).toExist();
+            });
+
+            test('Semantic HTML elements are used', () => {
+                const semanticElements = [
+                    doc.querySelector('header'),
+                    doc.querySelector('nav'),
+                    doc.querySelector('main'),
+                    doc.querySelector('article'),
+                    doc.querySelector('aside'),
+                    doc.querySelector('footer')
+                ];
+                return semanticElements.every(el => expect(el).toExist());
+            });
+
+            runTests();
+        };
+    </script>
+</body>
+</html>
