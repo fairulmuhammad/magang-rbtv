@@ -1,10 +1,218 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📰 Kabar Jogja - News Portal
+
+A comprehensive news portal built with Laravel and Filament admin panel, designed for RBTV (Radio Republik Televisi) internship project.
+
+![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=flat&logo=laravel)
+![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat&logo=php)
+![Filament](https://img.shields.io/badge/Filament-3.x-FFAA00?style=flat)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-06B6D4?style=flat&logo=tailwindcss)
+
+## ✨ Features
+
+### 🎯 Frontend Features
+- **Responsive Design** - Mobile-first responsive layout
+- **Article Display System** - Featured, popular, and trending sections
+- **Advanced Search** - Multi-field search with suggestions
+- **Category Navigation** - Dynamic category-based navigation
+- **Tag System** - Article tagging and tag-based filtering
+- **Social Sharing** - Facebook, Twitter, WhatsApp integration
+- **Image Optimization** - Automatic image fallbacks and optimization
+
+### ⚡ Admin Panel (Filament)
+- **Complete Article Management** - CRUD operations with rich editor
+- **Category Management** - Color-coded categories with article counts
+- **Tag Management** - Tag system with usage analytics
+- **User Management** - Role-based user administration
+- **Content Control** - Featured/Popular/Trending article flags
+- **Priority System** - Display priority management (0-100)
+- **Analytics Integration** - View tracking and performance metrics
+
+### 🔧 Technical Features
+- **Admin-Controlled Display** - Toggle featured, popular, trending sections
+- **Smart Fallbacks** - Graceful handling of missing data/images
+- **SEO Optimized** - Meta tags, Open Graph, Twitter Cards
+- **Performance Optimized** - Query optimization and caching
+- **Modern Tech Stack** - Laravel 11, Filament 3, TailwindCSS
+
+## 🚀 Installation
+
+### Prerequisites
+- PHP 8.2 or higher
+- Composer
+- Node.js & NPM
+- MySQL/MariaDB
+- Git
+
+### Setup Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/fairulmuhammad/magang-rbtv.git
+   cd magang-rbtv
+   ```
+
+2. **Install PHP dependencies**
+   ```bash
+   composer install
+   ```
+
+3. **Install Node dependencies**
+   ```bash
+   npm install
+   ```
+
+4. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+5. **Configure database**
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=magang_rbtv
+   DB_USERNAME=your_username
+   DB_PASSWORD=your_password
+   ```
+
+6. **Run migrations and seeders**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+7. **Create storage symlink**
+   ```bash
+   php artisan storage:link
+   ```
+
+8. **Build assets**
+   ```bash
+   npm run build
+   ```
+
+9. **Start development server**
+   ```bash
+   php artisan serve
+   ```
+
+## 👤 Default Admin Access
+
+After running seeders, use these credentials:
+- **Email**: `admin@example.com`
+- **Password**: `password`
+- **Admin URL**: `/admin`
+
+## 📋 Project Structure
+
+```
+├── 📁 app/
+│   ├── 📁 Filament/Resources/     # Filament admin resources
+│   │   ├── 📁 Articles/           # Article management
+│   │   ├── 📁 Categories/         # Category management  
+│   │   ├── 📁 Tags/              # Tag management
+│   │   └── 📁 Users/             # User management
+│   ├── 📁 Http/Controllers/       # Application controllers
+│   └── 📁 Models/                # Eloquent models
+├── 📁 resources/
+│   ├── 📁 views/pages/           # Frontend pages
+│   └── 📁 css/                   # Stylesheets
+├── 📁 database/
+│   ├── 📁 migrations/            # Database schema
+│   └── 📁 seeders/               # Sample data
+└── 📁 routes/                    # Application routes
+```
+
+## 🎨 Key Components
+
+### Frontend Pages
+- **Homepage** (`/`) - Main news portal with sections
+- **Article Detail** (`/article/{slug}`) - Individual article pages  
+- **Category Archive** (`/category/{slug}`) - Category-filtered articles
+- **Search Results** (`/search`) - Search functionality
+- **Tag Archive** (`/tag/{slug}`) - Tag-filtered articles
+
+### Admin Resources
+- **Articles** - Full CRUD with priority and display controls
+- **Categories** - Manage news categories with colors
+- **Tags** - Tag management with usage analytics
+- **Users** - User administration and roles
+- **Analytics** - Content performance tracking
+
+## 🔧 Configuration
+
+### Admin Control Features
+Configure content display through Filament admin:
+
+1. **Featured Articles** - Mark articles for hero section
+2. **Popular Articles** - Control popular sidebar content
+3. **Trending Articles** - Manage trending content sections
+4. **Display Priority** - Set article display order (0-100)
+5. **Category Management** - Organize content by topics
+6. **Tag System** - Enhanced content categorization
+
+### Environment Variables
+```env
+# Application
+APP_NAME="Kabar Jogja"
+APP_ENV=local
+APP_DEBUG=true
+
+# Database
+DB_DATABASE=magang_rbtv
+
+# File Storage
+FILESYSTEM_DISK=public
+```
+
+## 🌟 Highlights
+
+### Modern Admin Experience
+- **Intuitive Interface** - Clean, modern Filament admin panel
+- **Visual Indicators** - Color-coded status and priority systems
+- **Bulk Operations** - Efficient content management workflows
+- **Real-time Updates** - Live preview and instant feedback
+
+### Content Management
+- **WYSIWYG Editor** - Rich text editing with media embedding
+- **Image Management** - Drag-and-drop uploads with optimization
+- **SEO Tools** - Built-in meta tags and social media integration
+- **Content Scheduling** - Publish date management
+
+### Performance Features
+- **Query Optimization** - Efficient database queries with eager loading
+- **Image Optimization** - Automatic resizing and fallback handling
+- **Caching Strategy** - Smart caching for improved performance
+- **Responsive Design** - Mobile-optimized layouts
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👨‍💻 Developer
+
+**Fairul Muhammad**
+- GitHub: [@fairulmuhammad](https://github.com/fairulmuhammad)
+- Project: [magang-rbtv](https://github.com/fairulmuhammad/magang-rbtv)
+
+## 🏢 Organization
+
+**RBTV (Radio Republik Televisi)**  
+Internship Project - News Portal Development
+
+---
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <i>Built with ❤️ during internship at RBTV</i>
 </p>
 
 ## About Laravel
