@@ -89,6 +89,18 @@ class ArticlesTable
                 \Filament\Tables\Filters\SelectFilter::make('category')
                     ->relationship('category', 'name'),
                     
+                \Filament\Tables\Filters\TernaryFilter::make('is_featured')
+                    ->label('Featured Articles')
+                    ->placeholder('All articles')
+                    ->trueLabel('Featured only')
+                    ->falseLabel('Non-featured only'),
+                    
+                \Filament\Tables\Filters\TernaryFilter::make('is_popular')
+                    ->label('Popular Articles')
+                    ->placeholder('All articles')
+                    ->trueLabel('Popular only')
+                    ->falseLabel('Non-popular only'),
+                    
                 \Filament\Tables\Filters\Filter::make('published_at')
                     ->form([
                         \Filament\Forms\Components\DatePicker::make('published_from'),
@@ -112,6 +124,21 @@ class ArticlesTable
                         ->icon('heroicon-o-eye')
                         ->action(fn ($records) => $records->each->update(['status' => 'published', 'published_at' => now()]))
                         ->color('success'),
+                    BulkAction::make('feature')
+                        ->label('Mark as Featured')
+                        ->icon('heroicon-o-star')
+                        ->action(fn ($records) => $records->each->update(['is_featured' => true]))
+                        ->color('warning'),
+                    BulkAction::make('unfeature')
+                        ->label('Remove from Featured')
+                        ->icon('heroicon-o-star')
+                        ->action(fn ($records) => $records->each->update(['is_featured' => false]))
+                        ->color('gray'),
+                    BulkAction::make('mark_popular')
+                        ->label('Mark as Popular')
+                        ->icon('heroicon-o-fire')
+                        ->action(fn ($records) => $records->each->update(['is_popular' => true]))
+                        ->color('danger'),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');

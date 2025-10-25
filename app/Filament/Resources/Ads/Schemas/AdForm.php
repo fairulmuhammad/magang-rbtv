@@ -14,24 +14,46 @@ class AdForm
         return $schema
             ->components([
                 TextInput::make('title')
-                    ->required(),
+                    ->label('Ad Title')
+                    ->required()
+                    ->maxLength(255)
+                    ->placeholder('Enter advertisement title'),
+                    
                 FileUpload::make('image_url')
+                    ->label('Ad Image')
                     ->image()
-                    ->required(),
+                    ->directory('ads')
+                    ->disk('public')
+                    ->visibility('public')
+                    ->acceptedFileTypes(['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'])
+                    ->maxSize(5120) // 5MB max
+                    ->imagePreviewHeight('200')
+                    ->loadingIndicatorPosition('center')
+                    ->panelAspectRatio('16:9')
+                    ->panelLayout('integrated')
+                    ->removeUploadedFileButtonPosition('top-right')
+                    ->uploadButtonPosition('center')
+                    ->required()
+                    ->helperText('Upload an image for your advertisement. Max size: 5MB. Supported: JPG, PNG, GIF, WebP'),
+                    
                 TextInput::make('link_url')
-                    ->required(),
+                    ->label('Link URL')
+                    ->url()
+                    ->required()
+                    ->placeholder('https://example.com')
+                    ->helperText('Where users will be redirected when they click the ad'),
                 Select::make('position')
-                    ->options([
-            'header' => 'Header',
-            'sidebar' => 'Sidebar',
-            'footer' => 'Footer',
-            'inline_content' => 'Inline content',
-        ])
-                    ->required(),
+                    ->label('Ad Position')
+                    ->options(\App\Models\Ad::getPositions())
+                    ->required()
+                    ->helperText('Choose where this ad will be displayed on the website'),
+                    
                 Select::make('status')
-                    ->options(['active' => 'Active', 'inactive' => 'Inactive'])
+                    ->label('Status')
+                    ->options(\App\Models\Ad::getStatuses())
                     ->default('active')
-                    ->required(),
+                    ->required()
+                    ->helperText('Control whether this ad is currently displayed to visitors'),
             ]);
     }
 }

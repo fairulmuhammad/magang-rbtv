@@ -43,6 +43,11 @@ class Article extends Model
             if (empty($article->slug)) {
                 $article->slug = Str::slug($article->title);
             }
+            
+            // Ensure user_id is set if not provided
+            if (empty($article->user_id) && auth()->check()) {
+                $article->user_id = auth()->id();
+            }
         });
 
         static::updating(function ($article) {

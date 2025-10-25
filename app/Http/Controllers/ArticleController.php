@@ -31,6 +31,7 @@ class ArticleController extends Controller
             ->with(['category', 'user'])
             ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
+            ->orderBy('published_at', 'desc')
             ->take(4)
             ->get();
 
@@ -38,13 +39,18 @@ class ArticleController extends Controller
             ->orderBy('name')
             ->get();
 
+        // Get popular articles ordered by view count
         $popularArticles = Article::published()
             ->with(['category', 'user'])
+            ->orderBy('view_count', 'desc')
             ->take(5)
             ->get();
 
+        // Get latest articles different from current article
         $latestArticles = Article::published()
             ->with(['category', 'user'])
+            ->where('id', '!=', $article->id)
+            ->orderBy('published_at', 'desc')
             ->take(5)
             ->get();
 

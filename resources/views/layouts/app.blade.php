@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja' }}</title>
+    <title>@yield('title', $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja')</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="{{ $description ?? 'Portal berita terkini Jogja dan sekitarnya. Dapatkan informasi politik, olahraga, teknologi, budaya, ekonomi, dan kesehatan dari RBTV Jogja.' }}">
     <meta name="keywords" content="{{ $keywords ?? 'berita jogja, rbtv, portal berita, jogja news, yogyakarta' }}">
+    
+    @yield('meta')
     
     <!-- Open Graph Tags -->
     <meta property="og:title" content="{{ $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja' }}">
@@ -39,16 +41,15 @@
     </div>
     @endif
 
-    <!-- Header -->
-    <header class="bg-white shadow-md sticky top-0 z-50">
-        <!-- Header Ads -->
-        <div class="bg-gray-100 py-2">
-            <div class="container mx-auto px-4">
-                <x-ad-banner position="header" />
-            </div>
+    <!-- Header Ads (Outside Sticky) -->
+    <div class="bg-gray-100 py-2 border-b">
+        <div class="container mx-auto px-4">
+            <x-ad-banner position="header" />
         </div>
-        
-        <!-- Navigation -->
+    </div>
+
+    <!-- Header Navigation (Sticky) -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
         <nav class="container mx-auto px-4 py-4">
             <div class="flex items-center justify-between">
                 <!-- Logo -->
@@ -122,28 +123,34 @@
     </header>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 py-8">
-        <div class="flex flex-col lg:flex-row gap-8">
-            <!-- Content Area -->
-            <div class="flex-1">
-                {{ $slot }}
+    @hasSection('content')
+        @yield('content')
+    @else
+        <main class="container mx-auto px-4 py-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Content Area -->
+                <div class="flex-1">
+                    {{ $slot ?? '' }}
+                </div>
+                
+                <!-- Sidebar -->
+                <aside class="lg:w-80">
+                    <x-sidebar />
+                </aside>
             </div>
-            
-            <!-- Sidebar -->
-            <aside class="lg:w-80">
-                <x-sidebar />
-            </aside>
+        </main>
+    @endif
+
+    <!-- Footer Ads (Before Footer) -->
+    <div class="bg-gray-100 py-4 border-t">
+        <div class="container mx-auto px-4">
+            <x-ad-banner position="footer" />
         </div>
-    </main>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-800 text-white py-8">
         <div class="container mx-auto px-4">
-            <!-- Footer Ads -->
-            <div class="mb-8">
-                <x-ad-banner position="footer" />
-            </div>
-            
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- About -->
                 <div>

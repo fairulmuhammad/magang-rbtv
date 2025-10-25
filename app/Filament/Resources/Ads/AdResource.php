@@ -18,9 +18,15 @@ class AdResource extends Resource
 {
     protected static ?string $model = Ad::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-megaphone';
 
-    protected static ?string $recordTitleAttribute = 'Ads';
+    protected static ?string $navigationLabel = 'Advertisements';
+    
+    protected static ?string $modelLabel = 'Advertisement';
+    
+    protected static ?string $pluralModelLabel = 'Advertisements';
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema
     {

@@ -75,7 +75,9 @@ class ArticleForm
                     ->relationship('user', 'name')
                     ->required()
                     ->default(fn () => \Illuminate\Support\Facades\Auth::id())
-                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()?->role !== 'admin'),
+                    ->hidden(fn () => !\Illuminate\Support\Facades\Auth::user()->isAdmin())
+                    ->disabled(fn () => !\Illuminate\Support\Facades\Auth::user()->isAdmin())
+                    ->dehydrated(),
                     
                 \Filament\Forms\Components\Select::make('status')
                     ->options([
@@ -84,7 +86,8 @@ class ArticleForm
                         'archived' => 'Archived',
                     ])
                     ->required()
-                    ->default('draft'),
+                    ->default('draft')
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
                     
                 \Filament\Forms\Components\DateTimePicker::make('published_at')
                     ->label('Publish Date')
@@ -92,11 +95,13 @@ class ArticleForm
 
                 \Filament\Forms\Components\Toggle::make('is_featured')
                     ->label('Featured Article')
-                    ->helperText('Show in main featured section'),
+                    ->helperText('Show in main featured section')
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
                     
                 \Filament\Forms\Components\Toggle::make('is_popular')
                     ->label('Popular Article')
-                    ->helperText('Show in popular section'),
+                    ->helperText('Show in popular section')
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
                     
                 \Filament\Forms\Components\Toggle::make('is_trending')
                     ->label('Trending Article')
@@ -106,7 +111,8 @@ class ArticleForm
                     ->label('Display Priority')
                     ->numeric()
                     ->default(0)
-                    ->helperText('Higher number = higher priority (0-100)'),
+                    ->helperText('Higher number = higher priority (0-100)')
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
                     
                 \Filament\Forms\Components\Select::make('tags')
                     ->relationship('tags', 'name')

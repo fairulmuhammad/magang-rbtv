@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Kabar Jogja - Portal Berita Terpercaya</title>
     
     <!-- SEO Meta Tags -->
@@ -16,8 +17,9 @@
             theme: {
                 extend: {
                     colors: {
-                        'navy': '#1e3a8a',
-                        'gold': '#d97706'
+                        'navy': '#3b82f6',
+                        'gold': '#f59e0b',
+                        'primary-blue': '#4f46e5'
                     }
                 }
             }
@@ -25,409 +27,417 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-white">
-    <div class="flex overflow-hidden flex-col bg-white">
-        <!-- Header -->
-        <header class="bg-white shadow-sm">
-            <div class="container mx-auto px-4 py-4">
-                <div class="flex justify-between items-center">
-                    <!-- Logo -->
-                    <div class="flex-shrink-0">
-                        <h1 class="text-3xl font-bold text-gray-900">Kabar Jogja</h1>
-                    </div>
+<body class="bg-gray-50">
+    <!-- Header with Blue Background -->
+    <header class="bg-white text-blue">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold">Kabar Jogja</h1>
+                </div>
 
-                    <!-- Search Bar -->
-                    <div class="flex-1 max-w-md mx-8">
-                        <form action="{{ route('search') }}" method="GET" class="flex">
-                            <input type="text" name="q" placeholder="Cari berita" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <button type="submit" class="px-4 py-2 bg-amber-400 text-white rounded-r-lg hover:bg-amber-500 transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                </svg>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Login Button -->
-                    <div class="flex-shrink-0">
-                        <button class="px-6 py-2 bg-yellow-600 text-white font-bold rounded-lg hover:bg-yellow-700 transition-colors">
-                            Login
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-md mx-8">
+                    <form action="{{ route('search') }}" method="GET" class="flex">
+                        <input type="text" name="q" placeholder="Cari berita" 
+                               class="flex-1 px-4 py-2 text-gray-900 rounded-l-lg border-0 focus:outline-none focus:ring-2 focus:ring-gold">
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-r-lg transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
                         </button>
-                    </div>
+                    </form>
+                </div>
+
+                <!-- Login Button -->
+                <div>
+                    <a href="{{ route('filament.admin.auth.login') }}" 
+                       class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors">
+                        Login
+                    </a>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <!-- Navigation Categories -->
-        <nav class="bg-gradient-to-r from-blue-600 to-yellow-500">
-            <div class="container mx-auto px-4">
-                <div class="flex justify-center items-center space-x-1 py-3 overflow-x-auto">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-center items-center">
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex space-x-8 py-3">
                     @if($categories->count() > 0)
-                        @foreach($categories->take(7) as $category)
-                        <a href="{{ route('category.show', $category->slug) }}" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            {{ $category->name }}
-                        </a>
+                        @foreach($categories->take(6) as $category)
+                            <a href="{{ route('category.show', $category->slug) }}" 
+                               class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">
+                                {{ $category->name }}
+                            </a>
                         @endforeach
                     @else
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Politik
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Hukum
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Ekonomi
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Lingkungan
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Olahraga
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Info Publik
-                        </a>
-                        <a href="#" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-white hover:bg-opacity-20 transition-colors rounded whitespace-nowrap">
-                            Lifestyle
-                        </a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Politik</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Hukum</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Ekonomi</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Lingkungan</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Olahraga</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Info Publik</a>
+                        <a href="#" class="text-white hover:text-gold font-medium transition-colors px-4 py-2 rounded">Lifestyle</a>
                     @endif
                 </div>
-            </div>
-        </nav>
-
-        <!-- Main Content Area -->
-        <main class="container mx-auto px-4 py-8">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Left Column - Main Content -->
-                <section class="lg:col-span-2">
-                    <div class="flex flex-col w-full max-md:mt-5 max-md:max-w-full">
-                        <!-- Featured Article -->
-                        @if($featuredArticles->count() > 0)
-                            @php $mainArticle = $featuredArticles->first() @endphp
-                            <article class="relative mb-6 bg-white rounded-lg overflow-hidden shadow-lg">
-                                <a href="{{ route('article.show', $mainArticle->slug) }}" class="block">
-                                    @if($mainArticle->featured_image_url)
-                                        <img src="{{ $mainArticle->featured_image_url }}" class="w-full h-80 object-cover" alt="{{ $mainArticle->title }}" onerror="this.src='{{ $mainArticle->image_placeholder }}'; this.onerror=null;">
-                                    @else
-                                        <img src="https://images.unsplash.com/photo-1541872705-1f73c6400ec9?w=800&h=400&fit=crop&crop=center" class="w-full h-80 object-cover" alt="Featured news">
-                                    @endif
-                                    <!-- Overlay -->
-                                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6">
-                                        <div class="text-white">
-                                            <h2 class="text-2xl font-bold mb-2 leading-tight">
-                                                {{ $mainArticle->title }}
-                                            </h2>
-                                            <p class="text-sm opacity-90">
-                                                {{ $mainArticle->category->name ?? 'Politik' }} | {{ $mainArticle->published_at ? $mainArticle->published_at->diffForHumans() : '7 menit yang lalu' }}
-                                            </p>
-                                        </div>
-                                    </div>
+                
+                <!-- Mobile Navigation Toggle -->
+                <div class="md:hidden flex justify-center py-3">
+                    <button id="mobile-nav-toggle" class="text-white hover:text-gold font-medium">
+                        <span class="mr-2">Menu</span>
+                        <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Mobile Navigation Menu -->
+                <div id="mobile-nav-menu" class="hidden md:hidden pb-3">
+                    <div class="flex flex-col space-y-2 px-4">
+                        @if($categories->count() > 0)
+                            @foreach($categories->take(6) as $category)
+                                <a href="{{ route('category.show', $category->slug) }}" 
+                                   class="text-white hover:text-gold font-medium transition-colors py-2">
+                                    {{ $category->name }}
                                 </a>
-                            </article>
+                            @endforeach
                         @else
-                            <article class="relative mb-6 bg-white rounded-lg overflow-hidden shadow-lg">
-                                <img src="https://images.unsplash.com/photo-1541872705-1f73c6400ec9?w=800&h=400&fit=crop&crop=center" class="w-full h-80 object-cover" alt="Featured news">
-                                <!-- Overlay -->
-                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6">
-                                    <div class="text-white">
-                                        <h2 class="text-2xl font-bold mb-2 leading-tight">
-                                            4 Negara Barat Akui Palestina: Langkah Bersejarah di Tengah Perang Gaza
-                                        </h2>
-                                        <p class="text-sm opacity-90">
-                                            Politik | 7 menit yang lalu
-                                        </p>
-                                    </div>
-                                </div>
-                            </article>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Politik</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Hukum</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Ekonomi</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Lingkungan</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Olahraga</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Info Publik</a>
+                            <a href="#" class="text-white hover:text-gold font-medium transition-colors py-2">Lifestyle</a>
                         @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-                        <!-- Related News Section -->
-                        <section class="mb-6 bg-gradient-to-r from-blue-600 to-yellow-500 rounded-lg">
-                            <div class="p-6 text-white">
-                                <h3 class="text-lg font-bold mb-4 border-b border-white/30 pb-2">
-                                    Berita Terkait
-                                </h3>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    @if($featuredArticles->count() > 1)
-                                        @foreach($featuredArticles->skip(1)->take(2) as $related)
-                                            <a href="{{ route('article.show', $related->slug) }}" class="block hover:bg-white/10 p-3 rounded transition-colors">
-                                                <h4 class="font-medium text-sm leading-tight">
-                                                    {{ Str::limit($related->title, 80) }}
-                                                </h4>
-                                            </a>
-                                        @endforeach
-                                    @else
-                                        <a href="#" class="block hover:bg-white/10 p-3 rounded transition-colors">
-                                            <h4 class="font-medium text-sm leading-tight">
-                                                Balasan Erick Thohir ke Presiden FIFA
-                                            </h4>
-                                        </a>
-                                        <a href="#" class="block hover:bg-white/10 p-3 rounded transition-colors">
-                                            <h4 class="font-medium text-sm leading-tight">
-                                                Chelsea Tak Dapat Sponsor Lagi, Petinggi Klubnya Mundur
-                                            </h4>
-                                        </a>
-                                    @endif
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Featured Article (Left Column - spans 3 columns) -->
+            <div class="lg:col-span-3">
+                @if($featuredArticles->count() > 0)
+                    @php $mainArticle = $featuredArticles->first() @endphp
+                    <article class="relative mb-6 rounded-lg overflow-hidden shadow-lg group">
+                        <a href="{{ route('article.show', $mainArticle->slug) }}" class="block">
+                            @if($mainArticle->featured_image_url)
+                                <img src="{{ $mainArticle->featured_image_url }}" 
+                                     class="w-full h-96 object-cover transition-transform duration-300 group-hover:scale-105" 
+                                     alt="{{ $mainArticle->title }}">
+                            @else
+                                <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=800&h=400&fit=crop&crop=center" 
+                                     class="w-full h-96 object-cover transition-transform duration-300 group-hover:scale-105" 
+                                     alt="Featured news">
+                            @endif
+                            
+                            <!-- Voting Results Box (top right overlay) -->
+                            <!-- <div class="absolute top-4 right-4 bg-black/80 text-white p-3 rounded-lg text-xs">
+                                <div class="text-center">
+                                    <div class="text-gold font-bold text-sm mb-1">Voting Result</div>
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between"><span>JN PHYSIQ</span><span class="text-gold">142</span></div>
+                                        <div class="flex justify-between"><span>ANAVAR</span><span class="text-gold">70</span></div>
+                                        <div class="flex justify-between"><span>ABSTENTION</span><span class="text-gold">12</span></div>
+                                    </div>
+                                </div>
+                            </div> -->
+                            
+                            <!-- Main Article Overlay -->
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6">
+                                <div class="text-white">
+                                    <div class="bg-blue-600 text-white px-3 py-1 text-xs font-bold mb-3 inline-block rounded">
+                                        Berita Terkini
+                                    </div>
+                                    <h1 class="text-3xl font-bold mb-3 leading-tight">
+                                        {{ $mainArticle->title ?? '4 Negara Barat Akui Palestina: Langkah Bersejarah di Tengah Perang Gaza' }}
+                                    </h1>
+                                    <p class="text-sm opacity-90 mb-4">
+                                        {{ $mainArticle->category->name ?? 'Politik' }} • {{ $mainArticle->published_at ? $mainArticle->published_at->diffForHumans() : '7 menit yang lalu' }}
+                                    </p>
+                                    
+                                    <!-- Sub Articles -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                        @if($featuredArticles->count() > 1)
+                                            @foreach($featuredArticles->skip(1)->take(2) as $subArticle)
+                                                <div class="text-sm">
+                                                    <h3 class="font-medium hover:text-gold transition-colors">
+                                                        {{ Str::limit($subArticle->title, 60) }}
+                                                    </h3>
+                                                </div>
+                                            @endforeach
+                                        @else
+                                            <div class="text-sm">
+                                                <h3 class="font-medium hover:text-gold transition-colors">
+                                                    Balasan Erick Thohir ke Presiden FIFA
+                                                </h3>
+                                            </div>
+                                            <div class="text-sm">
+                                                <h3 class="font-medium hover:text-gold transition-colors">
+                                                    Chelsea Tak Dapat Sponsor Lagi, Petinggi Klubnya Mundur
+                                                </h3>
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                        </section>
-
-                        <!-- Latest News Section -->
-                        <section class="mb-8">
-                            <div class="flex items-center mb-6">
-                                <h2 class="bg-blue-600 text-white px-4 py-2 text-lg font-bold rounded">TERBARU</h2>
-                            </div>
-                            
-                            <div class="space-y-4">
-                                @if($featuredArticles->count() > 1)
-                                    @foreach($featuredArticles->skip(1)->take(4) as $article)
-                                    <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex-shrink-0">
-                                            @if($article->featured_image_url)
-                                            <img src="{{ $article->featured_image_url }}"
-                                                 alt="{{ $article->title }}"
-                                                 loading="lazy"
-                                                 class="w-24 h-20 object-cover rounded border border-gray-200">
-                                            @else
-                                            <div class="w-24 h-20 bg-gray-200 flex items-center justify-center rounded border border-gray-200">
-                                                <span class="text-gray-400 text-xs">No Image</span>
-                                            </div>
-                                            @endif
-                                        </div>
-                                        <div class="flex-1">
-                                            <div class="mb-1">
-                                                <span class="text-xs text-blue-600 font-semibold uppercase">{{ $article->category->name ?? 'Politik' }}</span>
-                                            </div>
-                                            <h3 class="font-bold text-gray-900 leading-tight mb-2 hover:text-blue-600 cursor-pointer">
-                                                <a href="{{ route('article.show', $article->slug) }}">
-                                                    {{ $article->title }}
-                                                </a>
-                                            </h3>
-                                            <div class="text-xs text-gray-500">
-                                                {{ $article->published_at ? $article->published_at->format('d M Y, H:i') : '18 September 2025, 13:59' }} WIB
-                                            </div>
-                                        </div>
-                                    </article>
-                                    @endforeach
-                                @else
-                                    @for($i = 0; $i < 4; $i++)
-                                    <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                                        <div class="flex-shrink-0">
-                                            <img src="https://images.unsplash.com/photo-{{ 1586339949916 + $i * 100 }}?w=150&h=100&fit=crop"
-                                                 alt="News article"
-                                                 class="w-24 h-20 object-cover rounded">
-                                        </div>
-                                        <div class="flex-1">
-                                            <div class="mb-1">
-                                                <span class="text-xs text-blue-600 font-semibold uppercase">POLITIK</span>
-                                            </div>
-                                            <h3 class="font-bold text-gray-900 leading-tight mb-2 hover:text-blue-600 cursor-pointer">
-                                                Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September
-                                            </h3>
-                                            <div class="text-xs text-gray-500">
-                                                18 September 2025, 1{{ $i + 3 }}:{{ 49 - ($i * 6) }} WIB
-                                            </div>
-                                        </div>
-                                    </article>
-                                    @endfor
-                                @endif
-                            </div>
-                            
-                            <div class="text-center mt-6">
-                                <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
-                            </div>
-                        </section>
-
-                    </div>
-                </section>
-
-                <!-- Right Column - Sidebar -->
-                <aside class="lg:col-span-1" aria-label="Sidebar content">
-                    <!-- Ad Banner -->
-                    <div class="mb-6 bg-gray-200 h-40 flex items-center justify-center rounded-lg">
-                        <span class="text-gray-500">Ad Banner</span>
-                    </div>
-
-                    <!-- Popular News Section -->
-                    <div class="bg-white rounded-lg shadow-sm mb-6">
-                        <div class="bg-blue-600 text-white px-4 py-2 font-bold rounded-t-lg">TERPOPULER</div>
-                        <div class="p-4">
-                            <div class="space-y-4">
-                                @if($popularArticles->count() > 0)
-                                    @foreach($popularArticles as $index => $popular)
-                                    <div class="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
-                                        <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded flex items-center justify-center">
-                                            {{ $index + 1 }}
-                                        </span>
-                                        <div class="flex-1">
-                                            <a href="{{ route('article.show', $popular->slug) }}" class="block">
-                                                <h4 class="text-sm font-semibold text-gray-800 leading-tight hover:text-blue-600 transition-colors">
-                                                    {{ Str::limit($popular->title, 80) }}
-                                                </h4>
-                                                <div class="text-xs text-gray-500 mt-1">
-                                                    {{ $popular->category->name ?? 'Berita' }} • {{ $popular->published_at ? $popular->published_at->format('d M Y') : now()->format('d M Y') }}
-                                                </div>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                @else
-                                    <div class="text-center py-8 text-gray-500">
-                                        <p>Belum ada artikel populer</p>
-                                    </div>
-                                @endif
-                            </div>
-                            
-                            <div class="text-center mt-4 pt-4 border-t">
-                                <a href="{{ route('home') }}" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
+                        </a>
+                    </article>
+                @else
+                    <article class="relative mb-6 rounded-lg overflow-hidden shadow-lg group">
+                        <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=800&h=400&fit=crop&crop=center" 
+                             class="w-full h-96 object-cover transition-transform duration-300 group-hover:scale-105" 
+                             alt="Featured news">
+                        
+                        <!-- Voting Results Box (top right overlay) -->
+                        <div class="absolute top-4 right-4 bg-black/80 text-white p-3 rounded-lg text-xs">
+                            <div class="text-center">
+                                <div class="text-gold font-bold text-sm mb-1">Voting Result</div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between"><span>JN PHYSIQ</span><span class="text-gold">142</span></div>
+                                    <div class="flex justify-between"><span>ANAVAR</span><span class="text-gold">70</span></div>
+                                    <div class="flex justify-between"><span>ABSTENTION</span><span class="text-gold">12</span></div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Related Section -->
-                    <div class="bg-white rounded-lg shadow-sm">
-                        <div class="bg-blue-600 text-white px-4 py-2 font-bold rounded-t-lg">TERKAIT</div>
-                        <div class="p-4">
-                            <div class="space-y-4">
-                                @if($latestArticles->count() > 0)
-                                    @foreach($latestArticles as $index => $related)
-                                    <div class="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
-                                        <span class="flex-shrink-0 w-6 h-6 bg-yellow-600 text-white text-xs font-bold rounded flex items-center justify-center">
-                                            {{ $index + 1 }}
-                                        </span>
-                                        <div class="flex-1">
-                                            <a href="{{ route('article.show', $related->slug) }}" class="block">
-                                                <h4 class="text-sm font-semibold text-gray-800 leading-tight hover:text-blue-600 transition-colors">
-                                                    {{ Str::limit($related->title, 80) }}
-                                                </h4>
-                                                <div class="text-xs text-gray-500 mt-1">
-                                                    {{ $related->category->name ?? 'Berita' }} • {{ $related->published_at ? $related->published_at->format('d M Y') : now()->format('d M Y') }}
-                                                </div>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                @else
-                                    <div class="text-center py-8 text-gray-500">
-                                        <p>Belum ada artikel terkait</p>
-                                    </div>
-                                @endif
-                            </div>
-                            
-                            <div class="text-center mt-4 pt-4 border-t">
-                                <a href="{{ route('home') }}" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </main>
-
-        <!-- Middle Ad Banner -->
-        <div class="flex overflow-hidden flex-col justify-center items-center self-center px-16 py-20 mt-16 max-w-full text-sm underline bg-gray-200 rounded-lg text-neutral-400 w-[874px] max-md:px-5 max-md:mt-10">
-            <div>Ad Banner</div>
-        </div>
-
-        <!-- Middle Ad Banner -->
-        <div class="container mx-auto px-4 my-12">
-            <div class="bg-gray-200 h-32 flex items-center justify-center rounded-lg">
-                <span class="text-gray-500 text-lg">Ad Banner</span>
-            </div>
-        </div>
-
-        <!-- Other News Section -->
-        <section class="container mx-auto px-4 mb-12">
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                <!-- Left Column - Other News Grid -->
-                <div class="lg:col-span-3">
-                    <div class="flex items-center mb-6">
-                        <h2 class="bg-blue-600 text-white px-4 py-2 text-lg font-bold rounded">LAINNYA</h2>
-                    </div>
-
-                    <!-- News Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        @if($featuredArticles->count() > 3)
-                            @foreach($featuredArticles->skip(3)->take(9) as $otherArticle)
-                            <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-                                <a href="{{ route('article.show', $otherArticle->slug) }}" class="block">
-                                    @if($otherArticle->featured_image_url)
-                                        <img src="{{ $otherArticle->featured_image_url }}"
-                                             alt="{{ $otherArticle->title }}"
-                                             loading="lazy"
-                                             onerror="this.src='{{ $otherArticle->image_placeholder }}'; this.onerror=null;"
-                                             class="w-full h-48 object-cover">
-                                    @else
-                                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
-                                            <span class="text-gray-400 text-sm">{{ $otherArticle->category->name ?? 'Berita' }}</span>
-                                        </div>
-                                    @endif
-                                    <div class="p-4">
-                                        <div class="mb-1">
-                                            <span class="text-xs text-blue-600 font-semibold uppercase">{{ $otherArticle->category->name ?? 'Berita' }}</span>
-                                        </div>
-                                        <h3 class="font-bold text-sm text-gray-900 leading-tight mb-2 hover:text-blue-600 transition-colors">
-                                            {{ Str::limit($otherArticle->title, 60) }}
+                        
+                        <!-- Main Article Overlay -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6">
+                            <div class="text-white">
+                                <div class="bg-blue-600 text-white px-3 py-1 text-xs font-bold mb-3 inline-block rounded">
+                                    Berita Terkini
+                                </div>
+                                <h1 class="text-3xl font-bold mb-3 leading-tight">
+                                    4 Negara Barat Akui Palestina: Langkah Bersejarah di Tengah Perang Gaza
+                                </h1>
+                                <p class="text-sm opacity-90 mb-4">
+                                    Politik • 7 menit yang lalu
+                                </p>
+                                
+                                <!-- Sub Articles -->
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <div class="text-sm">
+                                        <h3 class="font-medium hover:text-gold transition-colors">
+                                            Balasan Erick Thohir ke Presiden FIFA
                                         </h3>
-                                        <div class="text-xs text-gray-500">
-                                            {{ $otherArticle->published_at ? $otherArticle->published_at->format('d M Y, H:i') : now()->format('d M Y, H:i') }} WIB
-                                        </div>
                                     </div>
-                                </a>
+                                    <div class="text-sm">
+                                        <h3 class="font-medium hover:text-gold transition-colors">
+                                            Chelsea Tak Dapat Sponsor Lagi, Petinggi Klubnya Mundur
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                @endif
+
+
+
+                <!-- Latest News Section (TERBARU) -->
+                <div class="bg-white rounded-lg shadow-sm">
+                    <div class="bg-blue-600 text-white px-4 py-3 font-bold text-sm">
+                        TERBARU
+                    </div>
+                    <div class="p-4 space-y-4">
+                        @if($featuredArticles->count() > 1)
+                            @foreach($featuredArticles->skip(1)->take(4) as $index => $article)
+                            <article class="flex items-start space-x-3 pb-4 {{ !$loop->last ? 'border-b border-gray-100' : '' }}">
+                                <div class="flex-shrink-0">
+                                    @if($article->featured_image_url)
+                                    <img src="{{ $article->featured_image_url }}"
+                                         alt="{{ $article->title }}"
+                                         loading="lazy"
+                                         class="w-20 h-16 object-cover rounded">
+                                    @else
+                                    <div class="w-20 h-16 bg-gray-200 flex items-center justify-center rounded">
+                                        <span class="text-gray-400 text-xs">No Image</span>
+                                    </div>
+                                    @endif
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="mb-1">
+                                        <span class="text-xs text-blue-600 font-semibold uppercase">{{ $article->category->name ?? 'Politik' }}</span>
+                                    </div>
+                                    <h3 class="font-medium text-sm text-gray-900 leading-tight mb-2 hover:text-blue-600">
+                                        <a href="{{ route('article.show', $article->slug) }}">
+                                            {{ Str::limit($article->title, 80) }}
+                                        </a>
+                                    </h3>
+                                    <div class="text-xs text-gray-500">
+                                        {{ $article->published_at ? $article->published_at->format('d M Y, H:i') : '18 September 2023, 13:59' }} WIB
+                                    </div>
+                                </div>
                             </article>
                             @endforeach
                         @else
-                            <div class="col-span-3 text-center py-12 text-gray-500">
-                                <p>Belum ada artikel lainnya untuk ditampilkan</p>
-                            </div>
+                            @for($i = 0; $i < 4; $i++)
+                            <article class="flex items-start space-x-3 pb-4 {{ $i < 3 ? 'border-b border-gray-100' : '' }}">
+                                <div class="flex-shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=80&h=60&fit=crop"
+                                         alt="News article"
+                                         class="w-20 h-16 object-cover rounded">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="mb-1">
+                                        <span class="text-xs text-blue-600 font-semibold uppercase">Politik</span>
+                                    </div>
+                                    <h3 class="font-medium text-sm text-gray-900 leading-tight mb-2 hover:text-blue-600">
+                                        <a href="#">
+                                            Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September
+                                        </a>
+                                    </h3>
+                                    <div class="text-xs text-gray-500">
+                                        18 September 2023, 13:59 WIB
+                                    </div>
+                                </div>
+                            </article>
+                            @endfor
                         @endif
-                    </div>
-                    
-                    <div class="text-center mt-6">
-                        <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
-                    </div>
-                </div>
-
-                <!-- Right Column - Additional Related News -->
-                <aside class="lg:col-span-1" aria-label="Additional related news">
-                    <div class="bg-white rounded-lg shadow-sm">
-                        <div class="bg-blue-600 text-white px-4 py-2 font-bold rounded-t-lg">TRENDING</div>
-                        <div class="p-4">
-                            <div class="space-y-4">
-                                @if($popularArticles->count() > 0)
-                                    @foreach($popularArticles as $index => $trending)
-                                    <div class="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
-                                        <span class="flex-shrink-0 w-6 h-6 bg-red-600 text-white text-xs font-bold rounded flex items-center justify-center">
-                                            {{ $index + 1 }}
-                                        </span>
-                                        <div class="flex-1">
-                                            <a href="{{ route('article.show', $trending->slug) }}" class="block">
-                                                <h4 class="text-sm font-semibold text-gray-800 leading-tight hover:text-blue-600 transition-colors">
-                                                    {{ Str::limit($trending->title, 70) }}
-                                                </h4>
-                                                <div class="text-xs text-gray-500 mt-1">
-                                                    {{ $trending->published_at ? $trending->published_at->diffForHumans() : '1 jam lalu' }}
-                                                </div>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    @endforeach
-                                @else
-                                    <div class="text-center py-8 text-gray-500">
-                                        <p>Belum ada artikel trending</p>
-                                    </div>
-                                @endif
-                            </div>
-                            
-                            <div class="text-center mt-4 pt-4 border-t">
-                                <a href="{{ route('home') }}" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
-                            </div>
+                        
+                        <div class="text-center pt-2">
+                            <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
                         </div>
                     </div>
-                </aside>
+                </div>
             </div>
-        </section>
+            
+            <!-- Sidebar (Right Column) -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Ad Banner -->
+                <div class="bg-gray-200 h-64 flex items-center justify-center text-gray-500 text-sm rounded-lg">
+                    <x-ad-banner position="sidebar" />
+                </div>
 
-        <!-- Footer -->
+                <!-- Popular Articles (TERPOPULER) -->
+                <div class="bg-white rounded-lg shadow-sm">
+                    <div class="bg-blue-600 text-white px-4 py-3 font-bold text-sm">
+                        TERPOPULER
+                    </div>
+                    <div class="p-4 space-y-3">
+                        @if($popularArticles && $popularArticles->count() > 0)
+                            @foreach($popularArticles->take(5) as $index => $popular)
+                            <div class="flex items-start space-x-3 pb-3 {{ !$loop->last ? 'border-b border-gray-100' : '' }}">
+                                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded flex items-center justify-center">
+                                    {{ $index + 1 }}
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-medium text-gray-900 leading-tight hover:text-blue-600">
+                                        <a href="{{ route('article.show', $popular->slug) }}">
+                                            {{ Str::limit($popular->title, 80) }}
+                                        </a>
+                                    </h4>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        {{ $popular->category->name ?? 'Politik' }} • {{ $popular->published_at ? $popular->published_at->format('d M Y') : '17 Sep 2023' }}
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        @else
+                            @for($i = 0; $i < 5; $i++)
+                            <div class="flex items-start space-x-3 pb-3 {{ $i < 4 ? 'border-b border-gray-100' : '' }}">
+                                <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded flex items-center justify-center">
+                                    {{ $i + 1 }}
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-medium text-gray-900 leading-tight hover:text-blue-600">
+                                        <a href="#">
+                                            Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September
+                                        </a>
+                                    </h4>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        Politik • 17 Sep 2023
+                                    </div>
+                                </div>
+                            </div>
+                            @endfor
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Middle Ad Banner -->
+    <div class="max-w-7xl mx-auto px-4 my-8">
+        <x-ad-banner position="inline_content" />
+    </div>
+
+    <!-- Other News Section (LAINNYA) -->
+    <section class="max-w-7xl mx-auto px-4 mb-12">
+        <div class="flex items-center mb-6">
+            <h2 class="bg-blue-600 text-white px-4 py-3 text-lg font-bold">LAINNYA</h2>
+        </div>
+
+        <!-- News Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @forelse($otherArticles as $otherArticle)
+                <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                    <a href="{{ route('article.show', $otherArticle->slug) }}" class="block">
+                        @if($otherArticle->featured_image_url)
+                            <img src="{{ $otherArticle->featured_image_url }}"
+                                 alt="{{ $otherArticle->title }}"
+                                 loading="lazy"
+                                 class="w-full h-48 object-cover">
+                        @else
+                            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                                <span class="text-gray-400 text-sm">{{ $otherArticle->category->name ?? 'Berita' }}</span>
+                            </div>
+                        @endif
+                        <div class="p-4">
+                            <div class="mb-2">
+                                <span class="text-xs text-blue-600 font-semibold uppercase">{{ $otherArticle->category->name ?? 'Berita' }}</span>
+                            </div>
+                            <h3 class="font-bold text-sm text-gray-900 leading-tight mb-2 hover:text-blue-600 transition-colors line-clamp-2">
+                                {{ Str::limit($otherArticle->title, 70) }}
+                            </h3>
+                            <p class="text-xs text-gray-600 mb-2 line-clamp-2">
+                                {{ Str::limit($otherArticle->excerpt, 80) }}
+                            </p>
+                            <div class="text-xs text-gray-500">
+                                {{ $otherArticle->published_at ? $otherArticle->published_at->format('d M Y, H:i') : now()->format('d M Y, H:i') }} WIB
+                            </div>
+                        </div>
+                    </a>
+                </article>
+            @empty
+                <!-- Fallback when no other articles available -->
+                @for($i = 0; $i < 9; $i++)
+                <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                    <a href="#" class="block">
+                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                            <span class="text-gray-400 text-sm">Belum Ada Berita</span>
+                        </div>
+                        <div class="p-4">
+                            <div class="mb-2">
+                                <span class="text-xs text-blue-600 font-semibold uppercase">Berita</span>
+                            </div>
+                            <h3 class="font-bold text-sm text-gray-900 leading-tight mb-2 hover:text-blue-600 transition-colors line-clamp-2">
+                                Belum ada artikel tersedia
+                            </h3>
+                            <p class="text-xs text-gray-600 mb-2 line-clamp-2">
+                                Silakan tambahkan artikel melalui admin panel
+                            </p>
+                            <div class="text-xs text-gray-500">
+                                {{ now()->format('d M Y, H:i') }} WIB
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                @endfor
+            @endforelse
+        </div>
+    </section>
+
+    <!-- Footer -->
         <footer class="bg-gray-800 py-12 mt-12">
             <div class="container mx-auto px-4">
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -664,10 +674,17 @@
                     searchInput.blur();
                 }
             });
+
+            // Mobile Navigation Toggle
+            const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+            const mobileNavMenu = document.getElementById('mobile-nav-menu');
+            
+            if (mobileNavToggle && mobileNavMenu) {
+                mobileNavToggle.addEventListener('click', function() {
+                    mobileNavMenu.classList.toggle('hidden');
+                });
+            }
         });
     </script>
-</body>
-</html>
-
 </body>
 </html>

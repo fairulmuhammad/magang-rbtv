@@ -24,7 +24,7 @@ class HomeController extends Controller
                       ->orWhere('display_priority', '>', 0);
             })
             ->byPriority()
-            ->take(12) // For main section + grid
+            ->take(4) // Main hero + sidebar featured only
             ->get();
 
         // If no featured articles, fallback to latest
@@ -32,9 +32,17 @@ class HomeController extends Controller
             $featuredArticles = Article::published()
                 ->with(['category', 'user', 'tags'])
                 ->orderBy('published_at', 'desc')
-                ->take(12)
+                ->take(4)
                 ->get();
         }
+
+        // Get other news articles (separate from featured)
+        $otherArticles = Article::published()
+            ->with(['category', 'user'])
+            ->whereNotIn('id', $featuredArticles->pluck('id'))
+            ->orderBy('published_at', 'desc')
+            ->take(9) // 3x3 grid for "LAINNYA" section
+            ->get();
 
         // Get categories (admin controllable by reordering in Filament)
         $categories = Category::withCount('articles')
@@ -77,6 +85,7 @@ class HomeController extends Controller
 
         return view('pages.home', compact(
             'featuredArticles',
+            'otherArticles',
             'categories',
             'popularArticles',
             'latestArticles',

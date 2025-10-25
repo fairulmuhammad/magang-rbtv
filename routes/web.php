@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\AdClickController;
 
 // Homepage
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -23,6 +24,10 @@ Route::get('/category/{category:slug}', [ArticleController::class, 'category'])-
 
 // Tags
 Route::get('/tag/{tag:slug}', [ArticleController::class, 'tag'])->name('tag.show');
+
+// Ad tracking
+Route::get('/ad/click/{id}', [AdClickController::class, 'click'])->name('ad.click');
+Route::post('/ad/view/{id}', [AdClickController::class, 'view'])->name('ad.view');
 
 // API endpoints for dynamic content
 Route::prefix('api')->group(function () {

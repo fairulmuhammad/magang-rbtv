@@ -12,9 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('categories', function (Blueprint $table) {
-            $table->text('description')->nullable()->after('slug');
-            $table->string('color', 7)->default('#3B82F6')->after('description');
-            $table->boolean('is_active')->default(true)->after('color');
+            //
         });
     }
 
@@ -24,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('categories', function (Blueprint $table) {
-            $table->dropColumn(['description', 'color', 'is_active']);
+            //
         });
     }
 };

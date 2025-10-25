@@ -19,6 +19,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Share categories with all views
+        view()->composer('*', function ($view) {
+            $categories = \App\Models\Category::withCount('articles')
+                ->orderBy('name')
+                ->take(10)
+                ->get();
+            $view->with('categories', $categories);
+        });
     }
 }

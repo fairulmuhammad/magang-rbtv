@@ -1,405 +1,201 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $article->title }} - Kabar Jogja</title>
-    
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="{{ $article->excerpt ?? Str::limit(strip_tags($article->content), 160) }}">
-    <meta name="keywords" content="{{ $article->tags->pluck('name')->implode(', ') }}">
-    <meta name="author" content="{{ $article->user->name }}">
-    
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="{{ $article->title }}">
-    <meta property="og:description" content="{{ $article->excerpt ?? Str::limit(strip_tags($article->content), 160) }}">
-    <meta property="og:image" content="{{ $article->featured_image_url }}">
-    <meta property="og:url" content="{{ request()->url() }}">
-    <meta property="og:type" content="article">
-    
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $article->title }}">
-    <meta name="twitter:description" content="{{ $article->excerpt ?? Str::limit(strip_tags($article->content), 160) }}">
-    <meta name="twitter:image" content="{{ $article->featured_image_url }}">
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="{{ request()->url() }}">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    <!-- Schema.org structured data -->
-    <script type="application/ld+json">
-    {!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'NewsArticle',
-        'headline' => $article->title,
-        'author' => [
-            '@type' => 'Person',
-            'name' => $article->user->name
-        ],
-        'publisher' => [
-            '@type' => 'Organization',
-            'name' => 'Kabar Jogja',
-            'logo' => [
-                '@type' => 'ImageObject',
-                'url' => asset('logo.png')
-            ]
-        ],
-        'datePublished' => $article->published_at->toISOString(),
-        'dateModified' => $article->updated_at->toISOString(),
-        'description' => $article->excerpt ?? Str::limit(strip_tags($article->content), 160),
-        'image' => $article->featured_image_url,
-        'articleSection' => $article->category->name,
-        'keywords' => $article->tags->pluck('name')->implode(', ')
-    ]) !!}
-    </script>
-</head>
-<body class="bg-white">
-    <div class="flex overflow-hidden flex-col bg-white">
-        <!-- Header -->
-        <header class="flex overflow-hidden flex-col justify-center px-44 py-1.5 w-full bg-white min-h-[71px] max-md:px-5 max-md:max-w-full">
-            <div class="flex flex-wrap justify-between items-center w-full max-md:max-w-full">
-                <!-- Logo -->
-                <div class="flex flex-col items-start self-stretch pt-2.5 pb-4 my-auto text-3xl font-bold min-w-60 w-[365px]">
-                    <h1><a href="{{ route('home') }}">Kabar Jogja</a></h1>
-                </div>
+@extends('layouts.app')
 
-                <!-- Search Bar -->
-                <div class="flex justify-between items-center self-stretch my-auto min-w-60 w-[365px]">
-                    <div class="flex overflow-hidden flex-col flex-1 shrink justify-center self-stretch py-1 my-auto text-sm text-center bg-white rounded-lg border border-solid basis-[34px] border-neutral-200 min-w-60 text-stone-500">
-                        <div class="flex gap-2.5 items-center w-full">
-                            <div class="self-stretch my-auto w-[98px]">Cari berita</div>
+@section('title', $article->title . ' - Kabar Jogja')
+
+@section('content')
+<div class="bg-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 lg:py-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+                
+                <main class="lg:col-span-8">
+                    <article class="bg-white">
+                        <div class="mb-3">
+                            <a href="{{ route('category.show', $article->category->slug) }}" 
+                               class="inline-block px-3 py-1 text-xs font-bold text-white bg-red-600 hover:bg-red-700 uppercase tracking-wide rounded">
+                                {{ $article->category->name }}
+                            </a>
                         </div>
-                    </div>
-                    <button class="flex overflow-hidden gap-2.5 justify-center items-center self-stretch px-4 py-1.5 my-auto bg-yellow-600 rounded-lg w-[52px]">
-                        <img src="https://api.builder.io/api/v1/image/assets/TEMP/a3039688b466b4ea0565e36660b9dbeeb5056158?placeholderIfAbsent=true&apiKey=ccdc89a7fef245118cff6fee767dd0ce" class="object-contain self-stretch my-auto aspect-square w-[18px]" alt="Search" />
-                    </button>
-                </div>
 
-                <!-- Login -->
-                <div class="flex flex-col flex-1 shrink justify-center items-end self-stretch my-auto text-base font-bold text-center text-white whitespace-nowrap basis-0 min-w-60">
-                    <button class="flex overflow-hidden flex-col justify-center px-6 py-1.5 bg-yellow-600 rounded-lg w-[88px] max-md:px-5">
-                        <span>Login</span>
-                    </button>
-                </div>
-            </div>
-        </header>
+                        <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight mb-4 font-serif">
+                            {{ $article->title }}
+                        </h1>
 
-        <!-- Navigation Categories -->
-        <nav class="flex justify-between items-center py-5 pr-96 pl-96 min-h-[55px] max-md:px-5">
-            <div class="flex flex-wrap gap-px justify-between items-center self-stretch my-auto h-[19px] min-w-60 w-[691px] max-md:max-w-full">
-                <button class="flex gap-2.5 items-center self-stretch my-auto w-5">
-                    <img src="https://api.builder.io/api/v1/image/assets/TEMP/e9ecbb316a095ff6bcc2b1f452ba8b5a41830e20?placeholderIfAbsent=true&apiKey=ccdc89a7fef245118cff6fee767dd0ce" class="object-contain self-stretch my-auto w-5 aspect-square" alt="Home" />
-                </button>
-                @foreach($categories->take(7) as $category)
-                <button class="flex gap-2.5 justify-center items-center self-stretch px-2.5 py-5 my-auto text-base text-center text-white whitespace-nowrap min-h-[55px] w-[99px]">
-                    <span class="self-stretch my-auto">{{ $category->name }}</span>
-                </button>
-                @endforeach
-            </div>
-        </nav>
-
-    <!-- Breadcrumb -->
-    <div class="bg-gray-100 py-3">
-        <div class="container mx-auto px-4">
-            <nav class="text-sm text-gray-600" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="hover:text-blue-600">Home</a>
-                <span class="mx-2">•</span>
-                <a href="{{ route('category.show', $article->category->slug) }}" 
-                   class="hover:text-blue-600">{{ $article->category->name }}</a>
-                <span class="mx-2">•</span>
-                <span class="text-gray-500">{{ Str::limit($article->title, 50) }}</span>
-            </nav>
-        </div>
-    </div>
-
-        <!-- Main Content -->
-        <main class="flex flex-col items-center px-16 mt-16 w-full max-md:px-5 max-md:mt-10">
-            <!-- Top Ad Banner -->
-            <div class="flex overflow-hidden flex-col justify-center items-center px-16 py-14 max-w-full text-sm underline bg-gray-200 rounded-lg text-neutral-400 w-[874px] max-md:px-5">
-                <div>Ad Banner</div>
-            </div>
-
-            <!-- Article Content Container -->
-            <div class="mt-12 max-w-full w-[900px] max-md:mt-10">
-                <div class="flex gap-5 max-md:flex-col">
-                    <!-- Main Article Column -->
-                    <div class="w-9/12 max-md:ml-0 max-md:w-full">
-                        <article class="flex flex-col w-full max-md:mt-5 max-md:max-w-full">
-                            <!-- Article Title -->
-                            <h1 class="text-3xl font-bold text-center text-indigo-900 max-md:mr-1 max-md:max-w-full">
-                                {{ $article->title }}
-                            </h1>
-
-                            <!-- Article Meta -->
-                            <div class="flex flex-wrap gap-5 justify-between items-start mt-5 text-center max-md:max-w-full">
-                                <div class="flex flex-col">
-                                    <div class="text-sm text-stone-500">Penulis {{ $article->user->name }}</div>
-                                    <div class="mt-1.5 text-xs text-neutral-400">{{ $article->published_at->format('d M Y • H:i') }} WIB</div>
-                                </div>
-                                <img src="https://api.builder.io/api/v1/image/assets/TEMP/5ef56fb1fa43b86b328bc82d2f3c8ace6f65bd50?placeholderIfAbsent=true&apiKey=ccdc89a7fef245118cff6fee767dd0ce" class="object-contain shrink-0 mt-4 max-w-full aspect-[5.08] w-[122px]" alt="Social sharing" />
+                        <div class="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-4 pb-4 border-b border-gray-200">
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="font-medium">{{ $article->user->name }}</span>
                             </div>
+                            <span class="text-gray-400">|</span>
+                            <div class="flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                </svg>
+                                <time datetime="{{ $article->published_at->toISOString() }}">
+                                    {{ $article->published_at->format('d M Y, H:i') }} WIB
+                                </time>
+                            </div>
+                        </div>
 
-                            <!-- Article Image -->
-                            @if($article->featured_image_url)
-                            <img src="{{ $article->featured_image_url }}" class="object-contain mt-6 w-full aspect-[1.49] max-md:max-w-full" alt="Article main image" />
+                        <div class="flex items-center gap-2 mb-6 pb-6 border-b border-gray-200">
+                            <span class="text-sm text-gray-600 font-medium">Bagikan:</span>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" 
+                               target="_blank" rel="noopener"
+                               class="inline-flex items-center justify-center w-9 h-9 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}&text={{ urlencode($article->title) }}" 
+                               target="_blank" rel="noopener"
+                               class="inline-flex items-center justify-center w-9 h-9 rounded bg-sky-500 text-white hover:bg-sky-600 transition-colors">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                            </a>
+                            <a href="https://wa.me/?text={{ urlencode($article->title . ' - ' . request()->url()) }}" 
+                               target="_blank" rel="noopener"
+                               class="inline-flex items-center justify-center w-9 h-9 rounded bg-green-500 text-white hover:bg-green-600 transition-colors">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                            </a>
+                            <button onclick="copyToClipboard()" 
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded bg-gray-600 text-white hover:bg-gray-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            </button>
+                        </div>
 
-                            <!-- Image Caption -->
-                            <p class="mt-2.5 text-xs text-black max-md:max-w-full">
-                                {{ $article->excerpt ?? 'Gambar artikel dari ' . $article->category->name }}
-                            </p>
+                        @if($article->featured_image_url)
+                        <figure class="mb-6">
+                            <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-auto rounded">
+                            @if($article->excerpt)
+                            <figcaption class="mt-2 text-sm text-gray-600 italic leading-relaxed">{{ $article->excerpt }}</figcaption>
                             @endif
+                        </figure>
+                        @endif
 
-                            <!-- Article Content -->
-                            <div class="self-start mt-10 text-base text-black max-md:max-w-full">
-                                @if($article->excerpt)
-                                <p><strong>{{ $article->excerpt }}</strong></p>
-                                <br />
-                                @endif
-                                
-                                {!! $article->content !!}
-                            </div>
+                        <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none">
+                            {!! $article->content !!}
+                        </div>
 
-                            <!-- Tags -->
-                            @if($article->tags->count() > 0)
-                            <div class="flex flex-wrap gap-3 self-start mt-10 text-sm text-black">
-                                <div class="grow font-bold">Tags</div>
-                                @foreach($article->tags as $tag)
-                                <span class="flex flex-col justify-center px-2.5 py-px bg-gray-200 rounded-lg">
-                                    <a href="{{ route('tag.show', $tag->slug) }}">{{ $tag->name }}</a>
-                                </span>
+                        @if($article->tags->count() > 0)
+                        <div class="flex flex-wrap gap-2 items-center mt-8 pt-6 border-t border-gray-200">
+                            <span class="text-sm font-semibold text-gray-700">Tag:</span>
+                            @foreach($article->tags as $tag)
+                            <a href="{{ route('tag.show', $tag->slug) }}" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded transition-colors">#{{ $tag->name }}</a>
+                            @endforeach
+                        </div>
+                        @endif
+
+                        <div class="my-8 py-4">
+                            <x-ad-banner position="inline_content" />
+                        </div>
+
+                        @if(isset($relatedArticles) && $relatedArticles->count() > 0)
+                        <section class="mt-12 pt-8 border-t-4 border-red-600">
+                            <h2 class="text-2xl font-bold text-gray-900 mb-6">Baca Juga</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                @foreach($relatedArticles as $related)
+                                <article class="group bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                                    <a href="{{ route('article.show', $related->slug) }}" class="block">
+                                        @if($related->featured_image_url)
+                                        <div class="relative w-full h-48 overflow-hidden bg-gray-100">
+                                            <img src="{{ $related->featured_image_url }}" 
+                                                 alt="{{ $related->title }}" 
+                                                 loading="lazy" 
+                                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                        </div>
+                                        @endif
+                                        <div class="p-4">
+                                            <div class="mb-2">
+                                                <span class="inline-block px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded">
+                                                    {{ $related->category->name }}
+                                                </span>
+                                            </div>
+                                            <h3 class="font-bold text-base text-gray-900 group-hover:text-red-600 line-clamp-3 mb-2 transition-colors">
+                                                {{ $related->title }}
+                                            </h3>
+                                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                                </svg>
+                                                <span>{{ $related->published_at->diffForHumans() }}</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
                                 @endforeach
                             </div>
-                            @endif
+                        </section>
+                        @endif
+                    </article>
+                </main>
 
-                            <!-- Social Share -->
-                            <div class="border-t border-gray-200 pt-6 mt-10">
-                                <div class="flex items-center justify-between max-md:flex-col max-md:items-start max-md:gap-4">
-                                    <div class="text-sm text-gray-600">
-                                        Bagikan artikel ini:
-                                    </div>
-                                    <div class="flex flex-wrap gap-3">
-                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" 
-                                           target="_blank"
-                                           class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
-                                            Facebook
-                                        </a>
-                                        <a href="https://twitter.com/intent/tweet?url={{ urlencode(request()->url()) }}&text={{ urlencode($article->title) }}" 
-                                           target="_blank"
-                                           class="bg-blue-400 text-white px-4 py-2 rounded-lg hover:bg-blue-500 transition-colors text-sm">
-                                            Twitter
-                                        </a>
-                                        <a href="https://wa.me/?text={{ urlencode($article->title . ' - ' . request()->url()) }}" 
-                                           target="_blank"
-                                           class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm">
-                                            WhatsApp
-                                        </a>
-                                        <button onclick="copyToClipboard()" 
-                                                class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm">
-                                            Copy Link
-                                        </button>
-                                    </div>
-                                </div>
+                <aside class="lg:col-span-4">
+                    <div class="lg:sticky lg:top-4 space-y-6">
+                        <div class="bg-gray-50 p-4 rounded">
+                            <x-ad-banner position="sidebar" />
+                        </div>
+
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                            <div class="bg-red-600 text-white px-4 py-3">
+                                <h3 class="font-bold text-lg">Terpopuler</h3>
                             </div>
+                            <div class="divide-y divide-gray-200">
+                                @foreach($popularArticles->take(5) as $index => $popular)
+                                <article class="p-4 hover:bg-gray-50 transition-colors">
+                                    <a href="{{ route('article.show', $popular->slug) }}" class="block">
+                                        <div class="flex gap-3">
+                                            <div class="flex-shrink-0">
+                                                <span class="flex items-center justify-center w-8 h-8 bg-red-600 text-white font-bold text-sm rounded">{{ $index + 1 }}</span>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h4 class="font-bold text-sm text-gray-900 hover:text-red-600 line-clamp-3 mb-1">{{ $popular->title }}</h4>
+                                                <div class="text-xs text-gray-500">{{ $popular->published_at->diffForHumans() }}</div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </article>
+                                @endforeach
+                            </div>
+                        </div>
 
-                            <!-- Related Articles -->
-                            @if($relatedArticles->count() > 0)
-                            <div class="border-t border-gray-200 pt-6 mt-10">
-                                <h3 class="text-xl font-bold text-gray-900 mb-4">Berita Terkait</h3>
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    @foreach($relatedArticles as $related)
-                                    <div class="flex space-x-3">
-                                        <div class="flex-shrink-0">
-                                            @if($related->featured_image_url)
-                                            <img src="{{ $related->featured_image_url }}" 
-                                                 alt="{{ $related->title }}"
-                                                 loading="lazy"
-                                                 onerror="this.src='{{ $related->small_image_placeholder }}'; this.onerror=null;"
-                                                 class="w-20 h-16 object-cover rounded border border-gray-200">
-                                            @else
-                                            <div class="w-20 h-16 bg-gray-200 flex items-center justify-center rounded border border-gray-200">
-                                                <span class="text-gray-400 text-xs">No Image</span>
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                            <div class="bg-gray-800 text-white px-4 py-3">
+                                <h3 class="font-bold text-lg">Terbaru</h3>
+                            </div>
+                            <div class="divide-y divide-gray-200">
+                                @foreach($latestArticles->take(5) as $latest)
+                                <article class="p-4 hover:bg-gray-50 transition-colors">
+                                    <a href="{{ route('article.show', $latest->slug) }}" class="block">
+                                        <div class="flex gap-3">
+                                            @if($latest->featured_image_url)
+                                            <div class="flex-shrink-0 w-20 h-16 overflow-hidden rounded">
+                                                <img src="{{ $latest->featured_image_url }}" alt="{{ $latest->title }}" loading="lazy" class="w-full h-full object-cover">
                                             </div>
                                             @endif
-                                        </div>
-                                        <div class="flex-1">
-                                            <h4 class="text-sm font-semibold text-gray-900 leading-tight mb-1">
-                                                <a href="{{ route('article.show', $related->slug) }}" class="hover:text-blue-600">
-                                                    {{ $related->title }}
-                                                </a>
-                                            </h4>
-                                            <div class="text-xs text-gray-500">
-                                                {{ $related->published_at->format('d M Y') }}
+                                            <div class="flex-1">
+                                                <h4 class="font-bold text-sm text-gray-900 hover:text-red-600 line-clamp-2 mb-1">{{ $latest->title }}</h4>
+                                                <div class="text-xs text-gray-500">{{ $latest->published_at->diffForHumans() }}</div>
                                             </div>
                                         </div>
-                                    </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                            @endif
-                        </article>
-                    </div>
-
-                    <!-- Sidebar -->
-                    <aside class="ml-5 w-3/12 max-md:ml-0 max-md:w-full">
-                        <div class="flex flex-col items-start max-md:mt-5">
-                            <!-- Side Ad Banner -->
-                            <div class="flex overflow-hidden flex-col justify-center px-16 py-72 text-sm underline bg-gray-200 rounded-lg text-neutral-400 max-md:px-5 max-md:py-24">
-                                <div class="mb-0 max-md:mb-2.5">Ad Banner</div>
-                            </div>
-
-                            <!-- Popular Articles -->
-                            <section class="flex flex-col px-4 py-4 mt-14 w-full rounded-lg bg-stone-50 max-md:mt-10">
-                                <h2 class="self-start pb-4 text-base font-bold text-black whitespace-nowrap border-yellow-600 border-b-[3px]">
-                                    TERPOPULER
-                                </h2>
-                                @foreach($popularArticles->take(5) as $popular)
-                                <div class="flex gap-2.5 mt-6 first:mt-6">
-                                    @if($popular->featured_image_url)
-                                    <img src="{{ $popular->featured_image_url }}" class="object-contain shrink-0 self-start w-16 aspect-[1.04]" alt="{{ $popular->title }}" />
-                                    @else
-                                    <div class="w-16 h-16 bg-gray-300 rounded"></div>
-                                    @endif
-                                    <div class="flex flex-col flex-1 shrink basis-0">
-                                        <a href="{{ route('article.show', $popular->slug) }}" class="text-sm font-medium text-black leading-4">
-                                            {{ Str::limit($popular->title, 60) }}
-                                        </a>
-                                        <div class="mt-1.5 text-xs text-stone-500">{{ $popular->published_at->format('d M Y') }}</div>
-                                    </div>
-                                </div>
+                                    </a>
+                                </article>
                                 @endforeach
-                                <div class="self-end mt-9 text-sm font-bold text-indigo-900 max-md:mr-2">
-                                    <a href="{{ route('home') }}">Lihat lainnya</a>
-                                </div>
-                            </section>
-
-                            <!-- Related Articles -->
-                            <section class="flex flex-col px-4 py-4 mt-14 ml-3 w-full rounded-lg bg-stone-50 max-md:mt-10 max-md:ml-2.5">
-                                <h2 class="self-start pb-4 text-base font-bold text-black whitespace-nowrap border-yellow-600 border-b-[3px]">
-                                    TERKAIT
-                                </h2>
-                                @foreach($latestArticles->take(5) as $latest)
-                                <div class="flex gap-2.5 mt-6 first:mt-6">
-                                    @if($latest->featured_image_url)
-                                    <img src="{{ $latest->featured_image_url }}" class="object-contain shrink-0 self-start w-16 aspect-[1.04]" alt="{{ $latest->title }}" />
-                                    @else
-                                    <div class="w-16 h-16 bg-gray-300 rounded"></div>
-                                    @endif
-                                    <div class="flex flex-col flex-1 shrink basis-0">
-                                        <a href="{{ route('article.show', $latest->slug) }}" class="text-sm font-medium text-black leading-4">
-                                            {{ Str::limit($latest->title, 60) }}
-                                        </a>
-                                        <div class="mt-1.5 text-xs text-stone-500">{{ $latest->published_at->format('d M Y') }}</div>
-                                    </div>
-                                </div>
-                                @endforeach
-                                <div class="self-end mt-9 text-sm font-bold text-indigo-900 max-md:mr-2">
-                                    <a href="{{ route('home') }}">Lihat lainnya</a>
-                                </div>
-                            </section>
+                            </div>
                         </div>
-                    </aside>
-                </div>
+                    </div>
+                </aside>
             </div>
-        </main>
+        </div>
     </div>
-
-    <!-- Footer -->
-    <footer class="flex overflow-hidden flex-col items-center px-16 py-16 mt-36 w-full bg-gray-900 max-md:px-5 max-md:mt-10">
-        <div class="flex flex-wrap gap-10 items-start max-w-full w-[900px]">
-            <div class="flex flex-col min-w-[240px] w-[440px] max-md:max-w-full">
-                <img src="{{ asset('images/logo-footer.png') }}" class="object-contain w-40 max-w-full aspect-[4.17]" alt="Portal Berita Indonesia" />
-                <p class="mt-4 text-sm leading-6 text-gray-300 max-md:max-w-full">
-                    Portal Berita Indonesia adalah website yang menyajikan berita terkini dan terpercaya dari Indonesia dan dunia. Kami berkomitmen memberikan informasi yang akurat, obyektif, dan terkini untuk masyarakat Indonesia.
-                </p>
-                <div class="flex flex-col mt-6 max-w-full w-[197px]">
-                    <h4 class="text-base font-semibold text-white">Ikuti Kami:</h4>
-                    <div class="flex gap-4 items-start mt-3">
-                        <a href="#" aria-label="Facebook" class="text-white hover:text-gray-300">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                            </svg>
-                        </a>
-                        <a href="#" aria-label="Twitter" class="text-white hover:text-gray-300">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                            </svg>
-                        </a>
-                        <a href="#" aria-label="Instagram" class="text-white hover:text-gray-300">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="flex flex-wrap gap-10 items-start min-w-[240px] w-[420px] max-md:max-w-full">
-                <div class="flex flex-col text-sm text-gray-300 min-w-[180px]">
-                    <h3 class="text-base font-semibold text-white">Kategori</h3>
-                    <div class="flex flex-col mt-4 space-y-2">
-                        @foreach($categories as $category)
-                        <a href="{{ route('category.show', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->name }}</a>
-                        @endforeach
-                    </div>
-                </div>
-                
-                <div class="flex flex-col text-sm text-gray-300 min-w-[180px]">
-                    <h3 class="text-base font-semibold text-white">Informasi</h3>
-                    <div class="flex flex-col mt-4 space-y-2">
-                        <a href="/tentang-kami" class="hover:text-white transition-colors">Tentang Kami</a>
-                        <a href="/kebijakan-privasi" class="hover:text-white transition-colors">Kebijakan Privasi</a>
-                        <a href="/syarat-ketentuan" class="hover:text-white transition-colors">Syarat & Ketentuan</a>
-                        <a href="/kontak" class="hover:text-white transition-colors">Kontak</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="flex flex-wrap gap-5 justify-between items-center mt-12 max-w-full text-sm text-gray-400 w-[900px] max-md:mt-10">
-            <p>&copy; 2024 Portal Berita Indonesia. Hak Cipta Dilindungi.</p>
-        </div>
-    </footer>
-
-    <script>
-        function copyToClipboard() {
-            navigator.clipboard.writeText(window.location.href).then(function() {
-                alert('Link berhasil disalin!');
-            });
-        }
-
-        // Track scroll for reading analytics
-        let maxScroll = 0;
-        window.addEventListener('scroll', function() {
-            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
-            maxScroll = Math.max(maxScroll, scrollPercent);
-        });
-
-        // Send analytics when user leaves page
-        window.addEventListener('beforeunload', function() {
-            if (maxScroll > 80) {
-                fetch('/api/analytics/read-complete', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        article_id: "{{ $article->id }}",
-                        read_percentage: maxScroll
-                    })
-                });
-            }
-        });
-    </script>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </main>
 </div>
-</body>
-</html>
+
+<script>
+function copyToClipboard() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+        alert('Link berhasil disalin!');
+    }).catch(err => {
+        console.error('Failed to copy: ', err);
+    });
+}
+</script>
+@endsection

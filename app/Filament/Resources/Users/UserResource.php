@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
 {
@@ -21,6 +22,38 @@ class UserResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'User';
+
+    /**
+     * Only admins can view users
+     */
+    public static function canViewAny(): bool
+    {
+        return Auth::check() && Auth::user()->isAdmin();
+    }
+
+    /**
+     * Only admins can create users
+     */
+    public static function canCreate(): bool
+    {
+        return Auth::check() && Auth::user()->isAdmin();
+    }
+
+    /**
+     * Check if user can edit a specific user
+     */
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return Auth::check() && Auth::user()->can('update', $record);
+    }
+
+    /**
+     * Check if user can delete a specific user
+     */
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return Auth::check() && Auth::user()->can('delete', $record);
+    }
 
     public static function form(Schema $schema): Schema
     {
