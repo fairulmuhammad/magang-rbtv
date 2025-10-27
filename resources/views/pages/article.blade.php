@@ -12,7 +12,7 @@
                     <article class="bg-white">
                         <div class="mb-3">
                             <a href="{{ route('category.show', $article->category->slug) }}" 
-                               class="inline-block px-3 py-1 text-xs font-bold text-white bg-red-600 hover:bg-red-700 uppercase tracking-wide rounded">
+                               class="inline-block px-3 py-1 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 uppercase tracking-wide rounded">
                                 {{ $article->category->name }}
                             </a>
                         </div>
@@ -84,12 +84,12 @@
                         </div>
                         @endif
 
-                        <div class="my-8 py-4">
+                        <div class="my-8 py-6 bg-gray-50 rounded-lg overflow-hidden shadow-sm">
                             <x-ad-banner position="inline_content" />
                         </div>
 
                         @if(isset($relatedArticles) && $relatedArticles->count() > 0)
-                        <section class="mt-12 pt-8 border-t-4 border-red-600">
+                        <section class="mt-12 pt-8 border-t-4 border-blue-600">
                             <h2 class="text-2xl font-bold text-gray-900 mb-6">Baca Juga</h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 @foreach($relatedArticles as $related)
@@ -105,11 +105,11 @@
                                         @endif
                                         <div class="p-4">
                                             <div class="mb-2">
-                                                <span class="inline-block px-2 py-1 text-xs font-semibold text-white bg-red-600 rounded">
+                                                <span class="inline-block px-2 py-1 text-xs font-semibold text-white bg-blue-600 rounded">
                                                     {{ $related->category->name }}
                                                 </span>
                                             </div>
-                                            <h3 class="font-bold text-base text-gray-900 group-hover:text-red-600 line-clamp-3 mb-2 transition-colors">
+                                            <h3 class="font-bold text-base text-gray-900 group-hover:text-blue-600 line-clamp-3 mb-2 transition-colors">
                                                 {{ $related->title }}
                                             </h3>
                                             <div class="flex items-center gap-2 text-xs text-gray-500">
@@ -129,13 +129,13 @@
                 </main>
 
                 <aside class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-4 space-y-6">
-                        <div class="bg-gray-50 p-4 rounded">
+                    <div class="lg:sticky lg:top-24 space-y-6">
+                        <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
                             <x-ad-banner position="sidebar" />
                         </div>
 
-                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                            <div class="bg-red-600 text-white px-4 py-3">
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                            <div class="bg-blue-600 text-white px-4 py-3">
                                 <h3 class="font-bold text-lg">Terpopuler</h3>
                             </div>
                             <div class="divide-y divide-gray-200">
@@ -144,10 +144,10 @@
                                     <a href="{{ route('article.show', $popular->slug) }}" class="block">
                                         <div class="flex gap-3">
                                             <div class="flex-shrink-0">
-                                                <span class="flex items-center justify-center w-8 h-8 bg-red-600 text-white font-bold text-sm rounded">{{ $index + 1 }}</span>
+                                                <span class="flex items-center justify-center w-8 h-8 bg-blue-600 text-white font-bold text-sm rounded">{{ $index + 1 }}</span>
                                             </div>
                                             <div class="flex-1">
-                                                <h4 class="font-bold text-sm text-gray-900 hover:text-red-600 line-clamp-3 mb-1">{{ $popular->title }}</h4>
+                                                <h4 class="font-bold text-sm text-gray-900 hover:text-blue-600 line-clamp-3 mb-1">{{ $popular->title }}</h4>
                                                 <div class="text-xs text-gray-500">{{ $popular->published_at->diffForHumans() }}</div>
                                             </div>
                                         </div>
@@ -157,8 +157,8 @@
                             </div>
                         </div>
 
-                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
-                            <div class="bg-gray-800 text-white px-4 py-3">
+                        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                            <div class="bg-gray-900 text-white px-4 py-3">
                                 <h3 class="font-bold text-lg">Terbaru</h3>
                             </div>
                             <div class="divide-y divide-gray-200">
@@ -172,7 +172,7 @@
                                             </div>
                                             @endif
                                             <div class="flex-1">
-                                                <h4 class="font-bold text-sm text-gray-900 hover:text-red-600 line-clamp-2 mb-1">{{ $latest->title }}</h4>
+                                                <h4 class="font-bold text-sm text-gray-900 hover:text-blue-600 line-clamp-2 mb-1">{{ $latest->title }}</h4>
                                                 <div class="text-xs text-gray-500">{{ $latest->published_at->diffForHumans() }}</div>
                                             </div>
                                         </div>

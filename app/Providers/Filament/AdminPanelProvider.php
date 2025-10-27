@@ -28,8 +28,29 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName('Kabar Jogja Admin')
+            ->brandLogo(asset('images/logo.png'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('images/favicon.png'))
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::rgb('rgb(37, 99, 235)'),    // Blue-600
+                'danger' => Color::rgb('rgb(220, 38, 38)'),     // Red-600
+                'gray' => Color::rgb('rgb(75, 85, 99)'),        // Gray-600
+                'info' => Color::rgb('rgb(14, 165, 233)'),      // Sky-500
+                'success' => Color::rgb('rgb(34, 197, 94)'),    // Green-500
+                'warning' => Color::rgb('rgb(245, 158, 11)'),   // Amber-500
+            ])
+            ->font('Inter')
+            ->maxContentWidth('full')
+            ->sidebarCollapsibleOnDesktop()
+            ->spa()
+            ->unsavedChangesAlerts()
+            ->databaseNotifications()
+            ->navigationGroups([
+                'Content Management',
+                'Media',
+                'System',
+                'Settings',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -39,7 +60,11 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
+                // FilamentInfoWidget::class,
+            ])
+            ->databaseNotificationsPolling('30s')
+            ->plugins([
+                // Add plugins here if needed
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -54,6 +79,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->viteTheme('resources/css/filament/admin/theme.css');
     }
 }

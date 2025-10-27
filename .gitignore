@@ -82,6 +82,19 @@ yarn-error.log
 *.sqlite
 *.sqlite-journal
 /database/*.db
+/database/import/*.sql
 
 # Filament specific
 /storage/app/filament/
+
+# Archive folder (cleanup artifacts)
+/_archive/
+
+# Docker secrets
+docker-compose.override.yml
+
+**/caddy
+frankenphp
+frankenphp-worker.php
+rr
+.rr.yaml

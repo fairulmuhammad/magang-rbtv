@@ -41,105 +41,70 @@
     </div>
     @endif
 
-    <!-- Header Ads (Outside Sticky) -->
-    <div class="bg-gray-100 py-2 border-b">
-        <div class="container mx-auto px-4">
-            <x-ad-banner position="header" />
+    <!-- 2-Layer Sticky Header -->
+    <div class="sticky top-0 z-50 bg-white shadow-md">
+        <!-- Top Layer: Logo + Search + Login -->
+        <div class="border-b border-gray-200">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <!-- Logo -->
+                    <a href="{{ route('home') }}" class="flex-shrink-0">
+                        <div>
+                            <h1 class="text-2xl font-bold text-blue-600">KABAR JOGJA</h1>
+                            <p class="text-xs text-gray-600">Portal Berita RBTV Jogja</p>
+                        </div>
+                    </a>
+                    
+                    <!-- Search Bar -->
+                    <div class="flex-1 max-w-xl mx-4 lg:mx-8">
+                        <form action="{{ route('search') }}" method="GET" class="flex">
+                            <input 
+                                type="text" 
+                                name="q" 
+                                placeholder="Cari artikel..." 
+                                value="{{ request('q') }}"
+                                class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                            <button type="submit" class="px-4 lg:px-6 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Login Button -->
+                    <div class="flex items-center">
+                        <a href="{{ route('filament.admin.auth.login') }}" 
+                           class="px-4 lg:px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm lg:text-base whitespace-nowrap">
+                            Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Layer: Navigation Menu -->
+        <div class="bg-blue-600">
+            <div class="container mx-auto px-4">
+                <nav class="hidden md:flex items-center space-x-1">
+                    <a href="{{ route('home') }}" 
+                       class="px-4 py-3 text-white hover:bg-blue-700 transition-colors font-medium">
+                        Home
+                    </a>
+                    @foreach($categories->take(8) as $category)
+                        <a href="{{ route('category.show', $category->slug) }}" 
+                           class="px-4 py-3 text-white hover:bg-blue-700 transition-colors font-medium">
+                            {{ $category->name }}
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
         </div>
     </div>
 
-    <!-- Header Navigation (Sticky) -->
-    <header class="bg-white shadow-md sticky top-0 z-50">
-        <nav class="container mx-auto px-4 py-4">
-            <div class="flex items-center justify-between">
-                <!-- Logo -->
-                <div class="flex items-center space-x-4">
-                    <a href="{{ route('home') }}" class="flex items-center space-x-3">
-                        <img src="{{ asset('images/logo.png') }}" alt="Kabar Jogja Logo" class="h-10 w-auto">
-                        <div>
-                            <h1 class="text-2xl font-bold text-gray-800">KABAR JOGJA</h1>
-                            <p class="text-sm text-gray-600">Portal Berita RBTV Jogja</p>
-                        </div>
-                    </a>
-                </div>
-                
-                <!-- Navigation Menu -->
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="{{ route('home') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Home</a>
-                    @foreach($categories as $category)
-                        <a href="{{ route('category.show', $category->slug) }}" 
-                           class="text-gray-700 hover:text-blue-600 font-medium transition-colors">
-                            {{ $category->name }}
-                        </a>
-                    @endforeach
-                </div>
-                
-                <!-- Search Icon -->
-                <div class="flex items-center space-x-4">
-                    <button id="search-toggle" class="text-gray-600 hover:text-blue-600 transition-colors">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </button>
-                    
-                    <!-- Mobile Menu Button -->
-                    <button id="mobile-menu-toggle" class="md:hidden text-gray-600 hover:text-blue-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            
-            <!-- Mobile Menu -->
-            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200">
-                <div class="flex flex-col space-y-4 pt-4">
-                    <a href="{{ route('home') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Home</a>
-                    @foreach($categories as $category)
-                        <a href="{{ route('category.show', $category->slug) }}" 
-                           class="text-gray-700 hover:text-blue-600 font-medium transition-colors">
-                            {{ $category->name }}
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-            
-            <!-- Search Bar -->
-            <div id="search-bar" class="hidden mt-4 pt-4 border-t border-gray-200">
-                <form action="{{ route('search') }}" method="GET" class="flex">
-                    <input 
-                        type="text" 
-                        name="q" 
-                        placeholder="Cari artikel..." 
-                        value="{{ request('q') }}"
-                        class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    >
-                    <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors">
-                        Cari
-                    </button>
-                </form>
-            </div>
-        </nav>
-    </header>
-
     <!-- Main Content -->
-    @hasSection('content')
-        @yield('content')
-    @else
-        <main class="container mx-auto px-4 py-8">
-            <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Content Area -->
-                <div class="flex-1">
-                    {{ $slot ?? '' }}
-                </div>
-                
-                <!-- Sidebar -->
-                <aside class="lg:w-80">
-                    <x-sidebar />
-                </aside>
-            </div>
-        </main>
-    @endif
+    @yield('content')
 
     <!-- Footer Ads (Before Footer) -->
     <div class="bg-gray-100 py-4 border-t">
@@ -212,33 +177,6 @@
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script>
-        // Mobile menu toggle
-        document.getElementById('mobile-menu-toggle').addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-        });
-        
-        // Search toggle
-        document.getElementById('search-toggle').addEventListener('click', function() {
-            const searchBar = document.getElementById('search-bar');
-            searchBar.classList.toggle('hidden');
-        });
-        
-        // News ticker animation
-        const ticker = document.getElementById('ticker-text');
-        if (ticker) {
-            setInterval(() => {
-                ticker.style.transform = 'translateX(-100%)';
-                setTimeout(() => {
-                    ticker.style.transform = 'translateX(100%)';
-                    setTimeout(() => {
-                        ticker.style.transform = 'translateX(0)';
-                    }, 100);
-                }, 10000);
-            }, 15000);
-        }
-    </script>
+    @stack('scripts')
 </body>
 </html>
