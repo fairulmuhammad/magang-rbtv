@@ -363,6 +363,602 @@ php artisan serve
 
 ---
 
+## 🤝 Contributing & Forking
+
+### For Contributors
+
+Thank you for considering contributing to Kabar Jogja! Here's how to get started:
+
+#### Step 1: Fork the Repository
+
+1. **Go to GitHub**: https://github.com/fairulmuhammad/magang-rbtv
+2. **Click "Fork"** button (top-right corner)
+3. **Select your account** to create a fork
+
+#### Step 2: Clone Your Fork
+
+```bash
+# Clone your forked repository
+git clone https://github.com/YOUR-USERNAME/magang-rbtv.git
+cd magang-rbtv
+
+# Add upstream remote to sync with original repo
+git remote add upstream https://github.com/fairulmuhammad/magang-rbtv.git
+
+# Verify remotes
+git remote -v
+# origin    https://github.com/YOUR-USERNAME/magang-rbtv.git (fetch)
+# origin    https://github.com/YOUR-USERNAME/magang-rbtv.git (push)
+# upstream  https://github.com/fairulmuhammad/magang-rbtv.git (fetch)
+# upstream  https://github.com/fairulmuhammad/magang-rbtv.git (push)
+```
+
+#### Step 3: Setup Development Environment
+
+**Option A: Using Docker (Recommended)**
+
+```bash
+# 1. Copy environment file
+cp .env.example .env
+
+# 2. Update .env with your settings
+nano .env  # or use your preferred editor
+
+# 3. Start Docker containers
+docker-compose up -d
+
+# 4. Install PHP dependencies
+docker exec -it magang-app composer install
+
+# 5. Install Node dependencies
+docker exec -it magang-app npm install
+
+# 6. Generate application key
+docker exec -it magang-app php artisan key:generate
+
+# 7. Run migrations and seeders
+docker exec -it magang-app php artisan migrate:fresh --seed
+
+# 8. Build frontend assets
+docker exec -it magang-app npm run build
+# Or for development with hot reload:
+docker exec -it magang-app npm run dev
+
+# 9. Create your admin account
+docker exec -it magang-app php artisan make:filament-user
+# Follow prompts to set name, email, password
+
+# 10. Access the application
+# Frontend: http://localhost:8080
+# Admin Panel: http://localhost:8080/admin
+```
+
+**Option B: Local Setup (Without Docker)**
+
+```bash
+# 1. Copy environment file
+cp .env.example .env
+
+# 2. Install PHP dependencies
+composer install
+
+# 3. Install Node dependencies
+npm install
+
+# 4. Generate application key
+php artisan key:generate
+
+# 5. Setup database
+# Create MySQL database named 'magang_news_new'
+# Update .env with your database credentials:
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=magang_news_new
+# DB_USERNAME=your_mysql_username
+# DB_PASSWORD=your_mysql_password
+
+# 6. Run migrations and seeders
+php artisan migrate:fresh --seed
+
+# 7. Build frontend assets
+npm run build
+# Or for development:
+npm run dev
+
+# 8. Start development server
+php artisan serve
+
+# 9. Create admin user
+php artisan make:filament-user
+
+# 10. Access the application
+# Frontend: http://localhost:8000
+# Admin Panel: http://localhost:8000/admin
+```
+
+#### Step 4: Create a Feature Branch
+
+```bash
+# Always create a new branch for your changes
+git checkout -b feature/your-feature-name
+
+# Examples:
+# git checkout -b feature/add-comment-system
+# git checkout -b fix/category-page-bug
+# git checkout -b docs/update-readme
+```
+
+#### Step 5: Make Your Changes
+
+1. **Write clean, readable code**
+2. **Follow Laravel and PHP coding standards**
+3. **Add comments where necessary**
+4. **Test your changes thoroughly**
+
+#### Step 6: Commit Your Changes
+
+```bash
+# Stage your changes
+git add .
+
+# Commit with a descriptive message
+git commit -m "feat: Add comment system to articles"
+
+# Commit message conventions:
+# feat: New feature
+# fix: Bug fix
+# docs: Documentation changes
+# style: Code style changes (formatting)
+# refactor: Code refactoring
+# test: Adding tests
+# chore: Maintenance tasks
+```
+
+#### Step 7: Push to Your Fork
+
+```bash
+# Push your feature branch to your fork
+git push origin feature/your-feature-name
+```
+
+#### Step 8: Create Pull Request
+
+1. **Go to your fork on GitHub**
+2. **Click "Compare & pull request"** button
+3. **Fill in the PR template**:
+   - Title: Clear description of changes
+   - Description: What does this PR do?
+   - Screenshots: If UI changes
+   - Testing: How to test the changes
+4. **Submit the pull request**
+
+#### Step 9: Keep Your Fork Updated
+
+```bash
+# Fetch latest changes from upstream
+git fetch upstream
+
+# Switch to main branch
+git checkout main
+
+# Merge upstream changes
+git merge upstream/main
+
+# Push updated main to your fork
+git push origin main
+```
+
+### Contribution Guidelines
+
+#### Code Standards
+
+- **Laravel Best Practices**: Follow Laravel conventions
+- **PSR-12**: PHP coding standard
+- **Blade Templates**: Use Blade syntax properly
+- **Security**: Never commit credentials or sensitive data
+- **Comments**: Add comments for complex logic
+
+#### Testing
+
+```bash
+# Run tests before submitting PR
+php artisan test
+
+# Or with Docker
+docker exec -it magang-app php artisan test
+```
+
+#### What to Contribute
+
+We welcome contributions in these areas:
+
+- 🐛 **Bug Fixes**: Fix existing issues
+- ✨ **New Features**: Add new functionality
+- 📝 **Documentation**: Improve docs
+- 🎨 **UI/UX**: Enhance user interface
+- ⚡ **Performance**: Optimize code
+- 🔒 **Security**: Security improvements
+- 🌐 **Translations**: Add language support
+- ✅ **Tests**: Add test coverage
+
+#### Issues to Work On
+
+1. Check the **Issues** tab on GitHub
+2. Look for issues labeled `good first issue` or `help wanted`
+3. Comment on the issue to claim it
+4. Start working on your solution
+
+---
+
+## 🚀 Deployment to Production
+
+### Deployment Options
+
+This application can be deployed to various hosting platforms:
+
+#### Option 1: cPanel Shared Hosting
+
+**Prerequisites:**
+- cPanel hosting with PHP 8.4+ support
+- MySQL database access
+- SSH access (recommended)
+- Composer installed
+- Node.js installed (for building assets)
+
+**Step-by-Step Deployment:**
+
+1. **Prepare Your cPanel**
+
+   ```bash
+   # Login to cPanel
+   # Create MySQL Database:
+   # - Go to MySQL Databases
+   # - Create database: username_kabarjogja
+   # - Create user: username_admin
+   # - Add user to database with ALL PRIVILEGES
+   ```
+
+2. **Upload Files**
+
+   **Option A: Using Git (Recommended)**
+   
+   ```bash
+   # SSH into your cPanel
+   ssh username@yourdomain.com
+   
+   # Navigate to your domain directory
+   cd public_html
+   # or cd domains/yourdomain.com
+   
+   # Clone your repository
+   git clone https://github.com/YOUR-USERNAME/magang-rbtv.git .
+   
+   # Or if already cloned, pull latest
+   git pull origin main
+   ```
+   
+   **Option B: Using File Manager/FTP**
+   
+   - Export your project to .zip
+   - Exclude: `.git`, `node_modules`, `vendor`, `.env`
+   - Upload via cPanel File Manager or FTP
+   - Extract in your domain directory
+
+3. **Configure Environment**
+
+   ```bash
+   # Copy environment file
+   cp .env.example .env
+   
+   # Edit .env file
+   nano .env  # or use cPanel File Editor
+   ```
+   
+   Update these settings:
+   ```env
+   APP_NAME="Kabar Jogja"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://yourdomain.com
+   
+   DB_CONNECTION=mysql
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_DATABASE=username_kabarjogja
+   DB_USERNAME=username_admin
+   DB_PASSWORD=your_secure_password
+   
+   # Generate new key after setup
+   ```
+
+4. **Install Dependencies**
+
+   ```bash
+   # Install PHP dependencies
+   composer install --optimize-autoloader --no-dev
+   
+   # Generate application key
+   php artisan key:generate
+   
+   # Install Node dependencies and build assets
+   npm install
+   npm run build
+   ```
+
+5. **Setup Public Directory**
+
+   cPanel requires the `public` folder as web root. Two options:
+
+   **Option A: Move contents**
+   ```bash
+   # Move all files one level up
+   cd public_html/your-project
+   mv public/* ../
+   mv public/.htaccess ../
+   
+   # Update index.php paths
+   # Edit public_html/index.php
+   # Change: require __DIR__.'/../vendor/autoload.php';
+   # To: require __DIR__.'/vendor/autoload.php';
+   ```
+
+   **Option B: Change document root (Recommended)**
+   - In cPanel, go to **Domains**
+   - Click your domain
+   - Change **Document Root** to: `/public_html/your-project/public`
+   - Save
+
+6. **Set File Permissions**
+
+   ```bash
+   # Set correct permissions
+   chmod -R 755 storage bootstrap/cache
+   chmod -R 775 storage
+   chmod 644 .env
+   
+   # Or via cPanel File Manager:
+   # Select storage folder → Permissions → 755
+   # Select bootstrap/cache → Permissions → 755
+   ```
+
+7. **Run Migrations**
+
+   ```bash
+   # Run database migrations
+   php artisan migrate --force
+   
+   # Seed initial data (optional)
+   php artisan db:seed --force
+   ```
+
+8. **Optimize for Production**
+
+   ```bash
+   # Cache configuration
+   php artisan config:cache
+   
+   # Cache routes
+   php artisan route:cache
+   
+   # Cache views
+   php artisan view:cache
+   
+   # Optimize autoloader
+   composer dump-autoload --optimize
+   ```
+
+9. **Setup Cron Jobs**
+
+   In cPanel → Cron Jobs, add:
+   ```bash
+   * * * * * cd /home/username/public_html/your-project && php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+10. **Create Admin User**
+
+    ```bash
+    php artisan make:filament-user
+    ```
+
+11. **Configure SSL (HTTPS)**
+
+    - In cPanel, go to **SSL/TLS Status**
+    - Enable **AutoSSL** for your domain
+    - Or use Let's Encrypt via cPanel
+
+12. **Test Your Deployment**
+
+    - Visit: `https://yourdomain.com`
+    - Visit: `https://yourdomain.com/admin`
+    - Test all features
+    - Check for errors in `storage/logs/laravel.log`
+
+---
+
+#### Option 2: VPS/Cloud Hosting (DigitalOcean, AWS, etc.)
+
+**Prerequisites:**
+- Ubuntu/Debian VPS
+- Root or sudo access
+- Domain pointed to server IP
+
+**Quick Setup Script:**
+
+```bash
+# 1. Update system
+sudo apt update && sudo apt upgrade -y
+
+# 2. Install required packages
+sudo apt install -y nginx mysql-server php8.4-fpm php8.4-mysql \
+  php8.4-mbstring php8.4-xml php8.4-bcmath php8.4-curl \
+  php8.4-zip php8.4-gd git composer nodejs npm
+
+# 3. Clone repository
+cd /var/www
+sudo git clone https://github.com/fairulmuhammad/magang-rbtv.git
+cd magang-rbtv
+
+# 4. Setup permissions
+sudo chown -R www-data:www-data /var/www/magang-rbtv
+sudo chmod -R 755 storage bootstrap/cache
+
+# 5. Copy and configure .env
+cp .env.example .env
+nano .env  # Update with your settings
+
+# 6. Install dependencies
+composer install --optimize-autoloader --no-dev
+npm install && npm run build
+
+# 7. Generate key and setup database
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force
+
+# 8. Configure Nginx
+sudo nano /etc/nginx/sites-available/kabarjogja
+```
+
+Nginx configuration:
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+    root /var/www/magang-rbtv/public;
+
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+
+    index index.php;
+
+    charset utf-8;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+```bash
+# Enable site and restart Nginx
+sudo ln -s /etc/nginx/sites-available/kabarjogja /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+
+# Install SSL with Certbot
+sudo apt install certbot python3-certbot-nginx -y
+sudo certbot --nginx -d yourdomain.com
+```
+
+---
+
+#### Option 3: Docker Production Deployment
+
+**For servers with Docker support:**
+
+```bash
+# 1. Clone repository
+git clone https://github.com/fairulmuhammad/magang-rbtv.git
+cd magang-rbtv
+
+# 2. Copy and configure environment
+cp .env.example .env
+nano .env
+
+# 3. Build and start containers
+docker-compose -f docker-compose.yml up -d
+
+# 4. Install dependencies
+docker exec -it magang-app composer install --optimize-autoloader --no-dev
+docker exec -it magang-app npm install && npm run build
+
+# 5. Setup database
+docker exec -it magang-app php artisan key:generate
+docker exec -it magang-app php artisan migrate --force
+docker exec -it magang-app php artisan db:seed --force
+
+# 6. Optimize
+docker exec -it magang-app php artisan optimize
+
+# 7. Create admin
+docker exec -it magang-app php artisan make:filament-user
+```
+
+---
+
+### Post-Deployment Checklist
+
+- [ ] ✅ Environment set to `production`
+- [ ] ✅ Debug mode disabled (`APP_DEBUG=false`)
+- [ ] ✅ Strong database password set
+- [ ] ✅ Application key generated
+- [ ] ✅ SSL/HTTPS configured
+- [ ] ✅ File permissions correct (755/644)
+- [ ] ✅ Cron jobs configured
+- [ ] ✅ Assets built and minified
+- [ ] ✅ Caches optimized (config, route, view)
+- [ ] ✅ Admin user created
+- [ ] ✅ Database backed up
+- [ ] ✅ Error logging configured
+- [ ] ✅ Test all features working
+- [ ] ✅ Security headers configured
+- [ ] ✅ `.env` file secured (600 permissions)
+
+### Troubleshooting Deployment
+
+**Common Issues:**
+
+1. **500 Internal Server Error**
+   ```bash
+   # Check logs
+   tail -f storage/logs/laravel.log
+   
+   # Fix permissions
+   chmod -R 755 storage bootstrap/cache
+   ```
+
+2. **Database Connection Failed**
+   ```bash
+   # Verify credentials in .env
+   # Test connection
+   php artisan tinker
+   DB::connection()->getPdo();
+   ```
+
+3. **Assets Not Loading**
+   ```bash
+   # Rebuild assets
+   npm run build
+   
+   # Clear cache
+   php artisan cache:clear
+   php artisan view:clear
+   ```
+
+4. **Route Not Found**
+   ```bash
+   # Clear route cache
+   php artisan route:clear
+   php artisan route:cache
+   ```
+
+---
+
 ## 💻 Usage
 
 ### For Content Editors/Admins
