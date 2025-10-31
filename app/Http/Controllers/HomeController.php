@@ -116,7 +116,7 @@ class HomeController extends Controller
                 });
             })
             ->orderBy('published_at', 'desc')
-            ->paginate(12);
+            ->paginate(5);
 
         $categories = Category::withCount('articles')
             ->orderBy('name')
