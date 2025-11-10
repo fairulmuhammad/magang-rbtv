@@ -40,7 +40,7 @@
         </div>
 
         <!-- Navigation Categories -->
-        <div class="bg-gradient-to-r from-blue-600 to-yellow-500">
+        <!-- <div class="bg-gradient-to-r from-blue-600 to-yellow-500">
             <div class="container mx-auto px-4">
                 <nav class="flex items-center space-x-8 py-3">
                     <a href="#" class="text-white hover:text-yellow-200 font-medium text-sm uppercase tracking-wide transition-colors">Politik</a>
@@ -52,7 +52,7 @@
                     <a href="#" class="text-white hover:text-yellow-200 font-medium text-sm uppercase tracking-wide">Lifestyle</a>
                 </nav>
             </div>
-        </div>
+        </div> -->
     </header>
 
     <!-- Main Content -->
@@ -68,7 +68,7 @@
                              class="w-full h-80 object-cover">
                         
                         <!-- Voting Results Overlay -->
-                        <div class="absolute top-4 right-4 bg-black bg-opacity-90 text-white p-4 rounded-lg">
+                        <!-- <div class="absolute top-4 right-4 bg-black bg-opacity-90 text-white p-4 rounded-lg">
                             <h4 class="text-sm font-bold mb-3 text-center">Voting Result</h4>
                             <div class="space-y-2 text-xs">
                                 <div class="flex justify-between items-center">
@@ -84,10 +84,10 @@
                                     <span class="font-bold text-yellow-400">12</span>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         
                         <!-- Article Title Overlay -->
-                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6">
+                        <!-- <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent p-6">
                             <div class="text-white">
                                 <h2 class="text-xl font-bold mb-2 leading-tight">
                                     4 Negara Barat Akui Palestina: Langkah Bersejarah di Tengah Perang Gaza
@@ -105,7 +105,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
 
@@ -117,7 +117,7 @@
                     
                     <div class="space-y-4">
                         <!-- News Item 1 -->
-                        <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <!-- <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                             <div class="flex-shrink-0">
                                 <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=150&h=100&fit=crop" 
                                      alt="Komposisi Anggota Partai Politik" 
@@ -134,10 +134,10 @@
                                     18 September 2024, 13:49 WIB
                                 </div>
                             </div>
-                        </article>
+                        </article> -->
 
                         <!-- News Item 2 -->
-                        <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <!-- <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                             <div class="flex-shrink-0">
                                 <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=150&h=100&fit=crop" 
                                      alt="Komposisi Anggota Partai Politik" 
@@ -154,10 +154,10 @@
                                     18 September 2024, 13:25 WIB
                                 </div>
                             </div>
-                        </article>
+                        </article> -->
 
                         <!-- News Item 3 -->
-                        <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <!-- <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                             <div class="flex-shrink-0">
                                 <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=150&h=100&fit=crop" 
                                      alt="Komposisi Anggota Partai Politik" 
@@ -174,10 +174,10 @@
                                     18 September 2024, 13:18 WIB
                                 </div>
                             </div>
-                        </article>
+                        </article> -->
 
                         <!-- News Item 4 -->
-                        <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                        <!-- <article class="flex items-start space-x-4 bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                             <div class="flex-shrink-0">
                                 <img src="https://images.unsplash.com/photo-1586339949916-3e9457bef6d3?w=150&h=100&fit=crop" 
                                      alt="Komposisi Anggota Partai Politik" 
@@ -194,7 +194,7 @@
                                     18 September 2024, 12:19 WIB
                                 </div>
                             </div>
-                        </article>
+                        </article> -->
                     </div>
                     
                     <div class="text-center mt-6">
@@ -215,7 +215,7 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         @for($i = 0; $i < 9; $i++)
-                        <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                        <!-- <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                             <img src="https://images.unsplash.com/photo-{{ 1586339949916 + $i * 10 }}?w=300&h=200&fit=crop" 
                                  alt="News {{ $i + 1 }}" 
                                  class="w-full h-32 object-cover">
@@ -227,7 +227,7 @@
                                     18 September 2024, 1{{ $i }}:49 WIB
                                 </div>
                             </div>
-                        </article>
+                        </article> -->
                         @endfor
                     </div>
                     
@@ -247,7 +247,7 @@
                 <!-- TERPOPULER Section -->
                 <div class="bg-white rounded-lg shadow-sm mb-6">
                     <div class="bg-blue-600 text-white px-4 py-2 font-bold">TERPOPULER</div>
-                    <div class="p-4">
+                    <!-- <div class="p-4">
                         <div class="space-y-4">
                             @for($i = 1; $i <= 5; $i++)
                             <div class="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
@@ -266,14 +266,14 @@
                         <div class="text-center mt-4 pt-4 border-t">
                             <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
 
                 <!-- TERKAIT Section -->
                 <div class="bg-white rounded-lg shadow-sm">
                     <div class="bg-blue-600 text-white px-4 py-2 font-bold">TERKAIT</div>
                     <div class="p-4">
-                        <div class="space-y-4">
+                        <!-- <div class="space-y-4">
                             @for($i = 1; $i <= 5; $i++)
                             <div class="flex items-start space-x-3 pb-3 border-b border-gray-100 last:border-b-0">
                                 <span class="flex-shrink-0 w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded flex items-center justify-center">
@@ -286,7 +286,7 @@
                                 </div>
                             </div>
                             @endfor
-                        </div>
+                        </div> -->
                         
                         <div class="text-center mt-4 pt-4 border-t">
                             <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>

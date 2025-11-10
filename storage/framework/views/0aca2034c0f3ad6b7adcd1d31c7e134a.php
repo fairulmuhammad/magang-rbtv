@@ -40,7 +40,7 @@
                                    value="<?php echo e($query); ?>" 
                                    placeholder="Cari berita..." 
                                    class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center">
+                            <button type="submit" class="px-4 lg:px-6 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 transition-colors">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
@@ -50,7 +50,7 @@
 
                     <!-- Login Button -->
                     <div class="flex-shrink-0">
-                        <a href="<?php echo e(route('filament.admin.auth.login')); ?>" class="px-4 lg:px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                        <a href="<?php echo e(route('filament.admin.auth.login')); ?>" class="px-4 lg:px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm lg:text-base whitespace-nowrap">
                             Login
                         </a>
                     </div>
@@ -59,21 +59,23 @@
         </div>
 
         <!-- Bottom Layer: Navigation Menu -->
-        <div class="bg-gradient-to-r from-blue-600 to-blue-700">
+        <div class="bg-blue-600">
             <div class="container mx-auto px-4">
-                <div class="flex items-center justify-center space-x-1 py-3 overflow-x-auto">
-                    <a href="<?php echo e(route('home')); ?>" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-blue-800 transition-all duration-200 rounded whitespace-nowrap">
+                <nav class="hidden md:flex items-center space-x-1">
+                    <a href="<?php echo e(route('home')); ?>" 
+                       class="px-4 py-3 text-white hover:bg-blue-700 transition-colors font-medium">
                         Home
                     </a>
                     <?php if($categories->count() > 0): ?>
-                        <?php $__currentLoopData = $categories->take(6); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <a href="<?php echo e(route('category.show', $category->slug)); ?>" class="px-4 py-2 text-white font-medium text-sm uppercase tracking-wide hover:bg-blue-800 transition-all duration-200 rounded whitespace-nowrap">
+                        <?php $__currentLoopData = $categories->take(8); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <a href="<?php echo e(route('category.show', $category->slug)); ?>" 
+                           class="px-4 py-3 text-white hover:bg-blue-700 transition-colors font-medium">
                             <?php echo e($category->name); ?>
 
                         </a>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     <?php endif; ?>
-                </div>
+                </nav>
             </div>
         </div>
     </div>
