@@ -80,7 +80,7 @@
                              alt="Featured news">
                         
                         <!-- Voting Results Box (top right overlay) -->
-                        <div class="absolute top-4 right-4 bg-black/80 text-white p-3 rounded-lg text-xs">
+                        <!-- <div class="absolute top-4 right-4 bg-black/80 text-white p-3 rounded-lg text-xs">
                             <div class="text-center">
                                 <div class="text-gold font-bold text-sm mb-1">Voting Result</div>
                                 <div class="space-y-1">
@@ -89,10 +89,10 @@
                                     <div class="flex justify-between"><span>ABSTENTION</span><span class="text-gold">12</span></div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         
                         <!-- Main Article Overlay -->
-                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6">
+                        <!-- <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6">
                             <div class="text-white">
                                 <div class="bg-blue-600 text-white px-3 py-1 text-xs font-bold mb-3 inline-block rounded">
                                     Berita Terkini
@@ -105,7 +105,7 @@
                                 </p>
                                 
                                 <!-- Sub Articles -->
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                                     <div class="text-sm">
                                         <h3 class="font-medium hover:text-gold transition-colors">
                                             Balasan Erick Thohir ke Presiden FIFA
@@ -116,16 +116,16 @@
                                             Chelsea Tak Dapat Sponsor Lagi, Petinggi Klubnya Mundur
                                         </h3>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
-                        </div>
+                        </div> -->
                     </article>
                 @endif
 
 
 
                 <!-- Latest News Section (TERBARU) -->
-                <div class="bg-white rounded-lg shadow-sm">
+                <!-- <div class="bg-white rounded-lg shadow-sm">
                     <div class="bg-blue-600 text-white px-4 py-3 font-bold text-sm">
                         TERBARU
                     </div>
@@ -189,7 +189,7 @@
                             <a href="#" class="text-blue-600 hover:text-blue-800 font-medium text-sm">Lihat lainnya →</a>
                         </div>
                     </div>
-                </div>
+                </div> -->
             </div>
             
             <!-- Sidebar (Right Column) -->
@@ -267,7 +267,7 @@
         <!-- News Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             @forelse($otherArticles as $otherArticle)
-                <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <!-- <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                     <a href="{{ route('article.show', $otherArticle->slug) }}" class="block">
                         @if($otherArticle->featured_image_url)
                             <img src="{{ $otherArticle->featured_image_url }}"
@@ -294,11 +294,11 @@
                             </div>
                         </div>
                     </a>
-                </article>
+                </article> -->
             @empty
                 <!-- Fallback when no other articles available -->
                 @for($i = 0; $i < 9; $i++)
-                <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <!-- <article class="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow">
                     <a href="#" class="block">
                         <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
                             <span class="text-gray-400 text-sm">Belum Ada Berita</span>
@@ -318,7 +318,7 @@
                             </div>
                         </div>
                     </a>
-                </article>
+                </article> -->
                 @endfor
             @endforelse
         </div>

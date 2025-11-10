@@ -298,7 +298,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-blue-600 text-white py-6 mt-12">
+    <!-- <footer class="bg-blue-600 text-white py-6 mt-12">
         <div class="container mx-auto px-4">
             <div class="flex items-center justify-between flex-wrap gap-4">
                 <div class="flex items-center space-x-4">
@@ -340,6 +340,6 @@
                 </div>
             </div>
         </div>
-    </footer>
+    </footer> -->
 </body>
 </html>
