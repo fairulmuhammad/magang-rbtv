@@ -49,7 +49,7 @@
                                     </p>
                                     
                                     <!-- Sub Articles -->
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                    <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                                         <?php if($featuredArticles->count() > 1): ?>
                                             <?php $__currentLoopData = $featuredArticles->skip(1)->take(2); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $subArticle): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                                 <div class="text-sm">
@@ -71,7 +71,7 @@
                                                 </h3>
                                             </div>
                                         <?php endif; ?>
-                                    </div>
+                                    </div> -->
                                 </div>
                             </div>
                         </a>
