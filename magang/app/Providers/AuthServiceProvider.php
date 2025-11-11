@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Article;
+use App\Models\User;
+use App\Models\Category;
+use App\Models\Tag;
+use App\Models\Ad;
+use App\Policies\ArticlePolicy;
+use App\Policies\UserPolicy;
+use App\Policies\CategoryPolicy;
+use App\Policies\TagPolicy;
+use App\Policies\AdPolicy;
+use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+
+class AuthServiceProvider extends ServiceProvider
+{
+    /**
+     * The model to policy mappings for the application.
+     *
+     * @var array<class-string, class-string>
+     */
+    protected $policies = [
+        Article::class => ArticlePolicy::class,
+        User::class => UserPolicy::class,
+        Category::class => CategoryPolicy::class,
+        Tag::class => TagPolicy::class,
+        Ad::class => AdPolicy::class,
+    ];
+
+    /**
+     * Register any authentication / authorization services.
+     */
+    public function boot(): void
+    {
+        $this->registerPolicies();
+
+        // Define additional gates for role-based access
+        Gate::define('access-admin-panel', function (User $user) {
+            return $user->isAdmin() || $user->isEditor() || $user->isWriter();
+        });
+
+        Gate::define('manage-users', function (User $user) {
+            return $user->isAdmin();
+        });
+
+        Gate::define('manage-content', function (User $user) {
+            return $user->isAdmin() || $user->isEditor();
+        });
+
+        Gate::define('publish-articles', function (User $user) {
+            return $user->isAdmin() || $user->isEditor();
+        });
+
+        Gate::define('feature-articles', function (User $user) {
+            return $user->isAdmin() || $user->isEditor();
+        });
+
+        Gate::define('manage-ads', function (User $user) {
+            return $user->isAdmin() || $user->isEditor();
+        });
+    }
+}

@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Ad extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'title',
+        'image_url',
+        'link_url',
+        'position',
+        'status',
+        'clicks',
+        'views',
+        'last_clicked_at',
+    ];
+
+    protected $casts = [
+        'last_clicked_at' => 'datetime',
+    ];
+
+    protected $appends = [
+        'full_image_url'
+    ];
+
+    /**
+     * Scope for active ads.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    /**
+     * Scope for ads by position.
+     */
+    public function scopePosition($query, $position)
+    {
+        return $query->where('position', $position);
+    }
+
+    /**
+     * Get active ads by position with random ordering.
+     */
+    public static function getByPosition($position)
+    {
+        return self::active()
+                   ->position($position)
+                   ->inRandomOrder()
+                   ->get();
+    }
+
+    /**
+     * Get the full URL for the ad image.
+     */
+    public function getFullImageUrlAttribute()
+    {
+        if (!$this->image_url) {
+            return null;
+        }
+
+        // If it's already a full URL, return as-is
+        if (str_starts_with($this->image_url, 'http') || str_starts_with($this->image_url, '//')) {
+            return $this->image_url;
+        }
+
+        // Generate storage URL
+        return \Illuminate\Support\Facades\Storage::url($this->image_url);
+    }
+
+    /**
+     * Get the image URL for use in templates.
+     */
+    public function getImageUrlAttribute($value)
+    {
+        return $value;
+    }
+
+    /**
+     * Get ads for a specific position with caching.
+     */
+    public static function getCachedByPosition($position)
+    {
+        return cache()->remember("ads.{$position}", 300, function () use ($position) {
+            return self::getByPosition($position);
+        });
+    }
+
+    /**
+     * Available ad positions.
+     */
+    public static function getPositions()
+    {
+        return [
+            'header' => 'Header (Top of page)',
+            'sidebar' => 'Sidebar (Right side)',
+            'footer' => 'Footer (Bottom of page)',
+            'inline_content' => 'Content Area (Within articles)',
+        ];
+    }
+
+    /**
+     * Available ad statuses.
+     */
+    public static function getStatuses()
+    {
+        return [
+            'active' => 'Active (Show ad)',
+            'inactive' => 'Inactive (Hide ad)'
+        ];
+    }
+
+    /**
+     * Increment the view count for this ad.
+     */
+    public function incrementViews()
+    {
+        $this->increment('views');
+    }
+
+    /**
+     * Increment the click count for this ad.
+     */
+    public function incrementClicks()
+    {
+        $this->update([
+            'clicks' => $this->clicks + 1,
+            'last_clicked_at' => now()
+        ]);
+    }
+
+    /**
+     * Get the click-through rate (CTR) as a percentage.
+     */
+    public function getClickThroughRate()
+    {
+        if ($this->views === 0) {
+            return 0;
+        }
+        
+        return round(($this->clicks / $this->views) * 100, 2);
+    }
+
+    /**
+     * Get a formatted CTR string.
+     */
+    public function getFormattedCtr()
+    {
+        return $this->getClickThroughRate() . '%';
+    }
+}

@@ -1,0 +1,19 @@
+# Docker Compose Override Example
+# Copy this file to docker-compose.override.yml and adjust as needed
+# docker-compose.override.yml is in .gitignore and won't be committed
+
+services:
+  app:
+    environment:
+      # Add any local environment overrides here
+      APP_ENV: local
+      APP_DEBUG: true
+
+  db:
+    environment:
+      # Use strong passwords in production
+      # MYSQL_ROOT_PASSWORD: your_secure_password_here
+      # MYSQL_DATABASE: your_database_name
+    ports:
+      # Change port if 3306 is already in use
+      - "3306:3306"
