@@ -173,7 +173,6 @@ class Article extends Model
         }
 
         // Return null if file doesn't exist - let templates handle fallback
-
     }
 
     /**
