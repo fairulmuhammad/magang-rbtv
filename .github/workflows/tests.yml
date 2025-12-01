@@ -48,11 +48,14 @@ jobs:
           php -r "file_put_contents('.env', str_replace('DB_CONNECTION=mysql', 'DB_CONNECTION=sqlite', file_get_contents('.env')));"
           php -r "file_put_contents('.env', str_replace('DB_DATABASE=laravel', 'DB_DATABASE=database/database.sqlite', file_get_contents('.env')));"
 
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+
       - name: Generate application key
         run: php artisan key:generate
 
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Run Composer scripts
+        run: composer dump-autoload
 
       - name: Check code style (Laravel Pint)
         run: ./vendor/bin/pint --test
