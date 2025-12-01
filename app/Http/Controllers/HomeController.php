@@ -18,7 +18,7 @@ class HomeController extends Controller
         // Cache categories to avoid repeated queries
         $categories = cache()->remember('homepage.categories', 300, function () {
             return Category::withCount('articles')
-                ->having('articles_count', '>', 0)
+                ->whereHas('articles')
                 ->orderBy('articles_count', 'desc')
                 ->take(10)
                 ->get();
@@ -128,7 +128,7 @@ class HomeController extends Controller
         // Cache popular tags
         $popularTags = cache()->remember('homepage.popular_tags', 300, function () {
             return Tag::withCount('articles')
-                ->having('articles_count', '>', 0)
+                ->whereHas('articles')
                 ->orderBy('articles_count', 'desc')
                 ->take(10)
                 ->get();
