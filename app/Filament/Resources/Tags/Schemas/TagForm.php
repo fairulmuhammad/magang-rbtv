@@ -19,20 +19,20 @@ class TagForm
                             $set('slug', \Illuminate\Support\Str::slug($state));
                         }
                     }),
-                    
+
                 \Filament\Forms\Components\TextInput::make('slug')
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true),
-                    
+
                 \Filament\Forms\Components\Textarea::make('description')
                     ->maxLength(255)
                     ->columnSpanFull(),
-                    
+
                 \Filament\Forms\Components\ColorPicker::make('color')
                     ->label('Tag Color')
                     ->default('#10B981'),
-                    
+
                 \Filament\Forms\Components\Toggle::make('is_active')
                     ->label('Active')
                     ->default(true),

@@ -2,16 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\Ad;
 use App\Models\Article;
-use App\Models\User;
 use App\Models\Category;
 use App\Models\Tag;
-use App\Models\Ad;
+use App\Models\User;
+use App\Policies\AdPolicy;
 use App\Policies\ArticlePolicy;
-use App\Policies\UserPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\TagPolicy;
-use App\Policies\AdPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 

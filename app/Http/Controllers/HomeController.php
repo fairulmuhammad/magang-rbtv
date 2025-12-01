@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Tag;
@@ -16,12 +15,21 @@ class HomeController extends Controller
      */
     public function index(): View
     {
+        // Cache categories to avoid repeated queries
+        $categories = cache()->remember('homepage.categories', 300, function () {
+            return Category::withCount('articles')
+                ->having('articles_count', '>', 0)
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
+
         // Get featured articles (admin controlled via is_featured flag)
         $featuredArticles = Article::published()
             ->with(['category', 'user', 'tags'])
             ->where(function ($query) {
                 $query->where('is_featured', true)
-                      ->orWhere('display_priority', '>', 0);
+                    ->orWhere('display_priority', '>', 0);
             })
             ->byPriority()
             ->take(4) // Main hero + sidebar featured only
@@ -36,19 +44,11 @@ class HomeController extends Controller
                 ->get();
         }
 
-        // Get other news articles (separate from featured)
-        $otherArticles = Article::published()
-            ->with(['category', 'user'])
-            ->whereNotIn('id', $featuredArticles->pluck('id'))
+        // Get breaking news (latest 5 articles for ticker)
+        $breakingNews = Article::published()
+            ->select('id', 'title', 'slug', 'published_at')
             ->orderBy('published_at', 'desc')
-            ->take(9) // 3x3 grid for "LAINNYA" section
-            ->get();
-
-        // Get categories (admin controllable by reordering in Filament)
-        $categories = Category::withCount('articles')
-            ->having('articles_count', '>', 0)
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
+            ->take(5)
             ->get();
 
         // Get popular articles (admin controlled via is_popular flag)
@@ -69,6 +69,55 @@ class HomeController extends Controller
                 ->get();
         }
 
+        // Get articles by category for sections - use category IDs instead of LIKE for performance
+        $politicsCategoryIds = cache()->remember('category.politics.ids', 3600, function () {
+            return Category::where('name', 'LIKE', '%Politik%')
+                ->orWhere('name', 'LIKE', '%Pemerintah%')
+                ->pluck('id');
+        });
+
+        $sportsCategoryIds = cache()->remember('category.sports.ids', 3600, function () {
+            return Category::where('name', 'LIKE', '%Olahraga%')
+                ->orWhere('name', 'LIKE', '%Sport%')
+                ->pluck('id');
+        });
+
+        $cultureCategoryIds = cache()->remember('category.culture.ids', 3600, function () {
+            return Category::where('name', 'LIKE', '%Budaya%')
+                ->orWhere('name', 'LIKE', '%Kultur%')
+                ->orWhere('name', 'LIKE', '%Wisata%')
+                ->pluck('id');
+        });
+
+        $politicsArticles = Article::published()
+            ->with(['category', 'user'])
+            ->whereIn('category_id', $politicsCategoryIds)
+            ->orderBy('published_at', 'desc')
+            ->take(4)
+            ->get();
+
+        $sportsArticles = Article::published()
+            ->with(['category', 'user'])
+            ->whereIn('category_id', $sportsCategoryIds)
+            ->orderBy('published_at', 'desc')
+            ->take(4)
+            ->get();
+
+        $cultureArticles = Article::published()
+            ->with(['category', 'user'])
+            ->whereIn('category_id', $cultureCategoryIds)
+            ->orderBy('published_at', 'desc')
+            ->take(4)
+            ->get();
+
+        // Get other news articles (separate from featured)
+        $otherArticles = Article::published()
+            ->with(['category', 'user'])
+            ->whereNotIn('id', $featuredArticles->pluck('id'))
+            ->orderBy('published_at', 'desc')
+            ->take(9) // 3x3 grid for "LAINNYA" section
+            ->get();
+
         // Get latest articles (most recent published)
         $latestArticles = Article::published()
             ->with(['category', 'user'])
@@ -76,16 +125,22 @@ class HomeController extends Controller
             ->take(5)
             ->get();
 
-        // Get popular tags (admin can manage by creating/assigning tags)
-        $popularTags = Tag::withCount('articles')
-            ->having('articles_count', '>', 0)
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
-            ->get();
+        // Cache popular tags
+        $popularTags = cache()->remember('homepage.popular_tags', 300, function () {
+            return Tag::withCount('articles')
+                ->having('articles_count', '>', 0)
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
 
         return view('pages.home', compact(
             'featuredArticles',
             'otherArticles',
+            'breakingNews',
+            'politicsArticles',
+            'sportsArticles',
+            'cultureArticles',
             'categories',
             'popularArticles',
             'latestArticles',
@@ -99,20 +154,20 @@ class HomeController extends Controller
     public function search(Request $request): View
     {
         $query = trim($request->get('q'));
-        
+
         $articles = Article::published()
             ->with(['category', 'user', 'tags'])
             ->when($query, function ($queryBuilder) use ($query) {
                 $queryBuilder->where(function ($q) use ($query) {
-                    $q->where('title', 'like', '%' . $query . '%')
-                      ->orWhere('content', 'like', '%' . $query . '%')
-                      ->orWhere('excerpt', 'like', '%' . $query . '%')
-                      ->orWhereHas('category', function ($categoryQuery) use ($query) {
-                          $categoryQuery->where('name', 'like', '%' . $query . '%');
-                      })
-                      ->orWhereHas('tags', function ($tagQuery) use ($query) {
-                          $tagQuery->where('name', 'like', '%' . $query . '%');
-                      });
+                    $q->where('title', 'like', '%'.$query.'%')
+                        ->orWhere('content', 'like', '%'.$query.'%')
+                        ->orWhere('excerpt', 'like', '%'.$query.'%')
+                        ->orWhereHas('category', function ($categoryQuery) use ($query) {
+                            $categoryQuery->where('name', 'like', '%'.$query.'%');
+                        })
+                        ->orWhereHas('tags', function ($tagQuery) use ($query) {
+                            $tagQuery->where('name', 'like', '%'.$query.'%');
+                        });
                 });
             })
             ->orderBy('published_at', 'desc')

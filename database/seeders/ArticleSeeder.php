@@ -2,11 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Article;
-use App\Models\User;
 use App\Models\Category;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class ArticleSeeder extends Seeder
@@ -21,6 +20,7 @@ class ArticleSeeder extends Seeder
 
         if (!$user || $categories->isEmpty()) {
             $this->command->warn('Please run UserSeeder and CategorySeeder first');
+
             return;
         }
 
@@ -135,12 +135,12 @@ class ArticleSeeder extends Seeder
                 'is_featured' => false,
                 'status' => 'published',
                 'published_at' => now()->subHours(13),
-            ]
+            ],
         ];
 
         foreach ($articles as $articleData) {
             $category = $categories->random();
-            
+
             Article::create([
                 'user_id' => $user->id,
                 'category_id' => $category->id,

@@ -29,9 +29,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Kabar Jogja Admin')
-            ->brandLogo(asset('images/logo.png'))
-            ->brandLogoHeight('2.5rem')
-            ->favicon(asset('images/favicon.png'))
+            ->brandLogo(asset('images/logo-kj.png'))
+            ->brandLogoHeight('20rem')
+            ->favicon(asset('images/logo-rbtv.png'))
             ->colors([
                 'primary' => Color::rgb('rgb(37, 99, 235)'),    // Blue-600
                 'danger' => Color::rgb('rgb(220, 38, 38)'),     // Red-600
@@ -59,6 +59,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                \App\Filament\Widgets\StatsOverviewWidget::class,
+                \App\Filament\Widgets\ArticlesChartWidget::class,
+                \App\Filament\Widgets\LatestArticlesWidget::class,
                 AccountWidget::class,
                 // FilamentInfoWidget::class,
             ])

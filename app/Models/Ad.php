@@ -25,7 +25,7 @@ class Ad extends Model
     ];
 
     protected $appends = [
-        'full_image_url'
+        'full_image_url',
     ];
 
     /**
@@ -50,9 +50,9 @@ class Ad extends Model
     public static function getByPosition($position)
     {
         return self::active()
-                   ->position($position)
-                   ->inRandomOrder()
-                   ->get();
+            ->position($position)
+            ->inRandomOrder()
+            ->get();
     }
 
     /**
@@ -61,7 +61,7 @@ class Ad extends Model
     public function getFullImageUrlAttribute()
     {
         if (!$this->image_url) {
-            return null;
+            return;
         }
 
         // If it's already a full URL, return as-is
@@ -111,7 +111,7 @@ class Ad extends Model
     {
         return [
             'active' => 'Active (Show ad)',
-            'inactive' => 'Inactive (Hide ad)'
+            'inactive' => 'Inactive (Hide ad)',
         ];
     }
 
@@ -120,7 +120,8 @@ class Ad extends Model
      */
     public function incrementViews()
     {
-        $this->increment('views');
+        // Use non-blocking increment without reloading model
+        static::where('id', $this->id)->increment('views');
     }
 
     /**
@@ -128,9 +129,10 @@ class Ad extends Model
      */
     public function incrementClicks()
     {
-        $this->update([
-            'clicks' => $this->clicks + 1,
-            'last_clicked_at' => now()
+        // Use non-blocking update without reloading model
+        static::where('id', $this->id)->update([
+            'clicks' => \DB::raw('clicks + 1'),
+            'last_clicked_at' => now(),
         ]);
     }
 
@@ -142,7 +144,7 @@ class Ad extends Model
         if ($this->views === 0) {
             return 0;
         }
-        
+
         return round(($this->clicks / $this->views) * 100, 2);
     }
 
@@ -151,6 +153,6 @@ class Ad extends Model
      */
     public function getFormattedCtr()
     {
-        return $this->getClickThroughRate() . '%';
+        return $this->getClickThroughRate().'%';
     }
 }

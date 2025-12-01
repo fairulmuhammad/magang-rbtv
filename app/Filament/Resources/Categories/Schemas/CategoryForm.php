@@ -19,20 +19,20 @@ class CategoryForm
                             $set('slug', \Illuminate\Support\Str::slug($state));
                         }
                     }),
-                    
+
                 \Filament\Forms\Components\TextInput::make('slug')
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true),
-                    
+
                 \Filament\Forms\Components\Textarea::make('description')
                     ->maxLength(500)
                     ->columnSpanFull(),
-                    
+
                 \Filament\Forms\Components\ColorPicker::make('color')
                     ->label('Category Color')
                     ->default('#3B82F6'),
-                    
+
                 \Filament\Forms\Components\Toggle::make('is_active')
                     ->label('Active')
                     ->default(true),

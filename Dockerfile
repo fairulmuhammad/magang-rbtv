@@ -1,5 +1,5 @@
 # Dockerfile
-FROM dunglas/frankenphp AS base
+FROM dunglas/frankenphp:php8.4 AS base
 
 WORKDIR /app
 

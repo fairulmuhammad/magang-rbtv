@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    
+    <link rel="icon" href="{{ asset('images/logo-rbtv.png') }}" type="image/x-icon">
+
     <title>@yield('title', $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja')</title>
     
     <!-- SEO Meta Tags -->
@@ -26,15 +29,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     
     <!-- Styles -->
-    @php
-    $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
-    @endphp
-    @if(isset($manifest['resources/css/app.css']))
-    <link rel="stylesheet" href="/build/{{ $manifest['resources/css/app.css']['file'] }}">
-    @endif
-    @if(isset($manifest['resources/js/app.js']))
-    <script type="module" src="/build/{{ $manifest['resources/js/app.js']['file'] }}"></script>
-    @endif
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/homepage-enhanced.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ads-professional.css') }}">
+    
+    @stack('styles')
 </head>
 <body class="font-sans antialiased bg-gray-50">
     <!-- News Ticker -->
@@ -93,9 +92,9 @@
         </div>
         
         <!-- Bottom Layer: Navigation Menu -->
-        <div class="bg-blue-600">
+        <div class="bg-blue-600 py-2">
             <div class="container mx-auto px-4">
-                <nav class="hidden md:flex items-center space-x-1">
+                <nav class="hidden md:flex items-center justify-center space-x-1">
                     <a href="{{ route('home') }}" 
                        class="px-4 py-3 text-white hover:bg-blue-700 transition-colors font-medium">
                         Home

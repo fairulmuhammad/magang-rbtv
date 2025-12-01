@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Filament\Facades\Filament;
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -27,5 +30,10 @@ class AppServiceProvider extends ServiceProvider
                 ->get();
             $view->with('categories', $categories);
         });
+
+        // Register custom Filament admin styles
+        FilamentAsset::register([
+            Css::make('filament-admin-custom', asset('css/filament-admin.css')),
+        ]);
     }
 }

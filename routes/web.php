@@ -1,9 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AdClickController;
+use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Route;
 
 // Homepage
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -37,39 +37,39 @@ Route::prefix('api')->group(function () {
             ->orderBy('published_at', 'desc')
             ->take(5)
             ->get();
-            
+
         return response()->json(['data' => $articles]);
     });
 
     Route::get('/search-suggestions', function () {
         $query = request()->get('q');
-        
+
         if (strlen($query) < 2) {
             return response()->json(['suggestions' => []]);
         }
-        
+
         $articles = \App\Models\Article::published()
-            ->where('title', 'like', '%' . $query . '%')
+            ->where('title', 'like', '%'.$query.'%')
             ->select('title', 'slug')
             ->orderBy('published_at', 'desc')
             ->take(5)
             ->get();
-            
-        $categories = \App\Models\Category::where('name', 'like', '%' . $query . '%')
+
+        $categories = \App\Models\Category::where('name', 'like', '%'.$query.'%')
             ->select('name', 'slug')
             ->take(3)
             ->get();
-            
+
         return response()->json([
             'articles' => $articles,
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     });
 
     Route::post('/analytics/read-complete', function () {
         $data = request()->validate([
             'article_id' => 'required|exists:articles,id',
-            'read_percentage' => 'required|numeric|min:0|max:100'
+            'read_percentage' => 'required|numeric|min:0|max:100',
         ]);
 
         // Optional: Store read completion analytics
