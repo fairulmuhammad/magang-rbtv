@@ -53,6 +53,8 @@ jobs:
         run: |
           mkdir -p storage/framework/{sessions,views,cache}
           mkdir -p bootstrap/cache
+          mkdir -p database
+          touch database/database.sqlite
           chmod -R 775 storage bootstrap/cache
 
       - name: Install Composer dependencies
@@ -62,7 +64,7 @@ jobs:
         run: php artisan key:generate
 
       - name: Run Composer scripts
-        run: composer dump-autoload
+        run: composer dump-autoload --optimize
 
       - name: Check code style (Laravel Pint)
         run: ./vendor/bin/pint --test
@@ -146,31 +148,35 @@ jobs:
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
           restore-keys: ${{ runner.os }}-node-
 
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
-
-      - name: Install NPM dependencies
-        run: npm ci
-
-      - name: Build frontend assets
-        run: npm run build
-
       - name: Create .env file
         run: |
           cp .env.example .env
+          echo "VIEW_COMPILED_PATH=\${PWD}/storage/framework/views" >> .env
           sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=sqlite/' .env
           sed -i 's/DB_DATABASE=.*/DB_DATABASE=database\/database.sqlite/' .env
           sed -i 's/CACHE_STORE=.*/CACHE_STORE=array/' .env
           sed -i 's/QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
           sed -i 's/SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env
 
+      - name: Create required directories and database
+        run: |
+          mkdir -p storage/framework/{sessions,views,cache}
+          mkdir -p bootstrap/cache
+          mkdir -p database
+          touch database/database.sqlite
+          chmod -R 775 storage bootstrap/cache
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
       - name: Generate application key
         run: php artisan key:generate
 
-      - name: Create SQLite database
-        run: |
-          mkdir -p database
-          touch database/database.sqlite
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
 
       - name: Run migrations
         run: php artisan migrate --force --seed
