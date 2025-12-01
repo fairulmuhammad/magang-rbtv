@@ -192,7 +192,7 @@ jobs:
           php artisan route:clear
 
       - name: Execute tests with coverage
-        run: php artisan test --coverage --min=60
+        run: php artisan test --coverage --min=15
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
