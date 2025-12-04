@@ -7,6 +7,9 @@
 
     <title>@yield('title', $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja')</title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-footer.png') }}">
+    
     <!-- SEO Meta Tags -->
     <meta name="description" content="{{ $description ?? 'Portal berita terkini Jogja dan sekitarnya. Dapatkan informasi politik, olahraga, teknologi, budaya, ekonomi, dan kesehatan dari RBTV Jogja.' }}">
     <meta name="keywords" content="{{ $keywords ?? 'berita jogja, rbtv, portal berita, jogja news, yogyakarta' }}">

@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $query ? "Hasil Pencarian: $query" : 'Pencarian' }} - Kabar Jogja</title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-footer.png') }}">
+    
     <!-- SEO Meta Tags -->
     <meta name="description" content="{{ $query ? "Hasil pencarian untuk '$query'" : 'Cari berita terkini' }} di Kabar Jogja - Portal berita terpercaya">
     <meta name="keywords" content="pencarian berita, {{ $query }}, kabar jogja, berita terkini">

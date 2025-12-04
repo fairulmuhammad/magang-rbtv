@@ -7,6 +7,9 @@
 
     <title><?php echo $__env->yieldContent('title', $title ?? 'Kabar Jogja - Portal Berita RBTV Jogja'); ?></title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="<?php echo e(asset('images/logo-footer.png')); ?>">
+    
     <!-- SEO Meta Tags -->
     <meta name="description" content="<?php echo e($description ?? 'Portal berita terkini Jogja dan sekitarnya. Dapatkan informasi politik, olahraga, teknologi, budaya, ekonomi, dan kesehatan dari RBTV Jogja.'); ?>">
     <meta name="keywords" content="<?php echo e($keywords ?? 'berita jogja, rbtv, portal berita, jogja news, yogyakarta'); ?>">
