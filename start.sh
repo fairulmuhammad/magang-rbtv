@@ -40,8 +40,8 @@ docker exec magang-app php artisan route:cache
 
 echo ""
 echo "✅ Done! Your application is running at:"
-echo "   🌐 Frontend: http://localhost:8081"
-echo "   🔐 Admin Panel: http://localhost:8081/admin"
+echo "   🌐 Frontend: http://localhost:8086"
+echo "   🔐 Admin Panel: http://localhost:8086/admin"
 echo ""
 echo "📊 Container status:"
 docker ps | grep magang

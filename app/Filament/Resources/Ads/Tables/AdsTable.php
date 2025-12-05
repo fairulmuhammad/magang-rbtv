@@ -15,7 +15,7 @@ class AdsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image_url')
+                ImageColumn::make('full_image_url')
                     ->label('Image')
                     ->size(80)
                     ->square()

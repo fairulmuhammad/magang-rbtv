@@ -61,7 +61,7 @@ class Ad extends Model
     public function getFullImageUrlAttribute()
     {
         if (!$this->image_url) {
-            return;
+            return null;
         }
 
         // If it's already a full URL, return as-is
@@ -69,8 +69,8 @@ class Ad extends Model
             return $this->image_url;
         }
 
-        // Generate storage URL
-        return \Illuminate\Support\Facades\Storage::url($this->image_url);
+        // Generate storage URL with asset() helper for full URL
+        return asset(\Illuminate\Support\Facades\Storage::url($this->image_url));
     }
 
     /**

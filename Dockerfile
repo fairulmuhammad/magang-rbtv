@@ -20,8 +20,8 @@ RUN curl -sS https://getcomposer.org/installer | php && \
 # Copy the rest of the app
 COPY . .
 
-# Install dependencies without running scripts first
-RUN composer install --no-dev --optimize-autoloader --no-scripts
+# Install dependencies including dev (for Telescope and other dev tools)
+RUN composer install --optimize-autoloader --no-scripts
 
 # Now run the post-install scripts
 RUN composer run-script post-autoload-dump

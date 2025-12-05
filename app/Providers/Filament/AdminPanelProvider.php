@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('Kabar Jogja Admin')
             ->brandLogo(asset('images/logo-kj.png'))
-            ->brandLogoHeight('20rem')
+            ->brandLogoHeight('5rem')
             ->favicon(asset('images/logo-rbtv.png'))
             ->colors([
                 'primary' => Color::rgb('rgb(37, 99, 235)'),    // Blue-600

@@ -4,7 +4,7 @@
 
 @section('content')
     <!-- Breaking News Ticker -->
-    <div class="bg-red-600 text-white py-2 shadow-md sticky top-16 z-40">
+    <!-- <div class="bg-red-600 text-white py-2 shadow-md sticky top-16 z-40">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center overflow-hidden">
                 <div class="flex-shrink-0 bg-white text-red-600 px-3 py-1 text-xs font-black uppercase mr-4 rounded">
@@ -23,7 +23,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 
     <!-- Hero Section -->
     <section class="max-w-7xl mx-auto px-4 py-8">
