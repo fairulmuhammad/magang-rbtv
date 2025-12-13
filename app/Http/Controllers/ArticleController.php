@@ -24,13 +24,12 @@ class ArticleController extends Controller
         Analytics::recordView($article->id);
         $article->increment('view_count');
 
-        // Get related articles from same category
+        // Get related articles from mixed categories (not just same category)
         $relatedArticles = Article::published()
             ->with(['category', 'user'])
-            ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->orderBy('published_at', 'desc')
-            ->take(4)
+            ->take(10)
             ->get();
 
         $categories = Category::withCount('articles')

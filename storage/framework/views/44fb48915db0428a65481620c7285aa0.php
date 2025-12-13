@@ -31,7 +31,7 @@
     <!-- Styles -->
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
     <link rel="stylesheet" href="<?php echo e(asset('css/homepage-enhanced.css')); ?>">
-    <link rel="stylesheet" href="<?php echo e(asset('css/ads-professional.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('css/ads-iab.css')); ?>">
     
     <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
@@ -120,32 +120,6 @@
 
     <!-- Main Content -->
     <?php echo $__env->yieldContent('content'); ?>
-
-    <!-- Footer Ads (Before Footer) -->
-    <div class="bg-gray-100 py-4 border-t">
-        <div class="container mx-auto px-4">
-            <?php if (isset($component)) { $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner','data' => ['position' => 'footer']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ad-banner'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['position' => 'footer']); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $attributes = $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $component = $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
-<?php endif; ?>
-        </div>
-    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-100 border-t-4 border-blue-600">

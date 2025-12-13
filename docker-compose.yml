@@ -15,9 +15,24 @@ services:
       DB_DATABASE: ${DB_DATABASE:-magang_news_new}
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-secret}
+      REDIS_HOST: magang-redis
+      REDIS_PORT: 6379
       APP_URL: ${APP_URL:-http://localhost:8086}
       APP_ENV: ${APP_ENV:-local}
       APP_DEBUG: ${APP_DEBUG:-true}
+    depends_on:
+      - redis
+    networks:
+      - default
+
+  redis:
+    image: redis:7-alpine
+    container_name: magang-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
     networks:
       - default
 
@@ -28,3 +43,4 @@ networks:
 
 volumes:
   db_data:
+  redis_data:

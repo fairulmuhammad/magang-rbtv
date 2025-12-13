@@ -24,25 +24,31 @@ class HomeController extends Controller
                 ->get();
         });
 
-        // Get featured articles (admin controlled via is_featured flag)
-        $featuredArticles = Article::published()
-            ->with(['category', 'user', 'tags'])
-            ->where(function ($query) {
-                $query->where('is_featured', true)
-                    ->orWhere('display_priority', '>', 0);
-            })
-            ->byPriority()
-            ->take(4) // Main hero + sidebar featured only
-            ->get();
-
-        // If no featured articles, fallback to latest
-        if ($featuredArticles->isEmpty()) {
-            $featuredArticles = Article::published()
-                ->with(['category', 'user', 'tags'])
-                ->orderBy('published_at', 'desc')
-                ->take(4)
+        // Get featured articles (admin controlled via is_featured flag) - cached for 5 minutes
+        $featuredArticles = cache()->remember('homepage.featured_articles', 300, function () {
+            $articles = Article::published()
+                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'is_featured', 'display_priority')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->where(function ($query) {
+                    $query->where('is_featured', true)
+                        ->orWhere('display_priority', '>', 0);
+                })
+                ->byPriority()
+                ->take(7) // Main hero + 6 secondary cards
                 ->get();
-        }
+
+            // If no featured articles, fallback to latest
+            if ($articles->isEmpty()) {
+                $articles = Article::published()
+                    ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at')
+                    ->with(['category:id,name,slug', 'user:id,name'])
+                    ->orderBy('published_at', 'desc')
+                    ->take(7)
+                    ->get();
+            }
+            
+            return $articles;
+        });
 
         // Get breaking news (latest 5 articles for ticker)
         $breakingNews = Article::published()
@@ -51,23 +57,29 @@ class HomeController extends Controller
             ->take(5)
             ->get();
 
-        // Get popular articles (admin controlled via is_popular flag)
-        $popularArticles = Article::published()
-            ->with(['category', 'user'])
-            ->popular()
-            ->byPriority()
-            ->take(5)
-            ->get();
-
-        // Fallback to most viewed if no popular articles marked
-        if ($popularArticles->isEmpty()) {
-            $popularArticles = Article::published()
-                ->with(['category', 'user'])
-                ->orderBy('views_count', 'desc')
-                ->orderBy('published_at', 'desc')
+        // Get popular articles (admin controlled via is_popular flag) - cached for 10 minutes
+        $popularArticles = cache()->remember('homepage.popular_articles', 600, function () {
+            $articles = Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->popular()
+                ->byPriority()
                 ->take(5)
                 ->get();
-        }
+
+            // Fallback to most viewed if no popular articles marked
+            if ($articles->isEmpty()) {
+                $articles = Article::published()
+                    ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                    ->with(['category:id,name,slug', 'user:id,name'])
+                    ->orderBy('views_count', 'desc')
+                    ->orderBy('published_at', 'desc')
+                    ->take(5)
+                    ->get();
+            }
+            
+            return $articles;
+        });
 
         // Get articles by category for sections - use category IDs instead of LIKE for performance
         $politicsCategoryIds = cache()->remember('category.politics.ids', 3600, function () {
@@ -89,41 +101,57 @@ class HomeController extends Controller
                 ->pluck('id');
         });
 
-        $politicsArticles = Article::published()
-            ->with(['category', 'user'])
-            ->whereIn('category_id', $politicsCategoryIds)
-            ->orderBy('published_at', 'desc')
-            ->take(4)
-            ->get();
+        // Cache category articles for 10 minutes
+        $politicsArticles = cache()->remember('homepage.politics_articles', 600, function () use ($politicsCategoryIds) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->with(['category:id,name,slug'])
+                ->whereIn('category_id', $politicsCategoryIds)
+                ->orderBy('published_at', 'desc')
+                ->take(4)
+                ->get();
+        });
 
-        $sportsArticles = Article::published()
-            ->with(['category', 'user'])
-            ->whereIn('category_id', $sportsCategoryIds)
-            ->orderBy('published_at', 'desc')
-            ->take(4)
-            ->get();
+        $sportsArticles = cache()->remember('homepage.sports_articles', 600, function () use ($sportsCategoryIds) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->with(['category:id,name,slug'])
+                ->whereIn('category_id', $sportsCategoryIds)
+                ->orderBy('published_at', 'desc')
+                ->take(4)
+                ->get();
+        });
 
-        $cultureArticles = Article::published()
-            ->with(['category', 'user'])
-            ->whereIn('category_id', $cultureCategoryIds)
-            ->orderBy('published_at', 'desc')
-            ->take(4)
-            ->get();
+        $cultureArticles = cache()->remember('homepage.culture_articles', 600, function () use ($cultureCategoryIds) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->with(['category:id,name,slug'])
+                ->whereIn('category_id', $cultureCategoryIds)
+                ->orderBy('published_at', 'desc')
+                ->take(4)
+                ->get();
+        });
 
-        // Get other news articles (separate from featured)
-        $otherArticles = Article::published()
-            ->with(['category', 'user'])
-            ->whereNotIn('id', $featuredArticles->pluck('id'))
-            ->orderBy('published_at', 'desc')
-            ->take(9) // 3x3 grid for "LAINNYA" section
-            ->get();
+        // Get other news articles (separate from featured) - cached for 5 minutes
+        $otherArticles = cache()->remember('homepage.other_articles.' . md5(implode(',', $featuredArticles->pluck('id')->toArray())), 300, function () use ($featuredArticles) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->with(['category:id,name,slug'])
+                ->whereNotIn('id', $featuredArticles->pluck('id'))
+                ->orderBy('published_at', 'desc')
+                ->take(9) // 3x3 grid for "LAINNYA" section
+                ->get();
+        });
 
-        // Get latest articles (most recent published)
-        $latestArticles = Article::published()
-            ->with(['category', 'user'])
-            ->orderBy('published_at', 'desc')
-            ->take(5)
-            ->get();
+        // Get latest articles (most recent published) - cached for 5 minutes
+        $latestArticles = cache()->remember('homepage.latest_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at')
+                ->with(['category:id,name,slug'])
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
         // Cache popular tags
         $popularTags = cache()->remember('homepage.popular_tags', 300, function () {

@@ -31,7 +31,7 @@
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/homepage-enhanced.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ads-professional.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/ads-iab.css') }}">
     
     @stack('styles')
 </head>
@@ -119,13 +119,6 @@
 
     <!-- Main Content -->
     @yield('content')
-
-    <!-- Footer Ads (Before Footer) -->
-    <div class="bg-gray-100 py-4 border-t">
-        <div class="container mx-auto px-4">
-            <x-ad-banner position="footer" />
-        </div>
-    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-100 border-t-4 border-blue-600">

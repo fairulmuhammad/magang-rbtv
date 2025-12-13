@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabar Jogja - Politik</title>
+    <!-- Link to the CSS file or include the same <style> block from index.html here -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* PASTE THE CSS FROM index.html HERE */
+        /* ... (same CSS as above) ... */
+        /* Additional specific styles for category if needed */
+        :root { --primary-blue: #2c5aa0; --gradient-blue: linear-gradient(90deg, #5c84d6 0%, #8ba6e8 100%); --text-dark: #333; --text-gray: #666; --bg-light: #f4f4f4; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--white); color: var(--text-dark); }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 15px; }
+        .row { display: flex; flex-wrap: wrap; gap: 20px; }
+        .col-main { flex: 2; } 
+        .col-sidebar { flex: 1; }
+        .section-title { font-size: 14px; font-weight: bold; text-transform: uppercase; margin-bottom: 15px; border-bottom: 2px solid var(--text-dark); display: inline-block; padding-bottom: 5px; }
+        
+        /* Header & Footer styles assumed same as index.html... short version for brevity */
+        .top-header { padding: 15px 0; border-bottom: 1px solid #eee; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo h1 { color: var(--primary-blue); font-size: 24px; font-weight: 800; }
+        .logo span { display: block; font-size: 10px; color: #666; }
+        .search-bar { display: flex; background: #f9f9f9; border-radius: 20px; padding: 5px 15px; border: 1px solid #eee; width: 400px; }
+        .search-bar input { border: none; background: transparent; flex: 1; outline: none; }
+        .btn-login { background: #3b5fa3; color: white; padding: 8px 20px; border-radius: 4px; font-weight: 600; text-decoration: none; }
+        .main-nav { background: var(--gradient-blue); padding: 10px 0; margin-bottom: 20px; }
+        .nav-links { display: flex; justify-content: center; gap: 30px; }
+        .nav-links a { color: white; font-weight: 500; text-transform: uppercase; text-decoration: none; font-size: 14px;}
+        
+        /* Specifics */
+        .article-card { display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid #f0f0f0; padding-bottom: 20px; }
+        .article-thumb { width: 150px; height: 100px; border-radius: 4px; object-fit: cover; }
+        .article-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; color: #222; }
+        .meta { font-size: 11px; color: #999; margin-top: 5px; }
+        
+        /* Sidebar */
+        .ad-banner { background: #eee; color: #aaa; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 4px; }
+        .ad-lg { height: 100px; width: 100%; margin-bottom: 30px; }
+        .ad-sq { height: 250px; width: 100%; margin-bottom: 20px; }
+        
+        .popular-list { counter-reset: popular-count; }
+        .popular-item { display: flex; gap: 10px; margin-bottom: 15px; }
+        .popular-item::before { counter-increment: popular-count; content: counter(popular-count); font-size: 24px; font-weight: bold; color: #ccc; min-width: 25px; line-height: 1; }
+        .popular-title { font-size: 14px; font-weight: 600; text-decoration: none; color: #333;}
+
+        footer { background: #f4f4f4; margin-top: 50px; padding: 40px 0; border-top: 3px solid var(--primary-blue); text-align: center; font-size: 12px; color: #999;}
+    </style>
+</head>
+<body>
+
+    <!-- HEADER (Same as Home) -->
+    <header>
+        <div class="container top-header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>KABAR JOGJA</h1>
+                    <span>Inspiratif dan Terpercaya</span>
+                </div>
+                <div class="search-bar">
+                    <input type="text" placeholder="Cari berita">
+                    <button>Q</button> <!-- Using text instead of icon for simplicity if FA not loaded -->
+                </div>
+                <a href="#" class="btn-login">Login</a>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <div class="container nav-links">
+                <a href="category.html" style="text-decoration: underline;">Politik</a>
+                <a href="#">Hukum</a>
+                <a href="#">Ekonomi</a>
+                <a href="#">Lingkungan</a>
+                <a href="#">Olahraga</a>
+                <a href="#">Info Publik</a>
+                <a href="#">Lifestyle</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <!-- Top Ad Banner -->
+        <div class="ad-banner ad-lg">Ad Banner</div>
+
+        <div class="row">
+            <!-- Left Column: FEED -->
+            <div class="col-main">
+                <h3 class="section-title">POLITIK</h3>
+
+                <!-- Feed Item 1 -->
+                <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                <!-- Feed Item 2 -->
+                <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                 <!-- Feed Item 3 -->
+                 <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <a href="#" style="color: #2c5aa0; font-weight: bold; font-size: 14px;">Lihat lainnya &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Right Column: SIDEBAR -->
+            <aside class="col-sidebar">
+                <div class="ad-banner ad-sq">Ad Banner</div>
+
+                <h3 class="section-title">Terpopuler</h3>
+                <div class="popular-list">
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <!-- Repeat items as needed -->
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                </div>
+                <a href="#" style="color: #2c5aa0; font-weight: bold; font-size: 12px; float: right;">Lihat lainnya &rarr;</a>
+            </aside>
+        </div>
+
+         <!-- Top Ad Banner -->
+        <div class="ad-banner ad-lg">Ad Banner</div>
+
+        <div class="row">
+            <!-- Left Column: FEED -->
+            <div class="col-main">
+                <h3 class="section-title">POLITIK</h3>
+
+                <!-- Feed Item 1 -->
+                <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                <!-- Feed Item 2 -->
+                <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                 <!-- Feed Item 3 -->
+                 <article class="article-card">
+                    <img src="https://via.placeholder.com/250x150" class="article-thumb" style="width: 240px; height: 140px;" alt="News">
+                    <div class="article-info">
+                        <span style="color:#2c5aa0; font-size:12px; font-weight:bold;">Politik</span>
+                        <a href="article.html"><h3>Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h3></a>
+                        <div class="meta">18 September 2025, 13:59 WIB</div>
+                    </div>
+                </article>
+
+                <div style="text-align: right; margin-top: 20px;">
+                    <a href="#" style="color: #2c5aa0; font-weight: bold; font-size: 14px;">Lihat lainnya &rarr;</a>
+                </div>
+            </div>
+
+            <!-- Right Column: SIDEBAR -->
+            <aside class="col-sidebar">
+               
+
+                <h3 class="section-title">Terpopuler</h3>
+                <div class="popular-list">
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <!-- Repeat items as needed -->
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                    <div class="popular-item">
+                        <a href="#" class="popular-title">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</a>
+                    </div>
+                </div>
+                <a href="#" style="color: #2c5aa0; font-weight: bold; font-size: 12px; float: right;">Lihat lainnya &rarr;</a>
+            </aside>
+        </div>
+        
+        <!-- grid 3x3 news -->
+         <div>
+            <h3 class="section-title">BERITA LAINNYA</h3>
+            <div class="row" style="gap: 15px;">
+                <!-- Repeat this block for each news item -->
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <!-- Repeat ends -->
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div><div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+                <div style="flex: 1 1 calc(33.333% - 10px); box-sizing: border-box;">
+                    <img src="https://via.placeholder.com/250x150" style="width: 100%; height: 140px; border-radius: 4px; object-fit: cover;" alt="News">
+                    <a href="article.html"><h4 style="font-size: 14px; font-weight: 600; margin-top: 8px; color: #222;">Komposisi Anggota Partai Politik di Kabinet Prabowo Usai Reshuffle 17 September</h4></a>
+                    <div class="meta" style="font-size: 11px; color: #999;">18 September 2025, 13:59 WIB</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            &copy; 2025 Kabar Jogja. PT Reksa Birama Televisi. All Rights Reserved.
+        </div>
+    </footer>
+</body>
+</html>

@@ -26,13 +26,13 @@
     </div> -->
 
     <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-4 py-8">
+    <section class="max-w-7xl mx-auto px-4 py-8 bg-white">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Main Featured Article -->
             <div class="lg:col-span-2">
                 @if($featuredArticles->count() > 0)
                     @php $mainArticle = $featuredArticles->first() @endphp
-                    <article class="relative group rounded-lg overflow-hidden shadow-xl h-[500px]">
+                    <article class="relative group rounded-lg overflow-hidden shadow-xl h-[400px] mb-4">
                         <a href="{{ route('article.show', $mainArticle->slug) }}" class="block h-full">
                             @if($mainArticle->featured_image_url)
                                 <img src="{{ $mainArticle->featured_image_url }}" 
@@ -46,10 +46,10 @@
                             
                             <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
                                 <span class="bg-red-600 px-3 py-1 text-xs font-bold uppercase inline-block mb-3 rounded">Utama</span>
-                                <h1 class="text-3xl lg:text-4xl font-black mb-3 leading-tight group-hover:text-red-400 transition-colors">
+                                <h1 class="text-2xl lg:text-3xl font-black mb-2 leading-tight group-hover:text-red-400 transition-colors">
                                     {{ $mainArticle->title }}
                                 </h1>
-                                <p class="text-sm opacity-90 mb-3 line-clamp-2">
+                                <p class="text-sm opacity-90 mb-2 line-clamp-2">
                                     {{ $mainArticle->excerpt }}
                                 </p>
                                 <div class="flex items-center text-xs opacity-80 space-x-3">
@@ -60,16 +60,41 @@
                             </div>
                         </a>
                     </article>
+
+                    <!-- Secondary Featured Articles (up to 6 cards in 2 rows) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        @foreach($featuredArticles->skip(1)->take(6) as $article)
+                            <article class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group">
+                                <a href="{{ route('article.show', $article->slug) }}" class="block">
+                                    <div class="relative h-32 overflow-hidden bg-gray-100">
+                                        @if($article->featured_image_url)
+                                            <img src="{{ $article->featured_image_url }}" 
+                                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                                                 alt="{{ $article->title }}">
+                                        @else
+                                            <div class="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400"></div>
+                                        @endif
+                                    </div>
+                                    <div class="p-3">
+                                        <h3 class="font-bold text-sm text-gray-900 leading-tight mb-1 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                                            {{ $article->title }}
+                                        </h3>
+                                        <div class="flex items-center text-xs text-gray-500">
+                                            <span>{{ $article->published_at->diffForHumans() }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
+                        @endforeach
+                    </div>
                 @endif
             </div>
 
             <!-- Sidebar: Popular & Latest -->
             <div class="lg:col-span-1">
-                <div class="lg:sticky lg:top-24 space-y-6">
-                    <!-- Ad Banner -->
-                    <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                        <x-ad-banner position="sidebar" />
-                    </div>
+                <div class="space-y-2">
+                    <!-- Ad Banner - Sticky -->
+                    <x-ad-banner-iab position="sidebar" size="medium-rectangle" />
 
                     <!-- Popular Articles -->
                     <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
@@ -105,7 +130,7 @@
 
     <!-- Category Section: Politik -->
     @if($politicsArticles->count() > 0)
-    <section class="py-10 bg-gray-50 border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -153,18 +178,16 @@
     </section>
     @endif
 
-    <!-- Inline Ad Banner -->
-    <div class="py-6 bg-white">
+    <!-- Inline Ad Banner - IAB Leaderboard -->
+    <div class="ad-inline-section">
         <div class="max-w-7xl mx-auto px-4">
-            <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                <x-ad-banner position="inline_content" />
-            </div>
+            <x-ad-banner-iab position="inline_content" size="leaderboard" />
         </div>
     </div>
 
     <!-- Category Section: Olahraga -->
     @if($sportsArticles->count() > 0)
-    <section class="py-10 bg-white border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -214,7 +237,7 @@
 
     <!-- Category Section: Budaya -->
     @if($cultureArticles->count() > 0)
-    <section class="py-10 bg-gray-50 border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -262,9 +285,16 @@
     </section>
     @endif
 
+    <!-- Inline Ad Banner - Second Leaderboard -->
+    <div class="ad-inline-section">
+        <div class="max-w-7xl mx-auto px-4">
+            <x-ad-banner-iab position="inline_content" size="leaderboard" />
+        </div>
+    </div>
+
     <!-- Other News Section (Lainnya) -->
     @if($otherArticles->count() > 0)
-    <section class="py-10 bg-white border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center mb-6">
                 <div class="w-1 h-8 bg-blue-600 mr-3"></div>

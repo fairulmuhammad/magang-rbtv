@@ -97,10 +97,14 @@ class Ad extends Model
     public static function getPositions()
     {
         return [
-            'header' => 'Header (Top of page)',
-            'sidebar' => 'Sidebar (Right side)',
-            'footer' => 'Footer (Bottom of page)',
-            'inline_content' => 'Content Area (Within articles)',
+            'header' => 'Header - Leaderboard (728×90)',
+            'sidebar' => 'Sidebar Primary - Medium Rectangle (300×250)',
+            'sidebar-secondary' => 'Sidebar Secondary - Medium Rectangle (300×250)',
+            'footer' => 'Footer - Super Leaderboard (970×90)',
+            'inline_content' => 'Homepage Inline - Leaderboard (728×90)',
+            'article_top' => 'Article After Image - Large Rectangle (336×280)',
+            'article_mid' => 'Article Mid Content - Medium Rectangle (300×250)',
+            'article_bottom' => 'Article Before Related - Leaderboard (728×90)',
         ];
     }
 

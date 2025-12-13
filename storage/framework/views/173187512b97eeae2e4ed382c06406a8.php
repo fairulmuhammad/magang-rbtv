@@ -27,13 +27,13 @@
     </div> -->
 
     <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-4 py-8">
+    <section class="max-w-7xl mx-auto px-4 py-8 bg-white">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Main Featured Article -->
             <div class="lg:col-span-2">
                 <?php if($featuredArticles->count() > 0): ?>
                     <?php $mainArticle = $featuredArticles->first() ?>
-                    <article class="relative group rounded-lg overflow-hidden shadow-xl h-[500px]">
+                    <article class="relative group rounded-lg overflow-hidden shadow-xl h-[400px] mb-4">
                         <a href="<?php echo e(route('article.show', $mainArticle->slug)); ?>" class="block h-full">
                             <?php if($mainArticle->featured_image_url): ?>
                                 <img src="<?php echo e($mainArticle->featured_image_url); ?>" 
@@ -47,11 +47,11 @@
                             
                             <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
                                 <span class="bg-red-600 px-3 py-1 text-xs font-bold uppercase inline-block mb-3 rounded">Utama</span>
-                                <h1 class="text-3xl lg:text-4xl font-black mb-3 leading-tight group-hover:text-red-400 transition-colors">
+                                <h1 class="text-2xl lg:text-3xl font-black mb-2 leading-tight group-hover:text-red-400 transition-colors">
                                     <?php echo e($mainArticle->title); ?>
 
                                 </h1>
-                                <p class="text-sm opacity-90 mb-3 line-clamp-2">
+                                <p class="text-sm opacity-90 mb-2 line-clamp-2">
                                     <?php echo e($mainArticle->excerpt); ?>
 
                                 </p>
@@ -63,35 +63,61 @@
                             </div>
                         </a>
                     </article>
+
+                    <!-- Secondary Featured Articles (up to 6 cards in 2 rows) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <?php $__currentLoopData = $featuredArticles->skip(1)->take(6); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $article): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <article class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-shadow group">
+                                <a href="<?php echo e(route('article.show', $article->slug)); ?>" class="block">
+                                    <div class="relative h-32 overflow-hidden bg-gray-100">
+                                        <?php if($article->featured_image_url): ?>
+                                            <img src="<?php echo e($article->featured_image_url); ?>" 
+                                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                                                 alt="<?php echo e($article->title); ?>">
+                                        <?php else: ?>
+                                            <div class="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400"></div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="p-3">
+                                        <h3 class="font-bold text-sm text-gray-900 leading-tight mb-1 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                                            <?php echo e($article->title); ?>
+
+                                        </h3>
+                                        <div class="flex items-center text-xs text-gray-500">
+                                            <span><?php echo e($article->published_at->diffForHumans()); ?></span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
                 <?php endif; ?>
             </div>
 
             <!-- Sidebar: Popular & Latest -->
             <div class="lg:col-span-1">
-                <div class="lg:sticky lg:top-24 space-y-6">
-                    <!-- Ad Banner -->
-                    <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                        <?php if (isset($component)) { $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner','data' => ['position' => 'sidebar']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ad-banner'); ?>
+                <div class="space-y-2">
+                    <!-- Ad Banner - Sticky -->
+                    <?php if (isset($component)) { $__componentOriginala232349f3af5cf46de34906f655448df = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala232349f3af5cf46de34906f655448df = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner-iab','data' => ['position' => 'sidebar','size' => 'medium-rectangle']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ad-banner-iab'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['position' => 'sidebar']); ?>
+<?php $component->withAttributes(['position' => 'sidebar','size' => 'medium-rectangle']); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $attributes = $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
+<?php if (isset($__attributesOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $attributes = $__attributesOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__attributesOriginala232349f3af5cf46de34906f655448df); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $component = $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
+<?php if (isset($__componentOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $component = $__componentOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__componentOriginala232349f3af5cf46de34906f655448df); ?>
 <?php endif; ?>
-                    </div>
 
                     <!-- Popular Articles -->
                     <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
@@ -127,7 +153,7 @@
 
     <!-- Category Section: Politik -->
     <?php if($politicsArticles->count() > 0): ?>
-    <section class="py-10 bg-gray-50 border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -176,37 +202,35 @@
     </section>
     <?php endif; ?>
 
-    <!-- Inline Ad Banner -->
-    <div class="py-6 bg-white">
+    <!-- Inline Ad Banner - IAB Leaderboard -->
+    <div class="ad-inline-section">
         <div class="max-w-7xl mx-auto px-4">
-            <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                <?php if (isset($component)) { $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner','data' => ['position' => 'inline_content']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('ad-banner'); ?>
+            <?php if (isset($component)) { $__componentOriginala232349f3af5cf46de34906f655448df = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala232349f3af5cf46de34906f655448df = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner-iab','data' => ['position' => 'inline_content','size' => 'leaderboard']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ad-banner-iab'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['position' => 'inline_content']); ?>
+<?php $component->withAttributes(['position' => 'inline_content','size' => 'leaderboard']); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $attributes = $__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__attributesOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
+<?php if (isset($__attributesOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $attributes = $__attributesOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__attributesOriginala232349f3af5cf46de34906f655448df); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3)): ?>
-<?php $component = $__componentOriginal05dc54befcc6d0564df630d9fd35ccf3; ?>
-<?php unset($__componentOriginal05dc54befcc6d0564df630d9fd35ccf3); ?>
+<?php if (isset($__componentOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $component = $__componentOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__componentOriginala232349f3af5cf46de34906f655448df); ?>
 <?php endif; ?>
-            </div>
         </div>
     </div>
 
     <!-- Category Section: Olahraga -->
     <?php if($sportsArticles->count() > 0): ?>
-    <section class="py-10 bg-white border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -257,7 +281,7 @@
 
     <!-- Category Section: Budaya -->
     <?php if($cultureArticles->count() > 0): ?>
-    <section class="py-10 bg-gray-50 border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
@@ -306,9 +330,35 @@
     </section>
     <?php endif; ?>
 
+    <!-- Inline Ad Banner - Second Leaderboard -->
+    <div class="ad-inline-section">
+        <div class="max-w-7xl mx-auto px-4">
+            <?php if (isset($component)) { $__componentOriginala232349f3af5cf46de34906f655448df = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala232349f3af5cf46de34906f655448df = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.ad-banner-iab','data' => ['position' => 'inline_content','size' => 'leaderboard']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('ad-banner-iab'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['position' => 'inline_content','size' => 'leaderboard']); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $attributes = $__attributesOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__attributesOriginala232349f3af5cf46de34906f655448df); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginala232349f3af5cf46de34906f655448df)): ?>
+<?php $component = $__componentOriginala232349f3af5cf46de34906f655448df; ?>
+<?php unset($__componentOriginala232349f3af5cf46de34906f655448df); ?>
+<?php endif; ?>
+        </div>
+    </div>
+
     <!-- Other News Section (Lainnya) -->
     <?php if($otherArticles->count() > 0): ?>
-    <section class="py-10 bg-white border-t">
+    <section class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center mb-6">
                 <div class="w-1 h-8 bg-blue-600 mr-3"></div>

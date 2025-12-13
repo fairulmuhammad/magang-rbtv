@@ -3,7 +3,7 @@ FROM dunglas/frankenphp:php8.4 AS base
 
 WORKDIR /app
 
-# Install required system packages
+# Install required system packages and Redis PHP extension
 RUN apt-get update && apt-get install -y \
     curl \
     unzip \
@@ -11,6 +11,8 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     libzip-dev \
     && docker-php-ext-install intl zip pdo pdo_mysql mysqli \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Composer globally
