@@ -99,6 +99,12 @@ mysql -u root -p magang_news_new < database/import/server_latest_export.sql
 
 **Note:** This file is 40MB and contains all current articles and data from the server.
 
+**Important:** The export was created on December 15, 2025 and includes:
+- All database tables and structure
+- 63 articles with featured images
+- 9 ads with images
+- All categories, tags, and analytics data
+
 ---
 
 ## Step 5: Clear Caches & Setup Storage
@@ -110,8 +116,19 @@ php artisan cache:clear
 php artisan view:clear
 php artisan route:clear
 
-# Create storage symlink
+# Create storage symlink (CRITICAL - without this, images won't be accessible)
 php artisan storage:link
+```
+
+**Verify Storage Link:**
+```bash
+# Check if symlink was created successfully
+ls -la public/storage
+# Should show: public/storage -> ../storage/app/public
+
+# Verify images are accessible
+ls -l storage/app/public/articles/ | head -5
+ls -l storage/app/public/ads/ | head -5
 ```
 
 ---
@@ -260,12 +277,35 @@ Run: `bash test-performance.sh`
 
 ---
 
-## Database Notes
+## Database & Storage Notes
 
-- **Export Date:** December 15, 2025
+### Database Export
+- **Export Date:** December 15, 2025 at 15:26
 - **Size:** 40MB
 - **Tables:** users, articles, categories, tags, ads, analytics, sessions, cache
-- **Articles Count:** Check with `SELECT COUNT(*) FROM articles;`
+- **Articles Count:** ~80+ articles with full content
+- **Images in DB:** 63 article images + 9 ad images
+
+### Storage Images (Included in Git Repository)
+- **Total Size:** 14MB (tracked in git since Dec 15, 2025)
+- **Article Images:** 78 files (9.6MB) in `storage/app/public/articles/`
+- **Ad Images:** 16 files (4.3MB) in `storage/app/public/ads/`
+- **Format:** JPG, JPEG, PNG, GIF
+
+**Important:** All images are now tracked in git repository. After cloning, you should have:
+```bash
+# Verify images were cloned
+find storage/app/public/articles -type f ! -name ".gitignore" | wc -l
+# Should show: 78
+
+find storage/app/public/ads -type f ! -name ".gitignore" | wc -l
+# Should show: 16
+```
+
+If images are missing after cloning, run:
+```bash
+git pull origin server --force
+```
 
 ---
 
