@@ -101,26 +101,63 @@
                             {!! implode('', $secondPart) !!}
                         </div>
 
-                        <!-- Baca Juga Box (Single Related Article - Title Only) -->
-                        @if(isset($relatedArticles) && $relatedArticles->count() > 0)
-                        <div class="bg-blue-50 border-l-4 border-blue-600 p-6 my-8 rounded-r-lg">
-                            <h3 class="text-sm font-bold text-blue-600 uppercase mb-3 flex items-center">
-                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
-                                </svg>
-                                Baca Juga
-                            </h3>
-                            <a href="{{ route('article.show', $relatedArticles->first()->slug) }}" 
-                               class="block text-gray-900 hover:text-blue-600 transition-colors">
-                                <h4 class="font-bold text-base leading-snug">{{ $relatedArticles->first()->title }}</h4>
-                            </a>
-                        </div>
-                        @endif
+                        <!-- Remaining Content with Strategic Baca Juga Placement -->
+                        @php
+                            $remainingCount = count($remainingPart);
+                            
+                            // Calculate positions for 2 Baca Juga boxes based on content length
+                            if ($remainingCount > 0) {
+                                // Divide remaining paragraphs into 3 sections
+                                $firstBreak = (int) ceil($remainingCount / 3);
+                                $secondBreak = (int) ceil(($remainingCount * 2) / 3);
+                                
+                                // Ensure at least 1 paragraph before each Baca Juga
+                                $firstBreak = max(1, $firstBreak);
+                                $secondBreak = max($firstBreak + 1, $secondBreak);
+                            }
+                        @endphp
 
-                        <!-- Remaining Content -->
-                        <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none mb-8">
-                            {!! implode('', $remainingPart) !!}
-                        </div>
+                        @foreach($remainingPart as $index => $paragraph)
+                            <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none mb-6">
+                                {!! $paragraph !!}
+                            </div>
+
+                            @php
+                                $currentPosition = $index + 1; // 1-indexed position
+                            @endphp
+
+                            <!-- First Baca Juga Box -->
+                            @if($currentPosition == $firstBreak && isset($relatedArticles) && $relatedArticles->count() > 0)
+                            <div class="bg-blue-50 border-l-4 border-blue-600 p-6 my-8 rounded-r-lg">
+                                <h3 class="text-sm font-bold text-blue-600 uppercase mb-3 flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                    </svg>
+                                    Baca Juga
+                                </h3>
+                                <a href="{{ route('article.show', $relatedArticles[0]->slug) }}" 
+                                   class="block text-gray-900 hover:text-blue-600 transition-colors">
+                                    <h4 class="font-bold text-base leading-snug">{{ $relatedArticles[0]->title }}</h4>
+                                </a>
+                            </div>
+                            @endif
+
+                            <!-- Second Baca Juga Box (Different Article) -->
+                            @if($currentPosition == $secondBreak && isset($relatedArticles) && $relatedArticles->count() > 1)
+                            <div class="bg-blue-50 border-l-4 border-blue-600 p-6 my-8 rounded-r-lg">
+                                <h3 class="text-sm font-bold text-blue-600 uppercase mb-3 flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                    </svg>
+                                    Baca Juga
+                                </h3>
+                                <a href="{{ route('article.show', $relatedArticles[1]->slug) }}" 
+                                   class="block text-gray-900 hover:text-blue-600 transition-colors">
+                                    <h4 class="font-bold text-base leading-snug">{{ $relatedArticles[1]->title }}</h4>
+                                </a>
+                            </div>
+                            @endif
+                        @endforeach
 
                         @if($article->tags->count() > 0)
                         <div class="flex flex-wrap gap-2 items-center mt-8 pt-6 border-t border-gray-200">
@@ -173,7 +210,7 @@
                 </main>
 
                 <aside class="lg:col-span-4">
-                    <div class="space-y-6">
+                    <div class="flex flex-col h-full justify-between">
                         <!-- Sidebar Ad -->
                         <x-ad-banner-iab position="sidebar" size="medium-rectangle" />
 

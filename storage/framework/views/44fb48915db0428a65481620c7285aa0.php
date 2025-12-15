@@ -119,7 +119,9 @@
     </div>
 
     <!-- Main Content -->
-    <?php echo $__env->yieldContent('content'); ?>
+    <div class="app-scale-wrapper">
+        <?php echo $__env->yieldContent('content'); ?>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-100 border-t-4 border-blue-600">

@@ -1,5 +1,12 @@
 /* Enhanced Homepage Styles - Minimalist Design inspired by Detik.com */
 
+/* App Scale Wrapper - Scale entire content to 80% */
+.app-scale-wrapper {
+    zoom: 0.8;
+    -moz-transform: scale(0.8); /* Firefox fallback */
+    -moz-transform-origin: top center;
+}
+
 /* Breaking News Ticker Animation */
 @keyframes scroll {
     0% { transform: translateX(0); }

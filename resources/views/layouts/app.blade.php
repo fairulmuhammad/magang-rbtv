@@ -118,7 +118,9 @@
     </div>
 
     <!-- Main Content -->
-    @yield('content')
+    <div class="app-scale-wrapper">
+        @yield('content')
+    </div>
 
     <!-- Footer -->
     <footer class="bg-gray-100 border-t-4 border-blue-600">
