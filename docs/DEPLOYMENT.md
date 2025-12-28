@@ -16,6 +16,34 @@ This guide provides two comprehensive approaches for setting up the Kabar Jogja 
 
 ---
 
+## 📌 Important: Database Setup Options
+
+Throughout this guide, you'll have **two options** for database setup:
+
+### Option A: Import Existing Database (Recommended)
+✅ **Use this if you want to start with sample data and existing content**
+
+The project includes a database export file: `database/server_latest_export.sql`
+
+This contains:
+- Pre-configured tables and structure
+- Sample articles and content
+- Existing admin user(s)
+- Categories and settings
+
+### Option B: Fresh Database
+✅ **Use this if you want to start completely fresh**
+
+You'll:
+- Run migrations to create empty tables
+- Optionally seed with basic sample data
+- Create your own admin user
+- Build content from scratch
+
+💡 **Recommendation**: Use Option A (import existing database) for faster setup and to see how the application works with real content.
+
+---
+
 ## System Requirements
 
 Before starting, ensure your development machine or server meets these requirements:
@@ -172,16 +200,59 @@ sudo systemctl enable mysql
 sudo mysql_secure_installation
 ```
 
-### Step 5: Create Database
+### Step 5: Setup Database
 
-Open terminal/command prompt and run:
+You have **two options** for database setup:
+
+#### Option A: Import Existing Database (Recommended)
+
+If you received the project with sample data, import the provided database:
 
 ```bash
 # Login to MySQL (enter root password when prompted)
 mysql -u root -p
 ```
 
-In MySQL prompt, create database:
+In MySQL prompt:
+```sql
+-- Create database
+CREATE DATABASE kabarjogja CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Create user
+CREATE USER 'kabarjogja_user'@'localhost' IDENTIFIED BY 'your_secure_password';
+GRANT ALL PRIVILEGES ON kabarjogja.* TO 'kabarjogja_user'@'localhost';
+FLUSH PRIVILEGES;
+
+-- Use the database
+USE kabarjogja;
+
+-- Import the database file
+source /path/to/kabar-jogja/database/server_latest_export.sql;
+
+EXIT;
+```
+
+**Or use command line:**
+```bash
+# Windows
+mysql -u root -p kabarjogja < C:\Projects\kabar-jogja\database\server_latest_export.sql
+
+# macOS/Linux
+mysql -u root -p kabarjogja < ~/Projects/kabar-jogja/database/server_latest_export.sql
+```
+
+✅ **Skip to Step 6** if you imported the database.
+
+#### Option B: Create Fresh Database
+
+If you want to start with an empty database:
+
+```bash
+# Login to MySQL
+mysql -u root -p
+```
+
+In MySQL prompt:
 ```sql
 CREATE DATABASE kabarjogja CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'kabarjogja_user'@'localhost' IDENTIFIED BY 'your_secure_password';
@@ -189,6 +260,8 @@ GRANT ALL PRIVILEGES ON kabarjogja.* TO 'kabarjogja_user'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
+
+⚠️ **Note:** If using fresh database, you'll need to run migrations in Step 10.
 
 ### Step 6: Configure Environment
 
@@ -264,6 +337,8 @@ This automatically updates the `APP_KEY` in your `.env` file.
 
 ### Step 10: Run Database Migrations
 
+**Only if you chose Option B (Fresh Database) in Step 5:**
+
 ```bash
 # Create all database tables
 php artisan migrate
@@ -271,12 +346,18 @@ php artisan migrate
 
 Type `yes` when prompted to confirm.
 
+**If you imported the existing database (Option A), skip this step** - your tables already exist!
+
 ### Step 11: Seed Initial Data (Optional)
+
+**Only if you chose Option B (Fresh Database):**
 
 ```bash
 # Populate database with sample data
 php artisan db:seed
 ```
+
+**If you imported the existing database (Option A), skip this step** - you already have data!
 
 ### Step 12: Create Storage Symbolic Link
 
@@ -313,6 +394,12 @@ php artisan serve --host=0.0.0.0 --port=8000
 Access at: http://localhost:8000
 
 ### Step 15: Create Admin User
+
+**If you imported the existing database (Option A):**
+
+You can use the existing admin credentials provided with the database export.
+
+**If you created a fresh database (Option B):**
 
 ```bash
 # Create Filament admin user
@@ -553,6 +640,11 @@ npm install
 npm run build
 php artisan key:generate
 php artisan storage:link
+
+# OPTION A: Import existing database
+mysql -h magang-server-db -u root -p magang_news_new < /app/database/server_latest_export.sql
+
+# OPTION B: Or run fresh migrations
 php artisan migrate
 php artisan db:seed
 
@@ -676,7 +768,7 @@ tar -czf kabarjogja-deploy.tar.gz \
 5. Right-click the archive → **Extract**
 6. Delete the archive file after extraction
 
-#### Step 3: Create Production Database
+#### Step 3: Setup Production Database
 
 1. In cPanel, go to **MySQL Databases**
 2. **Create New Database**:
@@ -691,6 +783,28 @@ tar -czf kabarjogja-deploy.tar.gz \
    - Select database `kabarjogja`
    - Grant **ALL PRIVILEGES**
    - Click "Add"
+
+5. **Import Database (Choose one option):**
+
+   **Option A: Import Existing Database (Recommended)**
+   
+   If you have the database export file:
+   
+   - Go to **phpMyAdmin** in cPanel
+   - Select `kabarjogja` database
+   - Click **Import** tab
+   - Click **Choose File**
+   - Upload `database/server_latest_export.sql`
+   - Click **Go** to import
+   
+   Or via SSH/Terminal:
+   ```bash
+   mysql -u kabarjogja_admin -p kabarjogja < /path/to/database/server_latest_export.sql
+   ```
+
+   **Option B: Fresh Database**
+   
+   You'll run migrations later in Step 10.
 
 #### Step 4: Configure Production Environment
 
@@ -815,6 +929,8 @@ php artisan storage:link
 
 #### Step 10: Run Database Migrations
 
+**Only if you chose fresh database (Option B in Step 3):**
+
 ```bash
 # Create all tables
 php artisan migrate --force
@@ -822,6 +938,8 @@ php artisan migrate --force
 # Seed initial data (optional)
 php artisan db:seed --force
 ```
+
+**If you imported existing database (Option A), skip this step!**
 
 #### Step 11: Optimize for Production
 
@@ -877,7 +995,13 @@ composer dump-autoload --optimize
 </IfModule>
 ```
 
-#### Step 14: Create Administrator Account
+#### Step 14: Access Administrator Account
+
+**If you imported existing database:**
+
+Use the admin credentials provided with the database export.
+
+**If you created fresh database:**
 
 ```bash
 php artisan make:filament-user
@@ -962,7 +1086,7 @@ Answer prompts:
 - Remove test database: **Yes**
 - Reload privilege tables: **Yes**
 
-Create application database:
+Create and setup application database:
 
 ```bash
 # Login to MySQL
@@ -978,6 +1102,15 @@ GRANT ALL PRIVILEGES ON kabarjogja.* TO 'kabarjogja'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
+
+**Import existing database (if available):**
+
+```bash
+# If you have the database export file
+mysql -u kabarjogja -p kabarjogja < /var/www/kabarjogja/database/server_latest_export.sql
+```
+
+**Or proceed with fresh database** and run migrations later.
 
 #### Step 4: Install Composer
 
@@ -1106,10 +1239,10 @@ php artisan key:generate
 # Create storage link
 php artisan storage:link
 
-# Run migrations
+# Run migrations (only if you didn't import existing database)
 php artisan migrate --force
 
-# Seed database (optional)
+# Seed database (optional, only for fresh database)
 php artisan db:seed --force
 
 # Optimize for production
@@ -1300,7 +1433,13 @@ ufw enable
 ufw status
 ```
 
-#### Step 16: Create Admin User
+#### Step 16: Access Admin User
+
+**If you imported existing database:**
+
+Use the admin credentials provided with the database export.
+
+**If you created fresh database:**
 
 ```bash
 cd /var/www/kabarjogja
