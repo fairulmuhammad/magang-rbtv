@@ -587,100 +587,545 @@ npm run build
 
 ### Using Docker (Recommended for Development)
 
-Docker provides an isolated, consistent environment across different operating systems.
+Docker provides an isolated, consistent environment across different operating systems. This means your development environment will work exactly the same on Windows, macOS, or Linux.
+
+#### Why Use Docker?
+
+✅ **Consistency**: Same environment for all developers  
+✅ **Isolation**: No conflicts with other projects  
+✅ **Easy Setup**: No need to install PHP, MySQL, Redis separately  
+✅ **Clean**: Remove everything easily without affecting your system  
+✅ **Production-like**: Similar to production server environment
 
 #### Prerequisites
-- Docker Desktop installed and running
-- 8GB RAM minimum
-- 20GB free disk space
 
-#### Step 1: Prepare Environment
+Before starting, ensure you have:
 
-In your project directory:
+1. **Docker Desktop** installed and running
+   - Windows: https://docs.docker.com/desktop/install/windows-install/
+   - macOS: https://docs.docker.com/desktop/install/mac-install/
+   - Linux: https://docs.docker.com/desktop/install/linux-install/
+
+2. **System Requirements**:
+   - 8GB RAM minimum (16GB recommended)
+   - 20GB free disk space
+   - CPU with virtualization support enabled
+
+3. **Verify Docker Installation**:
+   ```bash
+   docker --version
+   docker-compose --version
+   ```
+
+#### Understanding the Docker Setup
+
+The project uses `docker-compose.yml` which defines three services:
+
+1. **app** (magang-server-app): PHP application with FrankenPHP
+   - Runs Laravel application
+   - Exposed on port 8087
+   - Contains all your PHP code
+
+2. **db** (magang-server-db): MySQL 8.0 database
+   - Stores all application data
+   - Exposed on port 3308 (to avoid conflict with local MySQL on 3306)
+   - Data persists in Docker volume
+
+3. **redis** (magang-server-redis): Redis cache server
+   - Used for caching and sessions
+   - Exposed on port 6380
+   - Improves application performance
+
+#### Step 1: Prepare Environment Configuration
+
+Navigate to your project directory:
 
 ```bash
-# Copy environment file
-cp .env.example .env
+# Windows
+cd C:\Projects\kabar-jogja
+
+# macOS/Linux
+cd ~/Projects/kabar-jogja
 ```
 
-Edit `.env` file - update these values:
+Copy the environment example file:
+
+```bash
+# macOS/Linux
+cp .env.example .env
+
+# Windows (Command Prompt)
+copy .env.example .env
+
+# Windows (PowerShell)
+Copy-Item .env.example .env
+```
+
+Edit `.env` file with a text editor and update these Docker-specific values:
+
 ```env
+APP_NAME="Kabar Jogja"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
 APP_URL=http://localhost:8087
 
+# Database configuration for Docker
 DB_CONNECTION=mysql
-DB_HOST=magang-server-db
-DB_PORT=3306
+DB_HOST=magang-server-db          # Container name, NOT localhost
+DB_PORT=3306                       # Internal port, NOT 3308
 DB_DATABASE=magang_news_new
 DB_USERNAME=root
 DB_PASSWORD=secret
+
+# Cache and Session
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+
+# Redis configuration (optional)
+REDIS_HOST=magang-server-redis    # Container name
+REDIS_PASSWORD=null
+REDIS_PORT=6379
 ```
+
+💡 **Important Notes:**
+- Use container names (e.g., `magang-server-db`) not `localhost` for inter-container communication
+- Use internal ports (3306, 6379) inside containers
+- Use external ports (3308, 6380) when connecting from your host machine
 
 #### Step 2: Start Docker Containers
 
+Start all services in detached mode (background):
+
 ```bash
-# Start all services (app, database, redis)
 docker-compose up -d
 ```
 
-This will:
-- Build the application container
-- Start MySQL database
-- Start Redis cache
-- Map port 8087 to your host machine
+**What happens during startup:**
+1. Downloads Docker images if not present (first time only, ~2-5 minutes)
+2. Builds custom application image based on Dockerfile
+3. Creates network for containers to communicate
+4. Starts MySQL database container
+5. Starts Redis cache container
+6. Starts application container
+7. Creates persistent volumes for data
 
-#### Step 3: Install Dependencies Inside Container
+**Monitor the startup process:**
 
 ```bash
-# Enter the application container
+# Watch logs in real-time
+docker-compose logs -f
+
+# Watch specific service
+docker-compose logs -f app
+
+# Press Ctrl+C to stop watching (containers keep running)
+```
+
+**Verify all containers are running:**
+
+```bash
+docker-compose ps
+```
+
+Expected output:
+```
+NAME                   STATUS    PORTS
+magang-server-app      Up        0.0.0.0:8087->8080/tcp
+magang-server-db       Up        0.0.0.0:3308->3306/tcp
+magang-server-redis    Up        0.0.0.0:6380->6379/tcp
+```
+
+#### Step 3: Install Application Dependencies
+
+Now install PHP and Node.js dependencies inside the container:
+
+**Enter the application container:**
+
+```bash
 docker exec -it magang-server-app bash
+```
 
-# Inside container, run:
+You're now inside the container. Your prompt will change to something like `root@abc123:/app#`
+
+**Inside the container, run these commands:**
+
+```bash
+# Install PHP dependencies
 composer install
+
+# Install Node.js dependencies
 npm install
+
+# Build frontend assets (CSS/JS)
 npm run build
+
+# Generate application encryption key
 php artisan key:generate
+
+# Create symbolic link for file uploads
 php artisan storage:link
+```
 
-# OPTION A: Import existing database
-mysql -h magang-server-db -u root -p magang_news_new < /app/database/server_latest_export.sql
+**Setup Database - Choose one option:**
 
-# OPTION B: Or run fresh migrations
+**Option A: Import Existing Database (Recommended)**
+
+If you want to start with sample content:
+
+```bash
+# Import the database (password: secret)
+mysql -h magang-server-db -u root -psecret magang_news_new < /app/database/server_latest_export.sql
+```
+
+✅ This imports:
+- Database structure
+- Sample articles
+- Categories
+- Existing admin users
+- All settings
+
+**Option B: Fresh Database**
+
+If you want to start from scratch:
+
+```bash
+# Run migrations to create tables
 php artisan migrate
-php artisan db:seed
 
-# Exit container
+# Seed with basic sample data
+php artisan db:seed
+```
+
+**Exit the container:**
+
+```bash
 exit
 ```
 
-#### Step 4: Create Admin User
+You're back to your host machine terminal.
+
+#### Step 4: Create or Access Admin User
+
+**If you imported existing database:**
+
+Use the admin credentials provided with the database export.
+
+**If you created fresh database:**
 
 ```bash
+# Create admin user (run from host machine)
 docker exec -it magang-server-app php artisan make:filament-user
 ```
 
-#### Step 5: Access Application
+Follow the prompts:
+- Name: Your Name
+- Email: admin@example.com
+- Password: Choose secure password
 
-- **Frontend**: http://localhost:8087
+#### Step 5: Access Your Application
+
+Open your browser and visit:
+
+- **Frontend Homepage**: http://localhost:8087
 - **Admin Panel**: http://localhost:8087/admin
-- **Database**: localhost:3308 (from host machine)
+- **Admin Login**: Use credentials from Step 4
+
+**Database Access (Optional):**
+
+Connect using database management tools:
+- **Host**: localhost or 127.0.0.1
+- **Port**: 3308 (NOT 3306!)
+- **Username**: root
+- **Password**: secret
+- **Database**: magang_news_new
+
+**Recommended Tools:**
+- TablePlus
+- DBeaver
+- MySQL Workbench
+- phpMyAdmin (can be added to docker-compose.yml)
 
 #### Managing Docker Environment
 
+**View Container Status:**
+
 ```bash
-# View running containers
+# List running containers
 docker-compose ps
 
-# View logs
-docker-compose logs -f app
+# Detailed container info
+docker ps
 
-# Stop all services
+# Check container resource usage
+docker stats
+```
+
+**View Container Logs:**
+
+```bash
+# All services
+docker-compose logs -f
+
+# Specific service
+docker-compose logs -f app
+docker-compose logs -f db
+docker-compose logs -f redis
+
+# Last 100 lines
+docker-compose logs --tail=100 app
+
+# Since specific time
+docker-compose logs --since 2024-12-28 app
+```
+
+**Execute Commands in Container:**
+
+```bash
+# Run single command
+docker exec -it magang-server-app php artisan list
+
+# Clear cache
+docker exec -it magang-server-app php artisan cache:clear
+
+# Run migrations
+docker exec -it magang-server-app php artisan migrate
+
+# Create new migration
+docker exec -it magang-server-app php artisan make:migration create_posts_table
+
+# Interactive shell
+docker exec -it magang-server-app bash
+```
+
+**Restart Services:**
+
+```bash
+# Restart all services
+docker-compose restart
+
+# Restart specific service
+docker-compose restart app
+
+# Rebuild and restart
+docker-compose up -d --build
+```
+
+**Stop Services:**
+
+```bash
+# Stop all containers (keeps data)
+docker-compose stop
+
+# Stop and remove containers (keeps data)
 docker-compose down
 
-# Stop and remove all data
+# Stop, remove containers AND delete all data (fresh start)
 docker-compose down -v
+```
 
-# Restart services
-docker-compose restart
+⚠️ **Warning:** `docker-compose down -v` deletes all database data!
+
+**Clean Up Resources:**
+
+```bash
+# Remove unused containers
+docker container prune
+
+# Remove unused images
+docker image prune
+
+# Remove unused volumes
+docker volume prune
+
+# Remove everything unused
+docker system prune -a
+```
+
+#### Daily Development Workflow
+
+**Starting Your Day:**
+
+```bash
+# 1. Navigate to project
+cd ~/Projects/kabar-jogja
+
+# 2. Start containers
+docker-compose up -d
+
+# 3. Check everything is running
+docker-compose ps
+
+# 4. Start coding!
+```
+
+**Making Code Changes:**
+
+- PHP files: Changes reflect immediately (hot reload)
+- Blade templates: Changes reflect immediately
+- CSS/JS: Need to rebuild assets
+
+**Rebuild Frontend Assets (when CSS/JS changes):**
+
+```bash
+# Development build (faster, watch for changes)
+docker exec -it magang-server-app npm run dev
+
+# Production build (optimized)
+docker exec -it magang-server-app npm run build
+```
+
+**Run Artisan Commands:**
+
+```bash
+# Clear cache
+docker exec -it magang-server-app php artisan cache:clear
+
+# Create controller
+docker exec -it magang-server-app php artisan make:controller ArticleController
+
+# Run specific migration
+docker exec -it magang-server-app php artisan migrate --path=/database/migrations/2024_12_28_create_posts.php
+
+# Laravel Tinker (interactive shell)
+docker exec -it magang-server-app php artisan tinker
+```
+
+**End of Day:**
+
+```bash
+# Option 1: Keep containers running (recommended)
+# Just close your terminal - containers keep running
+
+# Option 2: Stop containers (saves resources)
+docker-compose stop
+
+# Option 3: Stop and remove (clean slate next time)
+docker-compose down
+```
+
+#### Troubleshooting Docker Development
+
+**Port Already in Use:**
+
+```bash
+# Find what's using port 8087
+# Linux/macOS:
+lsof -i :8087
+
+# Windows (PowerShell):
+Get-Process -Id (Get-NetTCPConnection -LocalPort 8087).OwningProcess
+
+# Solution: Change port in docker-compose.yml
+ports:
+  - "8088:8080"  # Use 8088 instead
+```
+
+**Cannot Connect to Database:**
+
+```bash
+# Verify database container is running
+docker-compose ps
+
+# Check database logs
+docker-compose logs db
+
+# Test connection from app container
+docker exec -it magang-server-app mysql -h magang-server-db -u root -psecret -e "SHOW DATABASES;"
+```
+
+**Container Keeps Restarting:**
+
+```bash
+# Check logs for errors
+docker-compose logs app
+
+# Common issues:
+# - Port conflict
+# - Invalid .env configuration
+# - Missing dependencies
+```
+
+**Composer/NPM Install Fails:**
+
+```bash
+# Clear cache and retry
+docker exec -it magang-server-app rm -rf vendor node_modules
+docker exec -it magang-server-app composer clear-cache
+docker exec -it magang-server-app npm cache clean --force
+
+# Reinstall
+docker exec -it magang-server-app composer install
+docker exec -it magang-server-app npm install
+```
+
+**Need to Start Fresh:**
+
+```bash
+# Nuclear option - remove everything and start over
+docker-compose down -v
+docker-compose build --no-cache
+docker-compose up -d
+
+# Then reinstall dependencies (see Step 3)
+```
+
+**Performance Issues:**
+
+```bash
+# Check resource usage
+docker stats
+
+# Allocate more resources in Docker Desktop:
+# Settings > Resources > Adjust CPU/Memory
+
+# Enable file sharing for better performance:
+# Settings > Resources > File Sharing
+```
+
+#### Advanced Docker Tips
+
+**Running Background Tasks:**
+
+```bash
+# Queue worker
+docker exec -d magang-server-app php artisan queue:work
+
+# Schedule runner (for cron jobs)
+docker exec -d magang-server-app php artisan schedule:work
+```
+
+**Database Backups:**
+
+```bash
+# Backup database
+docker exec magang-server-db mysqldump -u root -psecret magang_news_new > backup.sql
+
+# Restore database
+docker exec -i magang-server-db mysql -u root -psecret magang_news_new < backup.sql
+```
+
+**Access MySQL CLI:**
+
+```bash
+# From host machine
+docker exec -it magang-server-db mysql -u root -psecret magang_news_new
+
+# Inside container
+docker exec -it magang-server-db bash
+mysql -u root -psecret
+```
+
+**Multiple Environments:**
+
+```bash
+# Copy docker-compose.yml
+cp docker-compose.yml docker-compose.dev.yml
+
+# Edit ports to avoid conflicts
+# Run with specific file
+docker-compose -f docker-compose.dev.yml up -d
 ```
 
 ### Using Local PHP Server (Alternative)
