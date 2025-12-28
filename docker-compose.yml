@@ -1,46 +1,61 @@
 services:
   app:
     build: .
-    container_name: magang-app
+    container_name: magang-server-app
     ports:
-      - "8086:8080"
+      - "8087:8080"
     volumes:
       - ./storage:/app/storage
       - ./public:/app/public
       - ./.env:/app/.env
     environment:
       DB_CONNECTION: mysql
-      DB_HOST: magang-db
+      DB_HOST: magang-server-db
       DB_PORT: 3306
       DB_DATABASE: ${DB_DATABASE:-magang_news_new}
       DB_USERNAME: ${DB_USERNAME:-root}
       DB_PASSWORD: ${DB_PASSWORD:-secret}
-      REDIS_HOST: magang-redis
+      REDIS_HOST: magang-server-redis
       REDIS_PORT: 6379
-      APP_URL: ${APP_URL:-http://localhost:8086}
+      APP_URL: ${APP_URL:-http://localhost:8087}
       APP_ENV: ${APP_ENV:-local}
       APP_DEBUG: ${APP_DEBUG:-true}
     depends_on:
+      - db
       - redis
     networks:
-      - default
+      - magang-server-network
+
+  db:
+    image: mysql:8.0
+    container_name: magang-server-db
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-magang_news_new}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - db_data_server:/var/lib/mysql
+      - ./database/import:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - magang-server-network
 
   redis:
     image: redis:7-alpine
-    container_name: magang-redis
+    container_name: magang-server-redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
-      - redis_data:/data
+      - redis_data_server:/data
     command: redis-server --appendonly yes
     networks:
-      - default
+      - magang-server-network
 
 networks:
-  default:
-    name: magang-rbtv_default
-    external: true
+  magang-server-network:
+    driver: bridge
 
 volumes:
-  db_data:
-  redis_data:
+  db_data_server:
+  redis_data_server:

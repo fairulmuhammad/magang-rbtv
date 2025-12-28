@@ -7,13 +7,18 @@
 /storage/*.key
 /storage/pail
 bootstrap/cache/*.php
+bootstrap/cache/services.php
+bootstrap/cache/packages.php
 
-# Environment files
+# Environment files - NEVER commit these!
 .env
+.env.*
+!.env.example
 .env.backup
 .env.production
 .env.local
-.env.*.local
+.env.staging
+.env.testing
 
 # IDE and Editor files
 /.fleet
@@ -42,6 +47,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
+/storage/logs/*
+!/storage/logs/.gitkeep
 
 # Runtime data
 pids
@@ -83,15 +90,48 @@ yarn-error.log
 *.sqlite-journal
 /database/*.db
 /database/import/*.sql
+/database/import/*.zip
+/database/database.sqlite
+
+# Backup files
+*.sql
+*.sql.gz
+*.sql.zip
+*.bak
+*.backup
+/backups/
 
 # Filament specific
 /storage/app/filament/
+
+# Storage - uploaded files and user data
+/storage/app/*
+!/storage/app/.gitkeep
+!/storage/app/public/
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+/storage/framework/cache/*
+!/storage/framework/cache/.gitkeep
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep
+/storage/framework/views/*
+!/storage/framework/views/.gitkeep
 
 # Archive folder (cleanup artifacts)
 /_archive/
 
 # Docker secrets
 docker-compose.override.yml
+/.docker/
+
+# Sensitive configuration files
+config/secrets.php
+auth.json
+
+# Deployment and production files
+deployment-*.zip
+deployment-*.tar.gz
+production-*.zip
 
 **/caddy
 frankenphp

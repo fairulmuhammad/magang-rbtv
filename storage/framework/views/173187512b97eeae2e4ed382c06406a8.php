@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('title', 'Kabar Jogja - Portal Berita Terpercaya'); ?>
 
 <?php $__env->startSection('content'); ?>
