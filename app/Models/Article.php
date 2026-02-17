@@ -133,6 +133,14 @@ class Article extends Model
     }
 
     /**
+     * Scope for searching articles.
+     */
+    public function scopeSearch($query, $term)
+    {
+        $query->whereRaw('MATCH(title, content) AGAINST(? IN BOOLEAN MODE)', [$term]);
+    }
+
+    /**
      * Get the route key for the model.
      */
     public function getRouteKeyName()
