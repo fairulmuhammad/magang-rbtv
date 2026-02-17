@@ -67,7 +67,16 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->databaseNotificationsPolling('30s')
             ->plugins([
-                // Add plugins here if needed
+                \Jeffgreco13\FilamentBreezy\BreezyCore::make()
+                    ->myProfile(
+                        shouldRegisterUserMenu: true,
+                        shouldRegisterNavigation: false,
+                        hasAvatars: false,
+                        slug: 'my-profile'
+                    )
+                    ->enableTwoFactorAuthentication(
+                        force: false,
+                    ),
             ])
             ->middleware([
                 EncryptCookies::class,

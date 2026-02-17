@@ -191,8 +191,8 @@ jobs:
           php artisan view:clear
           php artisan route:clear
 
-      - name: Execute tests with coverage
-        run: php artisan test --coverage --min=15
+      - name: Execute tests with Pest
+        run: ./vendor/bin/pest --coverage --min=70
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
@@ -202,7 +202,7 @@ jobs:
         if: matrix.php == '8.4'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage.xml
+          files: ./build/logs/clover.xml
           fail_ci_if_error: false
 
   build-assets:

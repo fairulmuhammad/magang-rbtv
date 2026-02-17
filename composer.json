@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "filament/filament": "4.0",
+        "jeffgreco13/filament-breezy": "^3.2",
         "laravel/framework": "^12.0",
         "laravel/octane": "^2.13",
         "laravel/tinker": "^2.10.1"
@@ -21,6 +22,7 @@
         "laravel/telescope": "^5.15",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+        "pestphp/pest": "*",
         "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
