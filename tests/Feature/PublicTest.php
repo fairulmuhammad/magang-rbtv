@@ -14,7 +14,7 @@ test('search page is accessible', function () {
 
 test('search returns results', function () {
     Article::factory()->create(['title' => 'Laravel Testing']);
-    
+
     $this->get('/search?q=Laravel')
         ->assertStatus(200)
         ->assertSee('Laravel Testing');
@@ -23,7 +23,7 @@ test('search returns results', function () {
 test('article page is accessible', function () {
     $article = Article::factory()->create();
 
-    $this->get('/article/' . $article->slug)
+    $this->get('/article/'.$article->slug)
         ->assertStatus(200)
         ->assertSee($article->title);
 });
