@@ -61,7 +61,7 @@ class Ad extends Model
     public function getFullImageUrlAttribute()
     {
         if (!$this->image_url) {
-            return null;
+            return;
         }
 
         // If it's already a full URL, return as-is

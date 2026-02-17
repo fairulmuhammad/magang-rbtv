@@ -46,7 +46,7 @@ class HomeController extends Controller
                     ->take(7)
                     ->get();
             }
-            
+
             return $articles;
         });
 
@@ -77,7 +77,7 @@ class HomeController extends Controller
                     ->take(5)
                     ->get();
             }
-            
+
             return $articles;
         });
 
@@ -133,7 +133,7 @@ class HomeController extends Controller
         });
 
         // Get other news articles (separate from featured) - cached for 5 minutes
-        $otherArticles = cache()->remember('homepage.other_articles.' . md5(implode(',', $featuredArticles->pluck('id')->toArray())), 300, function () use ($featuredArticles) {
+        $otherArticles = cache()->remember('homepage.other_articles.'.md5(implode(',', $featuredArticles->pluck('id')->toArray())), 300, function () use ($featuredArticles) {
             return Article::published()
                 ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'published_at', 'view_count')
                 ->with(['category:id,name,slug'])
