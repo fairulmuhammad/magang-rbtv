@@ -5,9 +5,11 @@ services:
     ports:
       - "8087:8080"
     volumes:
-      - ./storage:/app/storage
-      - ./public:/app/public
-      - ./.env:/app/.env
+      - ./:/app
+      - /app/vendor
+      - /app/node_modules
+      - /app/storage/framework
+      - /app/bootstrap/cache
     environment:
       DB_CONNECTION: mysql
       DB_HOST: magang-server-db

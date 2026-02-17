@@ -43,12 +43,13 @@
                                 <div class="md:w-1/3 flex-shrink-0">
                                     <a href="{{ route('article.show', $article->slug) }}" class="block h-full">
                                         @if($article->featured_image_url)
-                                            <img src="{{ $article->featured_image_url }}" 
-                                                 alt="{{ $article->title }}"
-                                                 onerror="this.src='https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=400&h=300&fit=crop'; this.onerror=null;"
-                                                 class="w-full h-48 md:h-full object-cover">
+                                            <x-image-loader 
+                                                :src="$article->featured_image_url" 
+                                                :alt="$article->title" 
+                                                wrapper-class="h-48 md:h-full"
+                                            />
                                         @else
-                                            <div class="w-full h-48 md:h-full bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+                                            <div class="h-48 md:h-full bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
                                                 <svg class="w-16 h-16 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                                 </svg>

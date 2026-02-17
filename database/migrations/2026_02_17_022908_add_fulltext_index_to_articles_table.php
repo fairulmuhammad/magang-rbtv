@@ -11,9 +11,12 @@ return new class() extends Migration
      */
     public function up(): void
     {
-        Schema::table('articles', function (Blueprint $table) {
-            $table->fullText(['title', 'content']);
-        });
+        // Only apply fulltext index on MySQL/MariaDB
+        if (config('database.default') === 'mysql') {
+            Schema::table('articles', function (Blueprint $table) {
+                $table->fullText(['title', 'content']);
+            });
+        }
     }
 
     /**
@@ -21,8 +24,11 @@ return new class() extends Migration
      */
     public function down(): void
     {
-        Schema::table('articles', function (Blueprint $table) {
-            $table->dropFullText(['title', 'content']);
-        });
+        // Only drop fulltext index on MySQL/MariaDB
+        if (config('database.default') === 'mysql') {
+            Schema::table('articles', function (Blueprint $table) {
+                $table->dropFullText(['title', 'content']);
+            });
+        }
     }
 };

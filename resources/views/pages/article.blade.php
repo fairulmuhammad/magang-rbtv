@@ -64,7 +64,12 @@
 
                         @if($article->featured_image_url)
                         <figure class="mb-6">
-                            <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-auto rounded">
+                            <x-image-loader 
+                                :src="$article->featured_image_url" 
+                                :alt="$article->title" 
+                                wrapper-class="rounded"
+                                loading="eager"
+                            />
                             @if($article->excerpt)
                             <figcaption class="mt-2 text-sm text-gray-600 italic leading-relaxed">{{ $article->excerpt }}</figcaption>
                             @endif
@@ -92,7 +97,7 @@
                         </div>
 
                         <!-- Inline Ad (Middle of Article) -->
-                        <div class="article-ad-wrapper my-8">
+                        <div class="my-8 py-6">
                             <x-ad-banner-iab position="article_mid" size="medium-rectangle" />
                         </div>
 
@@ -177,12 +182,12 @@
                                 <article class="group bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
                                     <a href="{{ route('article.show', $related->slug) }}" class="block">
                                         @if($related->featured_image_url)
-                                        <div class="relative w-full h-48 overflow-hidden bg-gray-100">
-                                            <img src="{{ $related->featured_image_url }}" 
-                                                 alt="{{ $related->title }}" 
-                                                 loading="lazy" 
-                                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        </div>
+                                        <x-image-loader 
+                                            :src="$related->featured_image_url" 
+                                            :alt="$related->title" 
+                                            class="group-hover:scale-105 transition-transform duration-300"
+                                            wrapper-class="h-48"
+                                        />
                                         @endif
                                         <div class="p-4">
                                             <div class="mb-2">
@@ -247,9 +252,11 @@
                                     <a href="{{ route('article.show', $latest->slug) }}" class="block">
                                         <div class="flex gap-3">
                                             @if($latest->featured_image_url)
-                                            <div class="flex-shrink-0 w-20 h-16 overflow-hidden rounded">
-                                                <img src="{{ $latest->featured_image_url }}" alt="{{ $latest->title }}" loading="lazy" class="w-full h-full object-cover">
-                                            </div>
+                                            <x-image-loader 
+                                                :src="$latest->featured_image_url" 
+                                                :alt="$latest->title" 
+                                                wrapper-class="w-20 h-16 rounded flex-shrink-0"
+                                            />
                                             @endif
                                             <div class="flex-1">
                                                 <h4 class="font-bold text-sm text-gray-900 hover:text-blue-600 line-clamp-2 mb-1">{{ $latest->title }}</h4>

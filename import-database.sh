@@ -20,7 +20,10 @@ sleep 5
 
 # Import database
 echo "📥 Importing database (this may take a few minutes - 40MB file)..."
-docker exec -i magang-server-db mysql -uroot -psecret magang_news_new < database/import/server_latest_export.sql
+SQL_FILE="database/import/server_latest_export.sql"
+
+# Remove mysqldump warning line if present to avoid syntax errors
+sed '1{/^mysqldump: \[Warning\]/d;}' "$SQL_FILE" | docker exec -i magang-server-db mysql -uroot -psecret magang_news_new
 
 if [ $? -eq 0 ]; then
     echo "✅ Database imported successfully!"

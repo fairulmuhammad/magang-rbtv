@@ -30,8 +30,6 @@
     
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/homepage-enhanced.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/ads-iab.css') }}">
     
     @stack('styles')
 </head>

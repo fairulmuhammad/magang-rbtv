@@ -134,10 +134,24 @@ class Article extends Model
 
     /**
      * Scope for searching articles.
+     * Uses fulltext index on MySQL, falls back to LIKE on other databases.
      */
     public function scopeSearch($query, $term)
     {
-        $query->whereRaw('MATCH(title, content) AGAINST(? IN BOOLEAN MODE)', [$term]);
+        if (empty($term)) {
+            return $query;
+        }
+
+        // Use fulltext search on MySQL for better performance
+        if (config('database.default') === 'mysql') {
+            return $query->whereRaw('MATCH(title, content) AGAINST(? IN BOOLEAN MODE)', [$term]);
+        }
+
+        // Fallback to LIKE search for other databases (e.g., SQLite in tests)
+        return $query->where(function ($q) use ($term) {
+            $q->where('title', 'LIKE', "%{$term}%")
+              ->orWhere('content', 'LIKE', "%{$term}%");
+        });
     }
 
     /**

@@ -30,9 +30,11 @@
                         <article class="flex gap-4 pb-6 border-b border-gray-200 last:border-b-0 hover:bg-gray-50 transition-colors rounded-lg p-4">
                             <a href="{{ route('article.show', $article->slug) }}" class="flex-shrink-0">
                                 @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-40 h-28 object-cover rounded-lg" 
-                                         alt="{{ $article->title }}">
+                                    <x-image-loader 
+                                        :src="$article->featured_image_url" 
+                                        :alt="$article->title" 
+                                        wrapper-class="w-40 h-28 rounded-lg"
+                                    />
                                 @else
                                     <div class="w-40 h-28 bg-gradient-to-br from-gray-300 to-gray-400 rounded-lg"></div>
                                 @endif
@@ -128,9 +130,11 @@
                         <article class="flex gap-4 pb-6 border-b border-gray-200 last:border-b-0 hover:bg-gray-50 transition-colors rounded-lg p-4">
                             <a href="{{ route('article.show', $article->slug) }}" class="flex-shrink-0">
                                 @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-40 h-28 object-cover rounded-lg" 
-                                         alt="{{ $article->title }}">
+                                    <x-image-loader 
+                                        :src="$article->featured_image_url" 
+                                        :alt="$article->title" 
+                                        wrapper-class="w-40 h-28 rounded-lg"
+                                    />
                                 @else
                                     <div class="w-40 h-28 bg-gradient-to-br from-gray-300 to-gray-400 rounded-lg"></div>
                                 @endif
@@ -208,15 +212,16 @@
                 @foreach($remaining->skip(3)->take(9) as $article)
                     <article class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
                         <a href="{{ route('article.show', $article->slug) }}" class="block">
-                            <div class="relative aspect-video overflow-hidden bg-gray-100">
-                                @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                                         alt="{{ $article->title }}">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400"></div>
-                                @endif
-                            </div>
+                            @if($article->featured_image_url)
+                                <x-image-loader 
+                                    :src="$article->featured_image_url" 
+                                    :alt="$article->title" 
+                                    class="transition-transform duration-500 group-hover:scale-110"
+                                    wrapper-class="aspect-video"
+                                />
+                            @else
+                                <div class="aspect-video bg-gradient-to-br from-gray-300 to-gray-400"></div>
+                            @endif
                             <div class="p-4">
                                 <h4 class="font-bold text-sm text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
                                     {{ $article->title }}

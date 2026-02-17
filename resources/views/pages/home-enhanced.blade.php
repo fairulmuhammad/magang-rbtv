@@ -39,9 +39,13 @@
                         <article class="relative group rounded-xl overflow-hidden shadow-xl bg-white h-[500px]">
                             <a href="{{ route('article.show', $mainArticle->slug) }}" class="block h-full">
                                 @if($mainArticle->featured_image_url)
-                                    <img src="{{ $mainArticle->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                                         alt="{{ $mainArticle->title }}">
+                                    <x-image-loader 
+                                        :src="$mainArticle->featured_image_url" 
+                                        :alt="$mainArticle->title" 
+                                        class="transition-transform duration-700 group-hover:scale-110"
+                                        wrapper-class="h-full"
+                                        loading="eager"
+                                    />
                                 @else
                                     <div class="w-full h-full bg-gradient-to-br from-blue-500 to-blue-700"></div>
                                 @endif
@@ -164,16 +168,17 @@
                 @foreach($politicsArticles as $article)
                     <article class="group">
                         <a href="{{ route('article.show', $article->slug) }}" class="block">
-                            <div class="relative rounded-lg overflow-hidden mb-3 aspect-video">
-                                @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                                         alt="{{ $article->title }}">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-red-400 to-red-600"></div>
-                                @endif
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
+                            @if($article->featured_image_url)
+                                <x-image-loader 
+                                    :src="$article->featured_image_url" 
+                                    :alt="$article->title" 
+                                    class="transition-transform duration-500 group-hover:scale-110"
+                                    wrapper-class="aspect-video rounded-lg mb-3"
+                                />
+                            @else
+                                <div class="aspect-video rounded-lg mb-3 bg-gradient-to-br from-red-400 to-red-600"></div>
+                            @endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             <h3 class="font-bold text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-red-600 transition-colors">
                                 {{ $article->title }}
                             </h3>
@@ -228,15 +233,16 @@
                 @foreach($sportsArticles as $article)
                     <article class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-shadow group">
                         <a href="{{ route('article.show', $article->slug) }}" class="block">
-                            <div class="relative aspect-video overflow-hidden">
-                                @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                                         alt="{{ $article->title }}">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-green-400 to-green-600"></div>
-                                @endif
-                            </div>
+                            @if($article->featured_image_url)
+                                <x-image-loader 
+                                    :src="$article->featured_image_url" 
+                                    :alt="$article->title" 
+                                    class="transition-transform duration-500 group-hover:scale-110"
+                                    wrapper-class="aspect-video"
+                                />
+                            @else
+                                <div class="aspect-video bg-gradient-to-br from-green-400 to-green-600"></div>
+                            @endif
                             <div class="p-4">
                                 <h3 class="font-bold text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-green-600 transition-colors">
                                     {{ $article->title }}
@@ -278,16 +284,17 @@
                 @foreach($cultureArticles as $article)
                     <article class="group">
                         <a href="{{ route('article.show', $article->slug) }}" class="block">
-                            <div class="relative rounded-lg overflow-hidden mb-3 aspect-video">
-                                @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
-                                         alt="{{ $article->title }}">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-purple-400 to-purple-600"></div>
-                                @endif
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
+                            @if($article->featured_image_url)
+                                <x-image-loader 
+                                    :src="$article->featured_image_url" 
+                                    :alt="$article->title" 
+                                    class="transition-transform duration-500 group-hover:scale-110"
+                                    wrapper-class="aspect-video rounded-lg mb-3"
+                                />
+                            @else
+                                <div class="aspect-video rounded-lg mb-3 bg-gradient-to-br from-purple-400 to-purple-600"></div>
+                            @endif
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                             <h3 class="font-bold text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-purple-600 transition-colors">
                                 {{ $article->title }}
                             </h3>
@@ -327,14 +334,16 @@
                 @foreach($otherArticles as $article)
                     <article class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group">
                         <a href="{{ route('article.show', $article->slug) }}" class="block">
-                            <div class="relative aspect-video overflow-hidden bg-gray-100">
+                            <div class="relative">
                                 @if($article->featured_image_url)
-                                    <img src="{{ $article->featured_image_url }}" 
-                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-                                         alt="{{ $article->title }}"
-                                         loading="lazy">
+                                    <x-image-loader 
+                                        :src="$article->featured_image_url" 
+                                        :alt="$article->title" 
+                                        class="transition-transform duration-700 group-hover:scale-110"
+                                        wrapper-class="aspect-video"
+                                    />
                                 @else
-                                    <div class="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center">
+                                    <div class="aspect-video bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center">
                                         <svg class="w-16 h-16 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
                                         </svg>
@@ -375,19 +384,4 @@
     @endif
 @endsection
 
-@push('styles')
-<style>
-    @keyframes scroll {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-50%); }
-    }
-    
-    .breaking-news-scroll {
-        animation: scroll 30s linear infinite;
-    }
-    
-    .breaking-news-scroll:hover {
-        animation-play-state: paused;
-    }
-</style>
-@endpush
+{{-- breaking-news-scroll styles are now in the bundled homepage-enhanced.css --}}
