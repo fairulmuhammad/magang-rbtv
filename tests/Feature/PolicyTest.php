@@ -110,4 +110,3 @@ test('only admin can create users', function () {
     expect($admin->can('create', User::class))->toBeTrue();
     expect($editor->can('create', User::class))->toBeFalse();
 });
-

@@ -150,7 +150,7 @@ class Article extends Model
         // Fallback to LIKE search for other databases (e.g., SQLite in tests)
         return $query->where(function ($q) use ($term) {
             $q->where('title', 'LIKE', "%{$term}%")
-              ->orWhere('content', 'LIKE', "%{$term}%");
+                ->orWhere('content', 'LIKE', "%{$term}%");
         });
     }
 

@@ -95,4 +95,3 @@ test('public user cannot access admin article routes', function () {
         ->get('/admin')
         ->assertStatus(403);
 });
-

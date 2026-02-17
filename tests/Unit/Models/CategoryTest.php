@@ -36,4 +36,3 @@ test('category can have no articles', function () {
 
     expect($category->articles)->toHaveCount(0);
 });
-
