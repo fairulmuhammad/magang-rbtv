@@ -26,7 +26,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
     
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -49,22 +49,27 @@
     @endif
 
     <!-- 2-Layer Sticky Header -->
-    <div class="sticky top-0 z-50 bg-white shadow-md">
+    <header class="sticky top-0 z-50 bg-white shadow-md">
         <!-- Top Layer: Logo + Search + Login -->
         <div class="border-b border-gray-200">
             <div class="container mx-auto px-4 py-4">
                 <div class="flex items-center justify-between">
-                    <!-- Logo -->
-                    <a href="{{ route('home') }}" class="flex-shrink-0">
-                        <div>
-                            <!-- <h1 class="text-2xl font-bold text-blue-600">KABAR JOGJA</h1> -->
-                            <!-- <p class="text-xs text-gray-600">Portal Berita RBTV Jogja</p> -->
-                            <img src="{{ asset('images/logo_home_kj-cropped.png') }}" alt="RBTV Logo" class="h-12 w-auto">
-                        </div>
-                    </a>
+                    <!-- Logo & Mobile Toggle -->
+                    <div class="flex items-center gap-4">
+                        <!-- Mobile Menu Button -->
+                        <button id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:text-blue-600 focus:outline-none">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                        </button>
+
+                        <a href="{{ route('home') }}" class="flex-shrink-0">
+                            <img src="{{ asset('images/logo_home_kj-cropped.png') }}" alt="RBTV Logo" class="h-10 lg:h-12 w-auto">
+                        </a>
+                    </div>
                     
-                    <!-- Search Bar -->
-                    <div class="flex-1 max-w-xl mx-4 lg:mx-8">
+                    <!-- Search Bar (Hidden on mobile, visible on lg) -->
+                    <div class="hidden lg:block flex-1 max-w-xl mx-4 lg:mx-8">
                         <form action="{{ route('search') }}" method="GET" class="flex">
                             <input 
                                 type="text" 
@@ -82,7 +87,12 @@
                     </div>
                     
                     <!-- Login Button -->
-                    <div class="flex items-center">
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('search') }}" class="lg:hidden p-2 text-gray-600 hover:text-blue-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </a>
                         <a href="{{ route('filament.admin.auth.login') }}" 
                            class="px-4 lg:px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm lg:text-base whitespace-nowrap">
                             Login
@@ -92,15 +102,13 @@
             </div>
         </div>
         
-        <!-- Bottom Layer: Navigation Menu with Gradient -->
-        <div class="relative overflow-hidden">
-            <!-- Base gradient background -->
+        <!-- Bottom Layer: Navigation Menu -->
+        <div class="relative overflow-hidden hidden md:block">
             <div class="relative py-3 overflow-hidden" style="background: linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(96,165,250,0.35) 8%, rgba(37,99,235,0.95) 20%, rgba(37,99,235,0.98) 80%, rgba(96,165,250,0.35) 92%, rgba(255,255,255,0.95) 100%);">
-                <!-- <div class="absolute inset-0 opacity-70 pointer-events-none" style="background: radial-gradient(circle at top, rgba(255,255,255,0.45), transparent 55%), radial-gradient(circle at bottom, rgba(255,255,255,0.35), transparent 60%);"></div> -->
                 <div class="absolute inset-y-0 left-0 w-48 bg-gradient-to-r from-white/90 via-white/50 to-transparent pointer-events-none z-0"></div>
                 <div class="absolute inset-y-0 right-0 w-48 bg-gradient-to-l from-white/90 via-white/50 to-transparent pointer-events-none z-0"></div>
                 <div class="container mx-auto px-4">
-                    <nav class="hidden md:flex items-center justify-center space-x-1 relative z-10">
+                    <nav class="flex items-center justify-center space-x-1 relative z-10">
                         <a href="{{ route('home') }}" 
                            class="px-4 py-2 text-white hover:bg-blue-700/50 transition-colors font-medium">
                             Home
@@ -115,12 +123,24 @@
                 </div>
             </div>
         </div>
-    </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200">
+            <nav class="flex flex-col p-4 space-y-2">
+                <a href="{{ route('home') }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded">Home</a>
+                @foreach($categories->take(8) as $category)
+                    <a href="{{ route('category.show', $category->slug) }}" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded">
+                        {{ $category->name }}
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+    </header>
 
     <!-- Main Content -->
-    <div class="app-scale-wrapper">
+    <main class="app-scale-wrapper min-h-screen">
         @yield('content')
-    </div>
+    </main>
 
     <!-- Footer -->
     <footer class="bg-gray-100 border-t-4 border-blue-600">
@@ -184,6 +204,18 @@
         </div>
     </footer>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            
+            if (btn && menu) {
+                btn.addEventListener('click', function() {
+                    menu.classList.toggle('hidden');
+                });
+            }
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>
