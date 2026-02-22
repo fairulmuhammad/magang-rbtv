@@ -1,5 +1,20 @@
 # Dockerfile
+# =============================================================================
+# Multi-mode: supports both development and production
+#
+#   Development (default):
+#     docker compose up -d
+#     → Uses php artisan serve with file watching via volume mounts
+#
+#   Production (FrankenPHP Worker Mode):
+#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#     → Uses FrankenPHP native Caddyfile with worker mode, opcache, JIT
+# =============================================================================
+
 FROM dunglas/frankenphp:php8.4 AS base
+
+# Build argument: "dev" (default) or "prod"
+ARG APP_ENV=dev
 
 WORKDIR /app
 
@@ -36,8 +51,21 @@ RUN php artisan storage:link
 # Set permissions for Laravel storage and cache
 RUN chmod -R 775 storage bootstrap/cache
 
+# =============================================================================
+# Environment-specific configuration
+# =============================================================================
+
+# Copy PHP ini based on environment
+# Dev: opcache disabled, errors displayed (existing behavior)
+# Prod: opcache + JIT enabled, errors logged
+COPY docker/conf/php-${APP_ENV}.ini /usr/local/etc/php/conf.d/zz-app.ini
+
+# Copy Caddyfile for FrankenPHP (used only in prod mode)
+COPY Caddyfile /etc/caddy/Caddyfile
+
 EXPOSE 8080
 
-# Use standard Laravel development server (simpler and more reliable)
+# Default: development server (same as before — nothing breaks)
+# Production overrides this via docker-compose.prod.yml
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8080"]
 
