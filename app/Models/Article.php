@@ -51,7 +51,7 @@ class Article extends Model
         });
 
         static::updating(function ($article) {
-            if ($article->isDirty('title') && ! $article->isDirty('slug')) {
+            if ($article->isDirty('title') && !$article->isDirty('slug')) {
                 $article->slug = Str::slug($article->title);
             }
         });
