@@ -28,7 +28,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.4
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, gd, intl
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_sqlite, sqlite3, gd, intl
           coverage: none
 
       - name: Get Composer Cache Directory
@@ -45,19 +45,16 @@ jobs:
       - name: Create .env file
         run: |
           cp .env.example .env
-          echo "VIEW_COMPILED_PATH=\${PWD}/storage/framework/views" >> .env
-          sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env
-          sed -i 's/DB_HOST=.*/DB_HOST=127.0.0.1/' .env
-          sed -i 's/DB_PORT=.*/DB_PORT=3306/' .env
-          sed -i 's/DB_DATABASE=.*/DB_DATABASE=kabar_jogja_test/' .env
-          sed -i 's/DB_USERNAME=.*/DB_USERNAME=root/' .env
-          sed -i 's/DB_PASSWORD=.*/DB_PASSWORD=root/' .env
-
-      - name: Setup MySQL
-        run: |
-          sudo systemctl start mysql
-          mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kabar_jogja_test;"
-          mysql -uroot -proot -e "GRANT ALL PRIVILEGES ON kabar_jogja_test.* TO 'root'@'localhost';"
+          {
+            echo "APP_ENV=testing"
+            echo "VIEW_COMPILED_PATH=${PWD}/storage/framework/views"
+            echo "DB_CONNECTION=sqlite"
+            echo "DB_DATABASE=${PWD}/database/database.sqlite"
+            echo "CACHE_STORE=array"
+            echo "QUEUE_CONNECTION=sync"
+            echo "SESSION_DRIVER=array"
+          } >> .env
+          touch database/database.sqlite
 
       - name: Create required directories
         run: |
@@ -70,9 +67,6 @@ jobs:
 
       - name: Generate application key
         run: php artisan key:generate
-
-      - name: Run Composer scripts
-        run: composer dump-autoload --optimize
 
       - name: Check code style (Laravel Pint)
         run: ./vendor/bin/pint --test
@@ -130,7 +124,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, gd, intl, redis
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_sqlite, sqlite3, gd, intl, redis
           coverage: xdebug
 
       - name: Setup Node.js
@@ -159,22 +153,16 @@ jobs:
       - name: Create .env file
         run: |
           cp .env.example .env
-          echo "VIEW_COMPILED_PATH=\${PWD}/storage/framework/views" >> .env
-          sed -i 's/DB_CONNECTION=.*/DB_CONNECTION=mysql/' .env
-          sed -i 's/DB_HOST=.*/DB_HOST=127.0.0.1/' .env
-          sed -i 's/DB_PORT=.*/DB_PORT=3306/' .env
-          sed -i 's/DB_DATABASE=.*/DB_DATABASE=kabar_jogja_test/' .env
-          sed -i 's/DB_USERNAME=.*/DB_USERNAME=root/' .env
-          sed -i 's/DB_PASSWORD=.*/DB_PASSWORD=root/' .env
-          sed -i 's/CACHE_STORE=.*/CACHE_STORE=array/' .env
-          sed -i 's/QUEUE_CONNECTION=.*/QUEUE_CONNECTION=sync/' .env
-          sed -i 's/SESSION_DRIVER=.*/SESSION_DRIVER=array/' .env
-
-      - name: Setup MySQL
-        run: |
-          sudo systemctl start mysql
-          mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS kabar_jogja_test;"
-          mysql -uroot -proot -e "GRANT ALL PRIVILEGES ON kabar_jogja_test.* TO 'root'@'localhost';"
+          {
+            echo "APP_ENV=testing"
+            echo "VIEW_COMPILED_PATH=${PWD}/storage/framework/views"
+            echo "DB_CONNECTION=sqlite"
+            echo "DB_DATABASE=${PWD}/database/database.sqlite"
+            echo "CACHE_STORE=array"
+            echo "QUEUE_CONNECTION=sync"
+            echo "SESSION_DRIVER=array"
+          } >> .env
+          touch database/database.sqlite
 
       - name: Create required directories
         run: |
@@ -183,7 +171,7 @@ jobs:
           chmod -R 775 storage bootstrap/cache
 
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts
 
       - name: Generate application key
         run: php artisan key:generate
@@ -195,14 +183,7 @@ jobs:
         run: npm run build
 
       - name: Run migrations
-        run: php artisan migrate --force --seed
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_DATABASE: kabar_jogja_test
-          DB_USERNAME: root
-          DB_PASSWORD: root
+        run: php artisan migrate --force
 
       - name: Clear config cache
         run: |
@@ -213,13 +194,6 @@ jobs:
 
       - name: Execute tests with Pest
         run: ./vendor/bin/pest --coverage --min=70
-        env:
-          DB_CONNECTION: mysql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_DATABASE: kabar_jogja_test
-          DB_USERNAME: root
-          DB_PASSWORD: root
 
       - name: Upload coverage reports
         uses: codecov/codecov-action@v4
