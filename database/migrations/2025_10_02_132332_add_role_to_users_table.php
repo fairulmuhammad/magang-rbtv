@@ -11,8 +11,14 @@ return new class() extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'editor', 'writer'])->default('writer')->after('password');
+        $driver = Schema::getConnection()->getDriverName();
+
+        Schema::table('users', function (Blueprint $table) use ($driver) {
+            $roleColumn = $table->enum('role', ['admin', 'editor', 'writer', 'user'])->default('writer');
+
+            if ($driver === 'mysql') {
+                $roleColumn->after('password');
+            }
         });
     }
 

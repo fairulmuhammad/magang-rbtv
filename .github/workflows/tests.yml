@@ -184,6 +184,9 @@ jobs:
 
       - name: Run migrations
         run: php artisan migrate --force
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
 
       - name: Clear config cache
         run: |
@@ -194,6 +197,9 @@ jobs:
 
       - name: Execute tests with Pest
         run: ./vendor/bin/pest --coverage --min=70
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
 
       - name: Upload coverage reports
         uses: codecov/codecov-action@v4
