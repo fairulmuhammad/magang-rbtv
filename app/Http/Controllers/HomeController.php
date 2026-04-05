@@ -104,7 +104,7 @@ class HomeController extends Controller
         // Cache category articles for 10 minutes
         $politicsArticles = cache()->remember('homepage.politics_articles', 600, function () use ($politicsCategoryIds) {
             return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug'])
                 ->whereIn('category_id', $politicsCategoryIds)
                 ->orderBy('published_at', 'desc')
@@ -114,7 +114,7 @@ class HomeController extends Controller
 
         $sportsArticles = cache()->remember('homepage.sports_articles', 600, function () use ($sportsCategoryIds) {
             return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug'])
                 ->whereIn('category_id', $sportsCategoryIds)
                 ->orderBy('published_at', 'desc')
@@ -124,7 +124,7 @@ class HomeController extends Controller
 
         $cultureArticles = cache()->remember('homepage.culture_articles', 600, function () use ($cultureCategoryIds) {
             return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug'])
                 ->whereIn('category_id', $cultureCategoryIds)
                 ->orderBy('published_at', 'desc')
@@ -135,7 +135,7 @@ class HomeController extends Controller
         // Get other news articles (separate from featured) - cached for 5 minutes
         $otherArticles = cache()->remember('homepage.other_articles.'.md5(implode(',', $featuredArticles->pluck('id')->toArray())), 300, function () use ($featuredArticles) {
             return Article::published()
-                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'published_at', 'view_count')
+                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug'])
                 ->whereNotIn('id', $featuredArticles->pluck('id'))
                 ->orderBy('published_at', 'desc')

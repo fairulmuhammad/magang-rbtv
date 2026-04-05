@@ -20,6 +20,12 @@ class Article extends Model
         'excerpt',
         'featured_image_url',
         'status',
+        'workflow_status',
+        'submitted_at',
+        'reviewed_at',
+        'approved_at',
+        'reviewed_by',
+        'approved_by',
         'published_at',
         'is_featured',
         'is_popular',
@@ -29,6 +35,9 @@ class Article extends Model
     ];
 
     protected $casts = [
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+        'approved_at' => 'datetime',
         'published_at' => 'datetime',
     ];
 
@@ -87,6 +96,16 @@ class Article extends Model
     public function analytics()
     {
         return $this->hasMany(Analytics::class);
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     /**

@@ -2,12 +2,15 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use App\Enums\WorkflowStatus;
+use App\Services\ArticleWorkflowService;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class ArticlesTable
 {
@@ -122,7 +125,20 @@ class ArticlesTable
                     BulkAction::make('publish')
                         ->label('Publish Selected')
                         ->icon('heroicon-o-eye')
-                        ->action(fn ($records) => $records->each->update(['status' => 'published', 'published_at' => now()]))
+                        ->requiresConfirmation()
+                        ->authorize(fn () => Gate::allows('publish-articles'))
+                        ->action(function ($records) {
+                            $workflowService = app(ArticleWorkflowService::class);
+                            $actor = auth()->user();
+
+                            if (!$actor) {
+                                return;
+                            }
+
+                            foreach ($records as $record) {
+                                $workflowService->transition($record, WorkflowStatus::Published, $actor);
+                            }
+                        })
                         ->color('success'),
                     BulkAction::make('feature')
                         ->label('Mark as Featured')

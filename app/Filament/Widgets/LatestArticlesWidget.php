@@ -42,13 +42,13 @@ class LatestArticlesWidget extends BaseWidget
                         default => 'info',
                     }),
 
-                Tables\Columns\TextColumn::make('view_count')
+                Tables\Columns\TextColumn::make('views_count')
                     ->label('Views')
                     ->sortable()
                     ->numeric()
                     ->icon('heroicon-m-eye'),
 
-                Tables\Columns\TextColumn::make('author.name')
+                Tables\Columns\TextColumn::make('user.name')
                     ->searchable()
                     ->sortable()
                     ->default('N/A'),

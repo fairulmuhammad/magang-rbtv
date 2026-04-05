@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\WorkflowStatus;
 use App\Models\Article;
 use App\Models\User;
 
@@ -88,7 +89,9 @@ test('only admin and editor can publish articles', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
 
-    $article = Article::factory()->create(['status' => 'draft']);
+    $article = Article::factory()->draft()->create([
+        'workflow_status' => WorkflowStatus::Approved->value,
+    ]);
 
     expect($admin->can('publish', $article))->toBeTrue();
     expect($editor->can('publish', $article))->toBeTrue();

@@ -12,6 +12,7 @@ use App\Policies\ArticlePolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\TagPolicy;
 use App\Policies\UserPolicy;
+use App\Support\Permissions;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -39,27 +40,28 @@ class AuthServiceProvider extends ServiceProvider
 
         // Define additional gates for role-based access
         Gate::define('access-admin-panel', function (User $user) {
-            return $user->isAdmin() || $user->isEditor() || $user->isWriter();
+            return $user->hasRole('admin') || $user->hasRole('editor');
         });
 
         Gate::define('manage-users', function (User $user) {
-            return $user->isAdmin();
+            return $user->hasPermission(Permissions::USER_MANAGE);
         });
 
         Gate::define('manage-content', function (User $user) {
-            return $user->isAdmin() || $user->isEditor();
+            return $user->hasPermission(Permissions::ARTICLE_UPDATE_ANY)
+                || $user->hasPermission(Permissions::ARTICLE_UPDATE_OWN);
         });
 
         Gate::define('publish-articles', function (User $user) {
-            return $user->isAdmin() || $user->isEditor();
+            return $user->hasPermission(Permissions::ARTICLE_PUBLISH);
         });
 
         Gate::define('feature-articles', function (User $user) {
-            return $user->isAdmin() || $user->isEditor();
+            return $user->hasPermission(Permissions::ARTICLE_PUBLISH);
         });
 
         Gate::define('manage-ads', function (User $user) {
-            return $user->isAdmin() || $user->isEditor();
+            return $user->hasPermission(Permissions::AD_MANAGE);
         });
     }
 }

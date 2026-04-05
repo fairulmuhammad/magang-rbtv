@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\WorkflowStatus;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
@@ -40,9 +41,10 @@ test('admin can update article', function () {
 
 test('admin can publish article', function () {
     $admin = User::factory()->create(['role' => 'admin']);
-    $article = Article::factory()->create([
+    $article = Article::factory()->draft()->create([
         'user_id' => $admin->id,
         'status' => 'draft',
+        'workflow_status' => WorkflowStatus::Approved->value,
         'published_at' => null,
     ]);
 
@@ -68,12 +70,12 @@ test('editor can create and publish article', function () {
     $article = Article::factory()->create([
         'user_id' => $editor->id,
         'category_id' => $category->id,
-        'status' => 'published',
-        'published_at' => now(),
+        'status' => 'draft',
+        'workflow_status' => WorkflowStatus::Approved->value,
     ]);
 
     expect($editor->can('publish', $article))->toBeTrue();
-    expect($article->status)->toBe('published');
+    expect($article->status)->toBe('draft');
 });
 
 test('writer cannot publish article', function () {

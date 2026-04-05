@@ -22,7 +22,7 @@ class ArticleController extends Controller
 
         // Record analytics and increment view count
         Analytics::recordView($article->id);
-        $article->increment('view_count');
+        $article->increment('views_count');
 
         // Get related articles from mixed categories (not just same category)
         $relatedArticles = Article::published()
@@ -39,7 +39,7 @@ class ArticleController extends Controller
         // Get popular articles ordered by view count
         $popularArticles = Article::published()
             ->with(['category', 'user'])
-            ->orderBy('view_count', 'desc')
+            ->orderBy('views_count', 'desc')
             ->take(5)
             ->get();
 
