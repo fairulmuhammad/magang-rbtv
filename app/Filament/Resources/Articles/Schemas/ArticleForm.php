@@ -20,13 +20,13 @@ class ArticleForm
                             $set('slug', \Illuminate\Support\Str::slug($state));
                         }
                     }),
-                    
+
                 \Filament\Forms\Components\TextInput::make('slug')
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->columnSpanFull(),
-                    
+
                 \Filament\Forms\Components\Textarea::make('excerpt')
                     ->label('Excerpt')
                     ->maxLength(500)
@@ -52,7 +52,7 @@ class ArticleForm
                         'underline',
                         'undo',
                     ]),
-                    
+
                 \Filament\Forms\Components\FileUpload::make('featured_image_url')
                     ->label('Featured Image')
                     ->image()
@@ -61,7 +61,7 @@ class ArticleForm
                     ->visibility('public')
                     ->storeFileNamesIn('featured_image_original_name')
                     ->columnSpanFull(),
-                    
+
                 \Filament\Forms\Components\Select::make('category_id')
                     ->relationship('category', 'name')
                     ->required()
@@ -70,7 +70,7 @@ class ArticleForm
                             ->required()
                             ->maxLength(255),
                     ]),
-                    
+
                 \Filament\Forms\Components\Select::make('user_id')
                     ->relationship('user', 'name')
                     ->required()
@@ -78,7 +78,7 @@ class ArticleForm
                     ->hidden(fn () => !\Illuminate\Support\Facades\Auth::user()->isAdmin())
                     ->disabled(fn () => !\Illuminate\Support\Facades\Auth::user()->isAdmin())
                     ->dehydrated(),
-                    
+
                 \Filament\Forms\Components\Select::make('status')
                     ->options([
                         'draft' => 'Draft',
@@ -88,7 +88,7 @@ class ArticleForm
                     ->required()
                     ->default('draft')
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
-                    
+
                 \Filament\Forms\Components\DateTimePicker::make('published_at')
                     ->label('Publish Date')
                     ->default(now()),
@@ -97,23 +97,23 @@ class ArticleForm
                     ->label('Featured Article')
                     ->helperText('Show in main featured section')
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
-                    
+
                 \Filament\Forms\Components\Toggle::make('is_popular')
                     ->label('Popular Article')
                     ->helperText('Show in popular section')
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
-                    
+
                 \Filament\Forms\Components\Toggle::make('is_trending')
                     ->label('Trending Article')
                     ->helperText('Show in trending section'),
-                    
+
                 \Filament\Forms\Components\TextInput::make('display_priority')
                     ->label('Display Priority')
                     ->numeric()
                     ->default(0)
                     ->helperText('Higher number = higher priority (0-100)')
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
-                    
+
                 \Filament\Forms\Components\Select::make('tags')
                     ->relationship('tags', 'name')
                     ->multiple()

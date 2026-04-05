@@ -2,9 +2,10 @@
 
 namespace App\Policies;
 
-use Illuminate\Auth\Access\Response;
+use App\Enums\WorkflowStatus;
 use App\Models\Article;
 use App\Models\User;
+use App\Support\Permissions;
 
 class ArticlePolicy
 {
@@ -13,8 +14,8 @@ class ArticlePolicy
      */
     public function viewAny(User $user): bool
     {
-        // All authenticated users can view articles list
-        return true;
+        return $user->hasPermission(Permissions::ARTICLE_VIEW_ANY)
+            || $user->hasPermission(Permissions::ARTICLE_VIEW_OWN);
     }
 
     /**
@@ -22,8 +23,11 @@ class ArticlePolicy
      */
     public function view(User $user, Article $article): bool
     {
-        // All authenticated users can view individual articles
-        return true;
+        if ($user->hasPermission(Permissions::ARTICLE_VIEW_ANY)) {
+            return true;
+        }
+
+        return $user->hasPermission(Permissions::ARTICLE_VIEW_OWN) && $article->user_id === $user->id;
     }
 
     /**
@@ -31,8 +35,7 @@ class ArticlePolicy
      */
     public function create(User $user): bool
     {
-        // All authenticated users can create articles
-        return true;
+        return $user->hasPermission(Permissions::ARTICLE_CREATE);
     }
 
     /**
@@ -40,22 +43,11 @@ class ArticlePolicy
      */
     public function update(User $user, Article $article): bool
     {
-        // Admins can edit any article
-        if ($user->isAdmin()) {
+        if ($user->hasPermission(Permissions::ARTICLE_UPDATE_ANY)) {
             return true;
         }
 
-        // Editors can edit any article
-        if ($user->isEditor()) {
-            return true;
-        }
-
-        // Writers can only edit their own articles
-        if ($user->isWriter()) {
-            return $user->id === $article->user_id;
-        }
-
-        return false;
+        return $user->hasPermission(Permissions::ARTICLE_UPDATE_OWN) && $user->id === $article->user_id;
     }
 
     /**
@@ -63,17 +55,7 @@ class ArticlePolicy
      */
     public function delete(User $user, Article $article): bool
     {
-        // Only admins can delete articles
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        // Editors can delete articles (with caution)
-        if ($user->isEditor()) {
-            return true;
-        }
-
-        return false;
+        return $user->hasPermission(Permissions::ARTICLE_ARCHIVE);
     }
 
     /**
@@ -81,8 +63,7 @@ class ArticlePolicy
      */
     public function restore(User $user, Article $article): bool
     {
-        // Only admins can restore articles
-        return $user->isAdmin();
+        return $user->hasPermission(Permissions::ARTICLE_ARCHIVE);
     }
 
     /**
@@ -90,8 +71,69 @@ class ArticlePolicy
      */
     public function forceDelete(User $user, Article $article): bool
     {
-        // Only admins can force delete articles
-        return $user->isAdmin();
+        return $user->hasPermission(Permissions::ROLE_MANAGE);
+    }
+
+    public function submit(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Submitted,
+            [WorkflowStatus::Draft, WorkflowStatus::Revisions],
+            Permissions::ARTICLE_SUBMIT
+        );
+    }
+
+    public function review(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Reviewed,
+            [WorkflowStatus::Submitted],
+            Permissions::ARTICLE_REVIEW
+        );
+    }
+
+    public function approve(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Approved,
+            [WorkflowStatus::Reviewed],
+            Permissions::ARTICLE_APPROVE
+        );
+    }
+
+    public function revisions(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Revisions,
+            [WorkflowStatus::Submitted, WorkflowStatus::Reviewed],
+            Permissions::ARTICLE_REVIEW
+        );
+    }
+
+    public function archive(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Archived,
+            [
+                WorkflowStatus::Draft,
+                WorkflowStatus::Submitted,
+                WorkflowStatus::Reviewed,
+                WorkflowStatus::Revisions,
+                WorkflowStatus::Approved,
+                WorkflowStatus::Published,
+            ],
+            Permissions::ARTICLE_ARCHIVE
+        );
     }
 
     /**
@@ -99,8 +141,13 @@ class ArticlePolicy
      */
     public function publish(User $user, Article $article): bool
     {
-        // Admins and editors can publish articles
-        return $user->isAdmin() || $user->isEditor();
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Published,
+            [WorkflowStatus::Approved],
+            Permissions::ARTICLE_PUBLISH
+        );
     }
 
     /**
@@ -108,8 +155,7 @@ class ArticlePolicy
      */
     public function feature(User $user, Article $article): bool
     {
-        // Admins and editors can feature articles
-        return $user->isAdmin() || $user->isEditor();
+        return $user->hasPermission(Permissions::ARTICLE_PUBLISH);
     }
 
     /**
@@ -117,8 +163,7 @@ class ArticlePolicy
      */
     public function changeAuthor(User $user, Article $article): bool
     {
-        // Only admins can change article authorship
-        return $user->isAdmin();
+        return $user->hasPermission(Permissions::USER_MANAGE);
     }
 
     /**
@@ -126,7 +171,22 @@ class ArticlePolicy
      */
     public function bulkActions(User $user): bool
     {
-        // Admins and editors can perform bulk actions
-        return $user->isAdmin() || $user->isEditor();
+        return $user->hasPermission(Permissions::ARTICLE_PUBLISH)
+            || $user->hasPermission(Permissions::ARTICLE_ARCHIVE);
+    }
+
+    /**
+     * @param  array<int, WorkflowStatus>  $allowedFrom
+     */
+    private function canTransition(User $user, Article $article, WorkflowStatus $to, array $allowedFrom, string $permission): bool
+    {
+        if (!$user->hasPermission($permission)) {
+            return false;
+        }
+
+        $currentStatus = $article->workflow_status ?? $article->status ?? WorkflowStatus::Draft->value;
+
+        return in_array($currentStatus, array_map(static fn (WorkflowStatus $status) => $status->value, $allowedFrom), true)
+            && $to->value !== $currentStatus;
     }
 }

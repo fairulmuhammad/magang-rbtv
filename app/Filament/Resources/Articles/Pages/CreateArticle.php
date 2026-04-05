@@ -14,7 +14,7 @@ class CreateArticle extends CreateRecord
     {
         // Ensure user_id is set to the current authenticated user
         $data['user_id'] = Auth::id();
-        
+
         return $data;
     }
 }

@@ -1,0 +1,228 @@
+/* ============================================
+   IAB STANDARD AD STYLES - Simplified & Clean
+   ============================================ */
+
+/* Base Ad Wrapper */
+.ad-wrapper-iab {
+    margin: 1.5rem auto;
+    text-align: center;
+    position: relative;
+}
+
+/* Ad Label */
+.ad-label-iab {
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.ad-label-iab span {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    background: #f3f4f6;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+}
+
+/* Ad Link & Image Container */
+.ad-link-iab {
+    display: inline-block;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.ad-link-iab:hover {
+    opacity: 0.9;
+}
+
+.ad-image-container-iab {
+    display: inline-block;
+    overflow: hidden;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.ad-image-iab {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* ============================================
+   SPECIFIC AD SIZE STYLES
+   ============================================ */
+
+/* Leaderboard (728×90) */
+.ad-leaderboard {
+    max-width: 728px;
+}
+
+.ad-leaderboard .ad-image-container-iab {
+    width: 728px;
+    height: 90px;
+    max-width: 100%;
+}
+
+/* Super Leaderboard (970×90) */
+.ad-super-leaderboard {
+    max-width: 970px;
+}
+
+.ad-super-leaderboard .ad-image-container-iab {
+    width: 970px;
+    height: 90px;
+    max-width: 100%;
+}
+
+/* Medium Rectangle (300×250) - Most common */
+.ad-medium-rectangle {
+    max-width: 300px;
+}
+
+.ad-medium-rectangle .ad-image-container-iab {
+    width: 300px;
+    height: 250px;
+}
+
+/* Large Rectangle (336×280) */
+.ad-large-rectangle {
+    max-width: 336px;
+}
+
+.ad-large-rectangle .ad-image-container-iab {
+    width: 336px;
+    height: 280px;
+}
+
+/* Half Page (300×600) */
+.ad-half-page {
+    max-width: 300px;
+}
+
+.ad-half-page .ad-image-container-iab {
+    width: 300px;
+    height: 600px;
+}
+
+/* Mobile Banner (320×50) */
+.ad-mobile-banner {
+    max-width: 320px;
+}
+
+.ad-mobile-banner .ad-image-container-iab {
+    width: 320px;
+    height: 50px;
+}
+
+/* ============================================
+   STICKY AD BEHAVIOR (Sidebar) - REMOVED
+   ============================================ */
+
+.ad-sticky-container {
+    /* Sticky positioning removed per user request */
+    position: static;
+}
+
+/* Responsive */
+@media (max-width: 1023px) {
+    .ad-sticky-container {
+        position: static;
+    }
+}
+
+/* ============================================
+   RESPONSIVE BEHAVIOR
+   ============================================ */
+
+/* Tablet & Mobile */
+@media (max-width: 768px) {
+    /* Switch leaderboards to medium rectangles on mobile */
+    .ad-leaderboard,
+    .ad-super-leaderboard {
+        max-width: 300px;
+    }
+    
+    .ad-leaderboard .ad-image-container-iab,
+    .ad-super-leaderboard .ad-image-container-iab {
+        width: 300px;
+        height: 250px;
+    }
+    
+    /* Reduce margins */
+    .ad-wrapper-iab {
+        margin: 1rem auto;
+    }
+}
+
+/* Mobile only */
+@media (max-width: 480px) {
+    /* Smaller sizes for mobile */
+    .ad-medium-rectangle,
+    .ad-large-rectangle,
+    .ad-leaderboard,
+    .ad-super-leaderboard {
+        max-width: 100%;
+        padding: 0 1rem;
+    }
+    
+    .ad-image-container-iab {
+        max-width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 300 / 250;
+    }
+}
+
+/* ============================================
+   INLINE AD SPACING
+   ============================================ */
+
+/* Inline ads between content sections */
+.ad-inline-section {
+    padding: 2rem 0;
+    background: transparent;
+}
+
+/* Article page inline ads */
+.article-ad-wrapper {
+    margin: 2rem 0;
+    padding: 1.5rem 0;
+    background: transparent;
+}
+
+/* ============================================
+   PLACEHOLDER STYLES
+   ============================================ */
+
+.ad-placeholder .ad-image-container-iab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    color: #9ca3af;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* ============================================
+   LOADING STATE
+   ============================================ */
+
+.ad-image-iab[loading="lazy"] {
+    background: #f3f4f6;
+}
+
+/* Fade in when loaded */
+.ad-image-iab {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

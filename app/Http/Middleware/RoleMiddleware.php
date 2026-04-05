@@ -31,6 +31,6 @@ class RoleMiddleware
             }
         }
 
-        abort(403, 'Access denied. Required role: ' . implode(' or ', $roles));
+        abort(403, 'Access denied. Required role: '.implode(' or ', $roles));
     }
 }

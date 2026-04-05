@@ -15,7 +15,7 @@ class AdsTable
     {
         return $table
             ->columns([
-                ImageColumn::make('image_url')
+                ImageColumn::make('full_image_url')
                     ->label('Image')
                     ->size(80)
                     ->square()
@@ -28,7 +28,7 @@ class AdsTable
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'header' => 'info',
-                        'sidebar' => 'success', 
+                        'sidebar' => 'success',
                         'footer' => 'warning',
                         'inline_content' => 'danger',
                         default => 'gray',

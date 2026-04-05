@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Article;
+use App\Observers\ArticleObserver;
+use Filament\Facades\Filament;
+use Filament\Support\Assets\Css;
+use Filament\Support\Facades\FilamentAsset;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Article::observe(ArticleObserver::class);
+        \Illuminate\Database\Eloquent\Model::preventLazyLoading(!$this->app->isProduction());
+
         // Share categories with all views
         view()->composer('*', function ($view) {
             $categories = \App\Models\Category::withCount('articles')
@@ -27,5 +35,10 @@ class AppServiceProvider extends ServiceProvider
                 ->get();
             $view->with('categories', $categories);
         });
+
+        // Register custom Filament admin styles
+        FilamentAsset::register([
+            Css::make('filament-admin-custom', asset('css/filament-admin.css')),
+        ]);
     }
 }

@@ -1,9 +1,11 @@
 <div {{ $attributes->merge(['class' => 'bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300']) }}>
     <a href="{{ route('article.show', $article->slug) }}">
         @if($article->featured_image_url)
-        <img src="{{ $article->featured_image_url }}" 
-             alt="{{ $article->title }}" 
-             class="w-full h-48 object-cover">
+        <x-image-loader 
+            :src="$article->featured_image_url" 
+            :alt="$article->title" 
+            wrapper-class="h-48"
+        />
         @else
         <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
             <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

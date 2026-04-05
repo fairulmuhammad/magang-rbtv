@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\Article;
 use App\Models\Analytics;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -24,15 +22,14 @@ class ArticleController extends Controller
 
         // Record analytics and increment view count
         Analytics::recordView($article->id);
-        $article->increment('view_count');
+        $article->increment('views_count');
 
-        // Get related articles from same category
+        // Get related articles from mixed categories (not just same category)
         $relatedArticles = Article::published()
             ->with(['category', 'user'])
-            ->where('category_id', $article->category_id)
             ->where('id', '!=', $article->id)
             ->orderBy('published_at', 'desc')
-            ->take(4)
+            ->take(10)
             ->get();
 
         $categories = Category::withCount('articles')
@@ -42,7 +39,7 @@ class ArticleController extends Controller
         // Get popular articles ordered by view count
         $popularArticles = Article::published()
             ->with(['category', 'user'])
-            ->orderBy('view_count', 'desc')
+            ->orderBy('views_count', 'desc')
             ->take(5)
             ->get();
 

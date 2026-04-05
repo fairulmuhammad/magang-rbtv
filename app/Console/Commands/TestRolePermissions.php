@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\User;
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Auth;
 
@@ -33,6 +33,7 @@ class TestRolePermissions extends Command
 
         if (!$user) {
             $this->error("User with email {$email} not found.");
+
             return 1;
         }
 
@@ -43,7 +44,7 @@ class TestRolePermissions extends Command
         $this->newLine();
 
         // Test gate permissions
-        $this->info("Gate Permissions:");
+        $this->info('Gate Permissions:');
         $this->testGate('access-admin-panel', 'Access Admin Panel');
         $this->testGate('manage-users', 'Manage Users');
         $this->testGate('manage-content', 'Manage Content');
@@ -76,6 +77,7 @@ class TestRolePermissions extends Command
         }
 
         Auth::logout();
+
         return 0;
     }
 

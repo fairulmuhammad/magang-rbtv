@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'editor' => \App\Http\Middleware\EditorMiddleware::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
+
+        // Rate Limiting
+        $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -1,2 +1,12 @@
+# Ignore everything except images and .gitignore
+# This allows uploaded images to be tracked in git
 *
 !.gitignore
+!*.jpg
+!*.jpeg
+!*.png
+!*.gif
+!*.webp
+!*.svg
+!ads/
+!articles/

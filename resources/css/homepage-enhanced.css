@@ -1,0 +1,78 @@
+/* ==============================================
+   Homepage Enhanced Styles (Refactored)
+   Only styles that are ACTUALLY used in Blade templates.
+   Removed: .shadow-smooth, .category-badge-*, .heading-hero,
+   .heading-section, .grid-auto-fit, .skeleton, .fade-in-up,
+   .view-count, .gradient-overlay, .gradient-overlay-hover,
+   .border-accent — none were referenced in any Blade file.
+   Removed: .line-clamp-*, .aspect-video — Tailwind v4 built-ins.
+   ============================================== */
+
+/* App Scale Wrapper - Scale entire content to 80% */
+.app-scale-wrapper {
+    zoom: 0.8;
+    transform: scale(0.8);
+    transform-origin: top center;
+    -moz-transform: scale(0.8); /* Firefox fallback */
+    -moz-transform-origin: top center;
+}
+
+/* Breaking News Ticker Animation */
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.breaking-news-scroll {
+    animation: scroll 30s linear infinite;
+    will-change: transform;
+}
+
+.breaking-news-scroll:hover {
+    animation-play-state: paused;
+}
+
+/* Smooth Image Transitions */
+img {
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Card Hover Effects */
+.group:hover img {
+    transform: scale(1.1);
+}
+
+/* Smooth Scrollbar */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Focus Visible for Accessibility */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+    .breaking-news-scroll,
+    .shadow-lg,
+    .shadow-xl {
+        box-shadow: none;
+    }
+}

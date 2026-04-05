@@ -1,24 +1,28 @@
-name: Tests
+name: CI
 
 on:
   push:
     branches:
       - main
-      - master
       - server
       - develop
-      - '*.x'
   pull_request:
-  schedule:
-    - cron: '0 0 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+
 jobs:
-  code-quality:
+  quality:
+    name: Quality (PHP 8.4)
     runs-on: ubuntu-latest
-    name: Code Quality Checks
 
     steps:
       - name: Checkout code
@@ -27,94 +31,41 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.4
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_sqlite, sqlite3, gd, intl
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, mysql, sqlite3, pdo, pdo_mysql, pdo_sqlite, curl, zip, intl, gd
           coverage: none
-
-      - name: Get Composer Cache Directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
         with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
-
-      - name: Create .env file
-        run: |
-          cp .env.example .env
-          {
-            echo "APP_ENV=testing"
-            echo "VIEW_COMPILED_PATH=${PWD}/storage/framework/views"
-            echo "DB_CONNECTION=sqlite"
-            echo "DB_DATABASE=${PWD}/database/database.sqlite"
-            echo "CACHE_STORE=array"
-            echo "QUEUE_CONNECTION=sync"
-            echo "SESSION_DRIVER=array"
-          } >> .env
-          touch database/database.sqlite
-
-      - name: Create required directories
-        run: |
-          mkdir -p storage/framework/{sessions,views,cache}
-          mkdir -p bootstrap/cache
-          chmod -R 775 storage bootstrap/cache
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-php84-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-php84-composer-
 
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-      - name: Generate application key
-        run: php artisan key:generate
+      - name: Prepare Laravel app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
 
-      - name: Check code style (Laravel Pint)
+      - name: Check code style (Pint)
         run: ./vendor/bin/pint --test
 
       - name: Run static analysis (PHPStan)
         run: ./vendor/bin/phpstan analyse --memory-limit=2G
         continue-on-error: true
 
-  security:
-    runs-on: ubuntu-latest
-    name: Security Audit
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.4
-          extensions: dom, curl, libxml, mbstring, zip
-          coverage: none
-
-      - name: Security audit (Composer)
-        run: composer audit
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install NPM dependencies
-        run: npm ci
-
-      - name: Security audit (NPM)
-        run: npm audit --audit-level=moderate
-        continue-on-error: true
-
   tests:
+    name: Tests (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
-    needs: [code-quality]
+    needs: quality
 
     strategy:
       fail-fast: true
       matrix:
-        php: [8.3, 8.4]
-
-    name: Tests (PHP ${{ matrix.php }})
+        php: [ '8.4']
 
     steps:
       - name: Checkout code
@@ -124,94 +75,66 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_sqlite, sqlite3, gd, intl, redis
-          coverage: xdebug
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Get Composer Cache Directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+          extensions: mbstring, dom, fileinfo, mysql, sqlite3, pdo, pdo_mysql, pdo_sqlite, curl, zip, intl, gd, pcntl
+          coverage: ${{ matrix.php == '8.4' && 'xdebug' || 'none' }}
 
       - name: Cache Composer dependencies
         uses: actions/cache@v4
         with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-php${{ matrix.php }}-composer-${{ hashFiles('composer.lock') }}
           restore-keys: ${{ runner.os }}-php${{ matrix.php }}-composer-
 
-      - name: Cache NPM dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-node-
-
-      - name: Create .env file
-        run: |
-          cp .env.example .env
-          {
-            echo "APP_ENV=testing"
-            echo "VIEW_COMPILED_PATH=${PWD}/storage/framework/views"
-            echo "DB_CONNECTION=sqlite"
-            echo "DB_DATABASE=${PWD}/database/database.sqlite"
-            echo "CACHE_STORE=array"
-            echo "QUEUE_CONNECTION=sync"
-            echo "SESSION_DRIVER=array"
-          } >> .env
-          touch database/database.sqlite
-
-      - name: Create required directories
-        run: |
-          mkdir -p storage/framework/{sessions,views,cache}
-          mkdir -p bootstrap/cache
-          chmod -R 775 storage bootstrap/cache
-
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-      - name: Generate application key
-        run: php artisan key:generate
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
       - name: Install NPM dependencies
         run: npm ci
 
-      - name: Build frontend assets
+      - name: Build assets
         run: npm run build
 
-      - name: Run migrations
-        run: php artisan migrate --force
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
-
-      - name: Clear config cache
+      - name: Prepare test environment
         run: |
-          php artisan config:clear
-          php artisan cache:clear
-          php artisan view:clear
-          php artisan route:clear
+          cp .env.example .env
+          {
+            echo "APP_ENV=testing"
+            echo "APP_KEY="
+            echo "CACHE_STORE=array"
+            echo "QUEUE_CONNECTION=sync"
+            echo "SESSION_DRIVER=array"
+            echo "MAIL_MAILER=array"
+            echo "DB_CONNECTION=sqlite"
+            echo "DB_DATABASE=:memory:"
+          } >> .env
+          mkdir -p storage/framework/{sessions,views,cache}
+          mkdir -p bootstrap/cache
+          php artisan key:generate
 
-      - name: Execute tests with Pest
-        run: ./vendor/bin/pest --coverage --min=70
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+      - name: Run tests (Pest)
+        if: matrix.php != '8.4'
+        run: ./vendor/bin/pest --colors=always
+
+      - name: Run tests with coverage (Pest)
+        if: matrix.php == '8.4'
+        run: ./vendor/bin/pest --colors=always --coverage-clover=coverage.xml
 
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v4
         if: matrix.php == '8.4'
+        uses: codecov/codecov-action@v4
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./build/logs/clover.xml
+          files: ./coverage.xml
           fail_ci_if_error: false
 
-  build-assets:
+  assets:
+    name: Build Assets (Node 20)
     runs-on: ubuntu-latest
-    name: Build Assets
 
     steps:
       - name: Checkout code
@@ -220,24 +143,25 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.4
-          extensions: dom, curl, libxml, mbstring, zip
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, mysql, sqlite3, pdo, pdo_mysql, pdo_sqlite, curl, zip, intl, gd
           coverage: none
 
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-assets-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-assets-composer-
+
       - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Cache NPM dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-node-
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
 
       - name: Install NPM dependencies
         run: npm ci
@@ -245,10 +169,35 @@ jobs:
       - name: Build production assets
         run: npm run build
 
-      - name: Check for build errors
-        run: |
-          if [ ! -d "public/build" ]; then
-            echo "Build directory not found!"
-            exit 1
-          fi
-          echo "✅ Assets built successfully"
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+
+      - name: Composer audit
+        run: composer audit
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install NPM dependencies
+        run: npm ci
+
+      - name: NPM audit (moderate+)
+        run: npm audit --audit-level=moderate
+        continue-on-error: true

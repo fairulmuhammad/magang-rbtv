@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Categories\Tables;
 
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Table;
 
@@ -18,29 +17,29 @@ class CategoriesTable
                     ->label('Category Name')
                     ->searchable()
                     ->sortable(),
-                    
+
                 \Filament\Tables\Columns\TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
-                    
+
                 \Filament\Tables\Columns\ColorColumn::make('color')
                     ->label('Color')
                     ->toggleable(),
-                    
+
                 \Filament\Tables\Columns\TextColumn::make('articles_count')
                     ->label('Articles')
                     ->counts('articles')
                     ->sortable()
                     ->badge(),
-                    
+
                 \Filament\Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                    
+
                 \Filament\Tables\Columns\TextColumn::make('updated_at')
                     ->label('Updated')
                     ->dateTime()

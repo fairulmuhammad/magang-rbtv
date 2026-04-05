@@ -66,9 +66,11 @@
             @forelse($latestArticles ?? [] as $article)
             <div class="flex items-start space-x-3">
                 @if($article->featured_image_url)
-                <img src="{{ $article->featured_image_url }}" 
-                     alt="{{ $article->title }}"
-                     class="w-16 h-12 object-cover rounded">
+                <x-image-loader 
+                    :src="$article->featured_image_url" 
+                    :alt="$article->title" 
+                    wrapper-class="w-16 h-12 rounded"
+                />
                 @else
                 <div class="w-16 h-12 bg-gray-200 rounded flex items-center justify-center">
                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

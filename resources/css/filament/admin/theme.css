@@ -1,7 +1,6 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 
-@source '../../../../app/Filament/**/*';
-@source '../../../../resources/views/filament/**/*';
+@config '../../../../tailwind.config.js';
 
 /* Custom Admin Panel Styling for Kabar Jogja */
 

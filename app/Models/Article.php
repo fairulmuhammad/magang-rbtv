@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Article extends Model
 {
@@ -20,6 +20,12 @@ class Article extends Model
         'excerpt',
         'featured_image_url',
         'status',
+        'workflow_status',
+        'submitted_at',
+        'reviewed_at',
+        'approved_at',
+        'reviewed_by',
+        'approved_by',
         'published_at',
         'is_featured',
         'is_popular',
@@ -29,6 +35,9 @@ class Article extends Model
     ];
 
     protected $casts = [
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
+        'approved_at' => 'datetime',
         'published_at' => 'datetime',
     ];
 
@@ -43,7 +52,7 @@ class Article extends Model
             if (empty($article->slug)) {
                 $article->slug = Str::slug($article->title);
             }
-            
+
             // Ensure user_id is set if not provided
             if (empty($article->user_id) && auth()->check()) {
                 $article->user_id = auth()->id();
@@ -51,7 +60,7 @@ class Article extends Model
         });
 
         static::updating(function ($article) {
-            if ($article->isDirty('title') && empty($article->slug)) {
+            if ($article->isDirty('title') && !$article->isDirty('slug')) {
                 $article->slug = Str::slug($article->title);
             }
         });
@@ -89,14 +98,24 @@ class Article extends Model
         return $this->hasMany(Analytics::class);
     }
 
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     /**
      * Scope for published articles.
      */
     public function scopePublished($query)
     {
         return $query->where('status', 'published')
-                    ->whereNotNull('published_at')
-                    ->where('published_at', '<=', now());
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 
     /**
@@ -129,7 +148,29 @@ class Article extends Model
     public function scopeByPriority($query)
     {
         return $query->orderBy('display_priority', 'desc')
-                    ->orderBy('published_at', 'desc');
+            ->orderBy('published_at', 'desc');
+    }
+
+    /**
+     * Scope for searching articles.
+     * Uses fulltext index on MySQL, falls back to LIKE on other databases.
+     */
+    public function scopeSearch($query, $term)
+    {
+        if (empty($term)) {
+            return $query;
+        }
+
+        // Use fulltext search on MySQL for better performance
+        if (config('database.default') === 'mysql') {
+            return $query->whereRaw('MATCH(title, content) AGAINST(? IN BOOLEAN MODE)', [$term]);
+        }
+
+        // Fallback to LIKE search for other databases (e.g., SQLite in tests)
+        return $query->where(function ($q) use ($term) {
+            $q->where('title', 'LIKE', "%{$term}%")
+                ->orWhere('content', 'LIKE', "%{$term}%");
+        });
     }
 
     /**
@@ -154,26 +195,25 @@ class Article extends Model
     public function getFeaturedImageUrlAttribute($value)
     {
         if (empty($value)) {
-            return null;
+            return;
         }
-        
+
         // If it's already a full URL, return as is (for backward compatibility)
         if (str_starts_with($value, 'http')) {
             return $value;
         }
-        
+
         // If it starts with storage/, remove it to avoid double prefixing
         if (str_starts_with($value, 'storage/')) {
             $value = substr($value, 8);
         }
-        
+
         // Only return storage URL if file actually exists
         if (Storage::disk('public')->exists($value)) {
-            return asset('storage/' . $value);
+            return asset('storage/'.$value);
         }
-        
+
         // Return null if file doesn't exist - let templates handle fallback
-        return null;
     }
 
     /**
@@ -186,12 +226,12 @@ class Article extends Model
         }
 
         $rawValue = $this->getAttributes()['featured_image_url'];
-        
+
         // Skip validation for external URLs
         if (str_starts_with($rawValue, 'http')) {
             return true;
         }
-        
+
         // Check if file exists in storage
         return Storage::disk('public')->exists($rawValue);
     }
@@ -202,7 +242,7 @@ class Article extends Model
     public function getImagePlaceholderAttribute()
     {
         // Use a static placeholder that doesn't change on refresh
-        return 'https://via.placeholder.com/800x400/3B82F6/FFFFFF?text=' . urlencode('No Image');
+        return 'https://via.placeholder.com/800x400/3B82F6/FFFFFF?text='.urlencode('No Image');
     }
 
     /**
@@ -210,6 +250,6 @@ class Article extends Model
      */
     public function getSmallImagePlaceholderAttribute()
     {
-        return 'https://via.placeholder.com/200x150/3B82F6/FFFFFF?text=' . urlencode('No Image');
+        return 'https://via.placeholder.com/200x150/3B82F6/FFFFFF?text='.urlencode('No Image');
     }
 }

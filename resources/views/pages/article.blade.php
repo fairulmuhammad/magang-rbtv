@@ -64,16 +64,105 @@
 
                         @if($article->featured_image_url)
                         <figure class="mb-6">
-                            <img src="{{ $article->featured_image_url }}" alt="{{ $article->title }}" class="w-full h-auto rounded">
+                            <x-image-loader 
+                                :src="$article->featured_image_url" 
+                                :alt="$article->title" 
+                                wrapper-class="rounded"
+                                loading="eager"
+                            />
                             @if($article->excerpt)
                             <figcaption class="mt-2 text-sm text-gray-600 italic leading-relaxed">{{ $article->excerpt }}</figcaption>
                             @endif
                         </figure>
                         @endif
 
-                        <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none">
-                            {!! $article->content !!}
+                        @php
+                            // Split content into paragraphs
+                            $content = strip_tags($article->content, '<p><br><strong><em><a><ul><ol><li><blockquote><h2><h3><h4>');
+                            preg_match_all('/<p[^>]*>.*?<\/p>/s', $content, $paragraphs);
+                            $paragraphs = $paragraphs[0];
+                            $totalParagraphs = count($paragraphs);
+                            
+                            // Get first paragraph
+                            $firstPart = array_slice($paragraphs, 0, 1);
+                            // Get next paragraph
+                            $secondPart = array_slice($paragraphs, 1, 1);
+                            // Get remaining paragraphs
+                            $remainingPart = array_slice($paragraphs, 2);
+                        @endphp
+
+                        <!-- First Paragraph -->
+                        <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none mb-6">
+                            {!! implode('', $firstPart) !!}
                         </div>
+
+                        <!-- Inline Ad (Middle of Article) -->
+                        <div class="my-8 py-6">
+                            <x-ad-banner-iab position="article_mid" size="medium-rectangle" />
+                        </div>
+
+                        <!-- Second Paragraph -->
+                        <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none mb-6">
+                            {!! implode('', $secondPart) !!}
+                        </div>
+
+                        <!-- Remaining Content with Strategic Baca Juga Placement -->
+                        @php
+                            $remainingCount = count($remainingPart);
+                            
+                            // Calculate positions for 2 Baca Juga boxes based on content length
+                            if ($remainingCount > 0) {
+                                // Divide remaining paragraphs into 3 sections
+                                $firstBreak = (int) ceil($remainingCount / 3);
+                                $secondBreak = (int) ceil(($remainingCount * 2) / 3);
+                                
+                                // Ensure at least 1 paragraph before each Baca Juga
+                                $firstBreak = max(1, $firstBreak);
+                                $secondBreak = max($firstBreak + 1, $secondBreak);
+                            }
+                        @endphp
+
+                        @foreach($remainingPart as $index => $paragraph)
+                            <div class="article-content text-gray-800 leading-relaxed prose prose-lg max-w-none mb-6">
+                                {!! $paragraph !!}
+                            </div>
+
+                            @php
+                                $currentPosition = $index + 1; // 1-indexed position
+                            @endphp
+
+                            <!-- First Baca Juga Box -->
+                            @if($currentPosition == $firstBreak && isset($relatedArticles) && $relatedArticles->count() > 0)
+                            <div class="bg-blue-50 border-l-4 border-blue-600 p-6 my-8 rounded-r-lg">
+                                <h3 class="text-sm font-bold text-blue-600 uppercase mb-3 flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                    </svg>
+                                    Baca Juga
+                                </h3>
+                                <a href="{{ route('article.show', $relatedArticles[0]->slug) }}" 
+                                   class="block text-gray-900 hover:text-blue-600 transition-colors">
+                                    <h4 class="font-bold text-base leading-snug">{{ $relatedArticles[0]->title }}</h4>
+                                </a>
+                            </div>
+                            @endif
+
+                            <!-- Second Baca Juga Box (Different Article) -->
+                            @if($currentPosition == $secondBreak && isset($relatedArticles) && $relatedArticles->count() > 1)
+                            <div class="bg-blue-50 border-l-4 border-blue-600 p-6 my-8 rounded-r-lg">
+                                <h3 class="text-sm font-bold text-blue-600 uppercase mb-3 flex items-center">
+                                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
+                                    </svg>
+                                    Baca Juga
+                                </h3>
+                                <a href="{{ route('article.show', $relatedArticles[1]->slug) }}" 
+                                   class="block text-gray-900 hover:text-blue-600 transition-colors">
+                                    <h4 class="font-bold text-base leading-snug">{{ $relatedArticles[1]->title }}</h4>
+                                </a>
+                            </div>
+                            @endif
+                        @endforeach
 
                         @if($article->tags->count() > 0)
                         <div class="flex flex-wrap gap-2 items-center mt-8 pt-6 border-t border-gray-200">
@@ -84,24 +173,21 @@
                         </div>
                         @endif
 
-                        <div class="my-8 py-6 bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                            <x-ad-banner position="inline_content" />
-                        </div>
-
-                        @if(isset($relatedArticles) && $relatedArticles->count() > 0)
+                        <!-- Lainnya Section (Related Articles at Bottom) -->
+                        @if(isset($relatedArticles) && $relatedArticles->count() > 1)
                         <section class="mt-12 pt-8 border-t-4 border-blue-600">
-                            <h2 class="text-2xl font-bold text-gray-900 mb-6">Baca Juga</h2>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                @foreach($relatedArticles as $related)
+                            <h2 class="text-2xl font-bold text-gray-900 mb-6">Lainnya</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                @foreach($relatedArticles->skip(1) as $related)
                                 <article class="group bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
                                     <a href="{{ route('article.show', $related->slug) }}" class="block">
                                         @if($related->featured_image_url)
-                                        <div class="relative w-full h-48 overflow-hidden bg-gray-100">
-                                            <img src="{{ $related->featured_image_url }}" 
-                                                 alt="{{ $related->title }}" 
-                                                 loading="lazy" 
-                                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                        </div>
+                                        <x-image-loader 
+                                            :src="$related->featured_image_url" 
+                                            :alt="$related->title" 
+                                            class="group-hover:scale-105 transition-transform duration-300"
+                                            wrapper-class="h-48"
+                                        />
                                         @endif
                                         <div class="p-4">
                                             <div class="mb-2">
@@ -129,10 +215,9 @@
                 </main>
 
                 <aside class="lg:col-span-4">
-                    <div class="lg:sticky lg:top-24 space-y-6">
-                        <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
-                            <x-ad-banner position="sidebar" />
-                        </div>
+                    <div class="flex flex-col h-full justify-between">
+                        <!-- Sidebar Ad -->
+                        <x-ad-banner-iab position="sidebar" size="medium-rectangle" />
 
                         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
                             <div class="bg-blue-600 text-white px-4 py-3">
@@ -167,9 +252,11 @@
                                     <a href="{{ route('article.show', $latest->slug) }}" class="block">
                                         <div class="flex gap-3">
                                             @if($latest->featured_image_url)
-                                            <div class="flex-shrink-0 w-20 h-16 overflow-hidden rounded">
-                                                <img src="{{ $latest->featured_image_url }}" alt="{{ $latest->title }}" loading="lazy" class="w-full h-full object-cover">
-                                            </div>
+                                            <x-image-loader 
+                                                :src="$latest->featured_image_url" 
+                                                :alt="$latest->title" 
+                                                wrapper-class="w-20 h-16 rounded flex-shrink-0"
+                                            />
                                             @endif
                                             <div class="flex-1">
                                                 <h4 class="font-bold text-sm text-gray-900 hover:text-blue-600 line-clamp-2 mb-1">{{ $latest->title }}</h4>

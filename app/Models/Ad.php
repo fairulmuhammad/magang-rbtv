@@ -25,7 +25,7 @@ class Ad extends Model
     ];
 
     protected $appends = [
-        'full_image_url'
+        'full_image_url',
     ];
 
     /**
@@ -50,9 +50,9 @@ class Ad extends Model
     public static function getByPosition($position)
     {
         return self::active()
-                   ->position($position)
-                   ->inRandomOrder()
-                   ->get();
+            ->position($position)
+            ->inRandomOrder()
+            ->get();
     }
 
     /**
@@ -61,7 +61,7 @@ class Ad extends Model
     public function getFullImageUrlAttribute()
     {
         if (!$this->image_url) {
-            return null;
+            return;
         }
 
         // If it's already a full URL, return as-is
@@ -69,8 +69,8 @@ class Ad extends Model
             return $this->image_url;
         }
 
-        // Generate storage URL
-        return \Illuminate\Support\Facades\Storage::url($this->image_url);
+        // Generate storage URL with asset() helper for full URL
+        return asset(\Illuminate\Support\Facades\Storage::url($this->image_url));
     }
 
     /**
@@ -97,10 +97,14 @@ class Ad extends Model
     public static function getPositions()
     {
         return [
-            'header' => 'Header (Top of page)',
-            'sidebar' => 'Sidebar (Right side)',
-            'footer' => 'Footer (Bottom of page)',
-            'inline_content' => 'Content Area (Within articles)',
+            'header' => 'Header - Leaderboard (728×90)',
+            'sidebar' => 'Sidebar Primary - Medium Rectangle (300×250)',
+            'sidebar-secondary' => 'Sidebar Secondary - Medium Rectangle (300×250)',
+            'footer' => 'Footer - Super Leaderboard (970×90)',
+            'inline_content' => 'Homepage Inline - Leaderboard (728×90)',
+            'article_top' => 'Article After Image - Large Rectangle (336×280)',
+            'article_mid' => 'Article Mid Content - Medium Rectangle (300×250)',
+            'article_bottom' => 'Article Before Related - Leaderboard (728×90)',
         ];
     }
 
@@ -111,7 +115,7 @@ class Ad extends Model
     {
         return [
             'active' => 'Active (Show ad)',
-            'inactive' => 'Inactive (Hide ad)'
+            'inactive' => 'Inactive (Hide ad)',
         ];
     }
 
@@ -120,7 +124,8 @@ class Ad extends Model
      */
     public function incrementViews()
     {
-        $this->increment('views');
+        // Use non-blocking increment without reloading model
+        static::where('id', $this->id)->increment('views');
     }
 
     /**
@@ -128,9 +133,10 @@ class Ad extends Model
      */
     public function incrementClicks()
     {
-        $this->update([
-            'clicks' => $this->clicks + 1,
-            'last_clicked_at' => now()
+        // Use non-blocking update without reloading model
+        static::where('id', $this->id)->update([
+            'clicks' => \DB::raw('clicks + 1'),
+            'last_clicked_at' => now(),
         ]);
     }
 
@@ -142,7 +148,7 @@ class Ad extends Model
         if ($this->views === 0) {
             return 0;
         }
-        
+
         return round(($this->clicks / $this->views) * 100, 2);
     }
 
@@ -151,6 +157,6 @@ class Ad extends Model
      */
     public function getFormattedCtr()
     {
-        return $this->getClickThroughRate() . '%';
+        return $this->getClickThroughRate().'%';
     }
 }
