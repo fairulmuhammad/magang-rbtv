@@ -20,6 +20,16 @@ class ArticlesTable
             ->columns([
                 \Filament\Tables\Columns\ImageColumn::make('featured_image_url')
                     ->label('Image')
+                    ->disk('public')
+                    ->getStateUsing(function ($record) {
+                        $path = $record->getRawOriginal('featured_image_url');
+
+                        if (empty($path) || str_starts_with($path, 'http')) {
+                            return $path;
+                        }
+
+                        return str_starts_with($path, 'storage/') ? substr($path, 8) : $path;
+                    })
                     ->circular()
                     ->size(50),
 

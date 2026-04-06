@@ -16,6 +16,11 @@ class ArticleObserver
     public function saving(Article $article): void
     {
         if ($article->isDirty('featured_image_url') && !empty($article->featured_image_url)) {
+            // Delay optimization while article is still in draft/review flow to keep upload fast.
+            if (!$this->shouldOptimizeImage($article)) {
+                return;
+            }
+
             $path = $article->featured_image_url;
 
             // Skip if it's a URL
@@ -62,5 +67,12 @@ class ArticleObserver
                 }
             }
         }
+    }
+
+    private function shouldOptimizeImage(Article $article): bool
+    {
+        $status = $article->workflow_status ?? $article->status ?? 'draft';
+
+        return in_array($status, ['approved', 'published', 'archived'], true);
     }
 }

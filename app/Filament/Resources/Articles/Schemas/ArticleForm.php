@@ -59,6 +59,23 @@ class ArticleForm
                     ->directory('articles')
                     ->disk('public')
                     ->visibility('public')
+                    ->formatStateUsing(function ($record) {
+                        if (!$record) {
+                            return null;
+                        }
+
+                        $path = $record->getRawOriginal('featured_image_url');
+
+                        if (empty($path)) {
+                            return null;
+                        }
+
+                        if (str_starts_with($path, 'http')) {
+                            return $path;
+                        }
+
+                        return str_starts_with($path, 'storage/') ? substr($path, 8) : $path;
+                    })
                     ->storeFileNamesIn('featured_image_original_name')
                     ->columnSpanFull(),
 

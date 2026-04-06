@@ -149,6 +149,6 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(\Filament\Panel $panel): bool
     {
-        return $this->hasRole('admin') || $this->hasRole('editor');
+        return $this->hasRole('admin') || $this->hasRole('editor') || $this->hasRole('writer');
     }
 }
