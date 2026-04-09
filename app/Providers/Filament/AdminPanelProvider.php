@@ -43,7 +43,6 @@ class AdminPanelProvider extends PanelProvider
             ->font('Inter')
             ->maxContentWidth('full')
             ->sidebarCollapsibleOnDesktop()
-            ->spa()
             ->unsavedChangesAlerts()
             ->databaseNotifications()
             ->navigationGroups([

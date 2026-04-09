@@ -3,11 +3,7 @@
 echo "🚀 Starting Kabar Jogja News Portal..."
 echo ""
 
-# Stop and remove old containers
-echo "📦 Cleaning up old containers..."
-docker compose down
-
-# Build and start containers
+# Build and start containers without tearing down services/volumes first
 echo "🔨 Building and starting containers..."
 docker compose up -d --build
 

@@ -2,7 +2,10 @@
 
 namespace App\Observers;
 
+use App\Filament\Resources\Articles\ArticleResource;
 use App\Models\Article;
+use App\Models\User;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -10,6 +13,14 @@ use Intervention\Image\ImageManager;
 
 class ArticleObserver
 {
+    /**
+     * Handle the Article "created" event.
+     */
+    public function created(Article $article): void
+    {
+        $this->notifyEditorsAndAdminsAboutNewArticle($article);
+    }
+
     /**
      * Handle the Article "saving" event.
      */
@@ -62,5 +73,38 @@ class ArticleObserver
                 }
             }
         }
+    }
+
+    /**
+     * Send a database notification to all editors/admins when a new article is created.
+     */
+    private function notifyEditorsAndAdminsAboutNewArticle(Article $article): void
+    {
+        $authorName = $article->user?->name ?? 'Unknown author';
+
+        $recipients = User::query()
+            ->whereKeyNot($article->user_id)
+            ->where(function ($query): void {
+                $query->whereIn('role', ['admin', 'editor'])
+                    ->orWhereHas('roles', function ($rolesQuery): void {
+                        $rolesQuery->whereIn('name', ['admin', 'editor']);
+                    });
+            })
+            ->get();
+
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        Notification::make()
+            ->title('New article created')
+            ->body("{$authorName} created: {$article->title}")
+            ->icon('heroicon-o-document-plus')
+            ->actions([
+                \Filament\Notifications\Actions\Action::make('view')
+                    ->label('Review article')
+                    ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+            ])
+            ->sendToDatabase($recipients);
     }
 }

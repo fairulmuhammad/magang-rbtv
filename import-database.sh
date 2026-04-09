@@ -3,6 +3,11 @@
 # Script untuk import database dari server export
 # Pastikan container MySQL sudah berjalan
 
+FORCE_IMPORT=false
+if [ "${1:-}" = "--force" ]; then
+    FORCE_IMPORT=true
+fi
+
 echo "🔄 Starting database import process..."
 
 # Check if docker-compose is running
@@ -13,6 +18,19 @@ if ! docker ps | grep -q magang-server-db; then
 fi
 
 echo "✅ MySQL container is running"
+
+# Prevent accidental overwrite when tables already contain data
+if [ "$FORCE_IMPORT" = false ]; then
+    EXISTING_ARTICLES=$(docker exec magang-server-db mysql -uroot -psecret -N -e "SELECT COUNT(*) FROM magang_news_new.articles" 2>/dev/null || echo "0")
+
+    if [ "${EXISTING_ARTICLES:-0}" -gt 0 ]; then
+        echo "⚠️  Import aborted: database already contains ${EXISTING_ARTICLES} articles."
+        echo "   This import can overwrite existing data if dump contains DROP/TRUNCATE statements."
+        echo "   Re-run with --force only if you really want to import:"
+        echo "   bash import-database.sh --force"
+        exit 0
+    fi
+fi
 
 # Wait for MySQL to be ready
 echo "⏳ Waiting for MySQL to be ready..."
