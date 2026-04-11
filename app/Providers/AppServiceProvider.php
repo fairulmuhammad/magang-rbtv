@@ -27,8 +27,8 @@ class AppServiceProvider extends ServiceProvider
         Article::observe(ArticleObserver::class);
         \Illuminate\Database\Eloquent\Model::preventLazyLoading(!$this->app->isProduction());
 
-        // Share categories with all views
-        view()->composer('*', function ($view) {
+        // Share categories only for the public site layout.
+        view()->composer('layouts.app', function ($view) {
             $categories = \App\Models\Category::withCount('articles')
                 ->orderBy('name')
                 ->take(10)

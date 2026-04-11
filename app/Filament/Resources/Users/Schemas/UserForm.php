@@ -6,6 +6,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -22,7 +23,17 @@ class UserForm
                 DateTimePicker::make('email_verified_at'),
                 TextInput::make('password')
                     ->password()
-                    ->required(),
+                    ->revealable()
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->confirmed()
+                    ->rule(Password::min(8)->mixedCase()->numbers()),
+                TextInput::make('password_confirmation')
+                    ->password()
+                    ->revealable()
+                    ->label('Confirm Password')
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->dehydrated(false),
                 Select::make('role')
                     ->options(['admin' => 'Admin', 'editor' => 'Editor', 'writer' => 'Writer'])
                     ->default('writer')

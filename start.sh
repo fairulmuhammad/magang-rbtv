@@ -1,46 +1,19 @@
 #!/bin/bash
 
-echo "🚀 Starting Kabar Jogja News Portal..."
-echo ""
+set -euo pipefail
 
-# Build and start containers without tearing down services/volumes first
-echo "🔨 Building and starting containers..."
+echo "Starting Kabar Jogja News Portal..."
+echo
+
+echo "Building and starting containers..."
 docker compose up -d --build
 
-# Wait for database
-echo "⏳ Waiting for database to be ready..."
-sleep 10
-
-# Check if we need to run migrations
-echo "🔍 Checking database..."
-docker exec magang-app php artisan migrate:status 2>/dev/null
-
-if [ $? -ne 0 ]; then
-    echo "📊 Running migrations..."
-    docker exec magang-app php artisan migrate --force
-    
-    echo "🌱 Seeding database..."
-    docker exec magang-app php artisan db:seed --force
-fi
-
-# Clear and cache
-echo "🧹 Clearing cache..."
-docker exec magang-app php artisan config:clear
-docker exec magang-app php artisan cache:clear
-docker exec magang-app php artisan view:clear
-docker exec magang-app php artisan route:clear
-
-echo "✨ Optimizing..."
-docker exec magang-app php artisan config:cache
-docker exec magang-app php artisan route:cache
-
-echo ""
-echo "✅ Done! Your application is running at:"
-echo "   🌐 Frontend: http://localhost:8086"
-echo "   🔐 Admin Panel: http://localhost:8086/admin"
-echo ""
-echo "📊 Container status:"
-docker ps | grep magang
-echo ""
-echo "📝 To view logs: docker compose logs -f"
-echo "🛑 To stop: docker compose down"
+echo
+echo "Done. The stack is running."
+echo "Frontend: http://localhost:8087"
+echo "Admin: http://localhost:8087/admin"
+echo
+echo "Safe follow-up commands:"
+echo "  docker compose exec app php artisan migrate --force"
+echo "  bash import-database.sh --force"
+echo "  docker compose logs -f"

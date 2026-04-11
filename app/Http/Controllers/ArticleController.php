@@ -25,36 +25,50 @@ class ArticleController extends Controller
         $article->increment('views_count');
 
         // Get related articles from mixed categories (not just same category)
-        $relatedArticles = Article::published()
-            ->with(['category', 'user'])
-            ->where('id', '!=', $article->id)
-            ->orderBy('published_at', 'desc')
-            ->take(10)
-            ->get();
+        $relatedArticles = cache()->remember("article.{$article->id}.related", 300, function () use ($article) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->where('id', '!=', $article->id)
+                ->orderBy('published_at', 'desc')
+                ->take(10)
+                ->get();
+        });
 
-        $categories = Category::withCount('articles')
-            ->orderBy('name')
-            ->get();
+        $categories = cache()->remember('article.sidebar.categories', 300, function () {
+            return Category::withCount('articles')
+                ->orderBy('name')
+                ->get();
+        });
 
         // Get popular articles ordered by view count
-        $popularArticles = Article::published()
-            ->with(['category', 'user'])
-            ->orderBy('views_count', 'desc')
-            ->take(5)
-            ->get();
+        $popularArticles = cache()->remember('article.sidebar.popular_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('views_count', 'desc')
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
         // Get latest articles different from current article
-        $latestArticles = Article::published()
-            ->with(['category', 'user'])
-            ->where('id', '!=', $article->id)
-            ->orderBy('published_at', 'desc')
-            ->take(5)
-            ->get();
+        $latestArticles = cache()->remember("article.{$article->id}.latest", 300, function () use ($article) {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->where('id', '!=', $article->id)
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $popularTags = Tag::withCount('articles')
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
-            ->get();
+        $popularTags = cache()->remember('article.sidebar.popular_tags', 300, function () {
+            return Tag::withCount('articles')
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
 
         return view('pages.article', compact(
             'article',
@@ -72,29 +86,43 @@ class ArticleController extends Controller
     public function category(Category $category): View
     {
         $articles = Article::published()
-            ->with(['category', 'user', 'tags'])
+            ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'views_count')
+            ->with(['category:id,name,slug', 'user:id,name', 'tags:id,name,slug'])
             ->where('category_id', $category->id)
             ->orderBy('published_at', 'desc')
             ->paginate(12);
 
-        $categories = Category::withCount('articles')
-            ->orderBy('name')
-            ->get();
+        $categories = cache()->remember('article.sidebar.categories', 300, function () {
+            return Category::withCount('articles')
+                ->orderBy('name')
+                ->get();
+        });
 
-        $popularArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $popularArticles = cache()->remember('article.sidebar.popular_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('views_count', 'desc')
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $latestArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $latestArticles = cache()->remember('article.sidebar.latest_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $popularTags = Tag::withCount('articles')
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
-            ->get();
+        $popularTags = cache()->remember('article.sidebar.popular_tags', 300, function () {
+            return Tag::withCount('articles')
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
 
         return view('pages.category', compact(
             'category',
@@ -113,28 +141,42 @@ class ArticleController extends Controller
     {
         $articles = $tag->articles()
             ->published()
-            ->with(['category', 'user', 'tags'])
+            ->select('articles.id', 'articles.title', 'articles.slug', 'articles.excerpt', 'articles.featured_image_url', 'articles.category_id', 'articles.user_id', 'articles.published_at', 'articles.views_count')
+            ->with(['category:id,name,slug', 'user:id,name', 'tags:id,name,slug'])
             ->orderBy('published_at', 'desc')
             ->paginate(12);
 
-        $categories = Category::withCount('articles')
-            ->orderBy('name')
-            ->get();
+        $categories = cache()->remember('article.sidebar.categories', 300, function () {
+            return Category::withCount('articles')
+                ->orderBy('name')
+                ->get();
+        });
 
-        $popularArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $popularArticles = cache()->remember('article.sidebar.popular_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('views_count', 'desc')
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $latestArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $latestArticles = cache()->remember('article.sidebar.latest_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $popularTags = Tag::withCount('articles')
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
-            ->get();
+        $popularTags = cache()->remember('article.sidebar.popular_tags', 300, function () {
+            return Tag::withCount('articles')
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
 
         return view('pages.tag', compact(
             'tag',

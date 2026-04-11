@@ -76,4 +76,6 @@ networks:
 
 volumes:
   db_data_server:
+    name: magang-rbtv_db_data_server
   redis_data_server:
+    name: magang-rbtv_redis_data_server

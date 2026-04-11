@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\Articles\Schemas;
 
+use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 
 class ArticleForm
 {
@@ -59,6 +61,9 @@ class ArticleForm
                     ->directory('articles')
                     ->disk('public')
                     ->visibility('public')
+                    ->afterStateHydrated(function (FileUpload $component, mixed $state, ?Model $record): void {
+                        $component->state($record?->getRawOriginal('featured_image_url'));
+                    })
                     ->storeFileNamesIn('featured_image_original_name')
                     ->columnSpanFull(),
 

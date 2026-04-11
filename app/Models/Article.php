@@ -186,6 +186,10 @@ class Article extends Model
      */
     public function getViewCountAttribute()
     {
+        if (array_key_exists('views_count', $this->attributes)) {
+            return (int) $this->attributes['views_count'];
+        }
+
         return $this->analytics()->count();
     }
 
@@ -208,12 +212,7 @@ class Article extends Model
             $value = substr($value, 8);
         }
 
-        // Only return storage URL if file actually exists
-        if (Storage::disk('public')->exists($value)) {
-            return asset('storage/'.$value);
-        }
-
-        // Return null if file doesn't exist - let templates handle fallback
+        return asset('storage/'.$value);
     }
 
     /**

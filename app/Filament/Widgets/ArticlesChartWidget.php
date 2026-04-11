@@ -10,6 +10,8 @@ class ArticlesChartWidget extends ChartWidget
 {
     protected static ?int $sort = 3;
 
+    protected ?string $pollingInterval = null;
+
     public function getHeading(): string
     {
         return 'Articles Published (Last 7 Days)';
@@ -17,13 +19,24 @@ class ArticlesChartWidget extends ChartWidget
 
     protected function getData(): array
     {
+        $startDate = Carbon::today()->subDays(6);
+        $endDate = Carbon::today()->endOfDay();
+
+        $countsByDay = Article::query()
+            ->whereNotNull('published_at')
+            ->whereBetween('published_at', [$startDate, $endDate])
+            ->selectRaw('DATE(published_at) as day, COUNT(*) as total')
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
         $data = [];
         $labels = [];
 
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
+            $dayKey = $date->toDateString();
             $labels[] = $date->format('d M');
-            $data[] = Article::whereDate('published_at', $date)->count();
+            $data[] = (int) ($countsByDay[$dayKey] ?? 0);
         }
 
         return [

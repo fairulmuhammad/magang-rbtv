@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Models\Article;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -101,7 +102,7 @@ class ArticleObserver
             ->body("{$authorName} created: {$article->title}")
             ->icon('heroicon-o-document-plus')
             ->actions([
-                \Filament\Notifications\Actions\Action::make('view')
+                Action::make('view')
                     ->label('Review article')
                     ->url(ArticleResource::getUrl('edit', ['record' => $article])),
             ])

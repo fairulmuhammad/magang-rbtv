@@ -12,14 +12,27 @@ class StatsOverviewWidget extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    protected ?string $pollingInterval = null;
+
     protected function getStats(): array
     {
-        $totalArticles = Article::count();
-        $publishedArticles = Article::published()->count();
-        $draftArticles = Article::where('status', 'draft')->count();
-        $totalCategories = Category::count();
-        $totalUsers = User::count();
-        $todayArticles = Article::whereDate('created_at', today())->count();
+        $stats = cache()->remember('admin.widget.stats_overview', 120, function (): array {
+            return [
+                'totalArticles' => Article::count(),
+                'publishedArticles' => Article::published()->count(),
+                'draftArticles' => Article::where('status', 'draft')->count(),
+                'totalCategories' => Category::count(),
+                'totalUsers' => User::count(),
+                'todayArticles' => Article::whereDate('created_at', today())->count(),
+            ];
+        });
+
+        $totalArticles = $stats['totalArticles'];
+        $publishedArticles = $stats['publishedArticles'];
+        $draftArticles = $stats['draftArticles'];
+        $totalCategories = $stats['totalCategories'];
+        $totalUsers = $stats['totalUsers'];
+        $todayArticles = $stats['todayArticles'];
 
         return [
             Stat::make('Total Articles', $totalArticles)

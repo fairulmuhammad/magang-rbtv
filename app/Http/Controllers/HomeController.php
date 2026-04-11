@@ -27,7 +27,7 @@ class HomeController extends Controller
         // Get featured articles (admin controlled via is_featured flag) - cached for 5 minutes
         $featuredArticles = cache()->remember('homepage.featured_articles', 300, function () {
             $articles = Article::published()
-                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'is_featured', 'display_priority')
+                ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'is_featured', 'display_priority', 'views_count')
                 ->with(['category:id,name,slug', 'user:id,name'])
                 ->where(function ($query) {
                     $query->where('is_featured', true)
@@ -40,7 +40,7 @@ class HomeController extends Controller
             // If no featured articles, fallback to latest
             if ($articles->isEmpty()) {
                 $articles = Article::published()
-                    ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at')
+                    ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'views_count')
                     ->with(['category:id,name,slug', 'user:id,name'])
                     ->orderBy('published_at', 'desc')
                     ->take(7)
@@ -60,7 +60,7 @@ class HomeController extends Controller
         // Get popular articles (admin controlled via is_popular flag) - cached for 10 minutes
         $popularArticles = cache()->remember('homepage.popular_articles', 600, function () {
             $articles = Article::published()
-                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at')
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug', 'user:id,name'])
                 ->popular()
                 ->byPriority()
@@ -146,7 +146,7 @@ class HomeController extends Controller
         // Get latest articles (most recent published) - cached for 5 minutes
         $latestArticles = cache()->remember('homepage.latest_articles', 300, function () {
             return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at')
+                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
                 ->with(['category:id,name,slug'])
                 ->orderBy('published_at', 'desc')
                 ->take(5)
@@ -184,11 +184,11 @@ class HomeController extends Controller
         $query = trim($request->get('q'));
 
         $articles = Article::published()
-            ->with(['category', 'user', 'tags'])
+            ->select('id', 'title', 'slug', 'excerpt', 'featured_image_url', 'category_id', 'user_id', 'published_at', 'views_count')
+            ->with(['category:id,name,slug', 'user:id,name', 'tags:id,name,slug'])
             ->when($query, function ($queryBuilder) use ($query) {
                 $queryBuilder->where(function ($q) use ($query) {
-                    $q->where('title', 'like', '%'.$query.'%')
-                        ->orWhere('content', 'like', '%'.$query.'%')
+                    $q->search($query)
                         ->orWhere('excerpt', 'like', '%'.$query.'%')
                         ->orWhereHas('category', function ($categoryQuery) use ($query) {
                             $categoryQuery->where('name', 'like', '%'.$query.'%');
@@ -201,24 +201,37 @@ class HomeController extends Controller
             ->orderBy('published_at', 'desc')
             ->paginate(5);
 
-        $categories = Category::withCount('articles')
-            ->orderBy('name')
-            ->get();
+        $categories = cache()->remember('search.sidebar.categories', 300, function () {
+            return Category::withCount('articles')
+                ->orderBy('name')
+                ->get();
+        });
 
-        $popularArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $popularArticles = cache()->remember('search.sidebar.popular_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('views_count', 'desc')
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $latestArticles = Article::published()
-            ->with(['category', 'user'])
-            ->take(5)
-            ->get();
+        $latestArticles = cache()->remember('search.sidebar.latest_articles', 300, function () {
+            return Article::published()
+                ->select('id', 'title', 'slug', 'category_id', 'user_id', 'published_at', 'views_count')
+                ->with(['category:id,name,slug', 'user:id,name'])
+                ->orderBy('published_at', 'desc')
+                ->take(5)
+                ->get();
+        });
 
-        $popularTags = Tag::withCount('articles')
-            ->orderBy('articles_count', 'desc')
-            ->take(10)
-            ->get();
+        $popularTags = cache()->remember('search.sidebar.popular_tags', 300, function () {
+            return Tag::withCount('articles')
+                ->orderBy('articles_count', 'desc')
+                ->take(10)
+                ->get();
+        });
 
         return view('pages.search', compact(
             'articles',

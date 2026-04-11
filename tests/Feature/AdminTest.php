@@ -18,6 +18,14 @@ test('editor can access admin panel', function () {
         ->assertStatus(200);
 });
 
+test('writer can access admin panel', function () {
+    $writer = User::factory()->create(['role' => 'writer']);
+
+    $this->actingAs($writer)
+        ->get('/admin')
+        ->assertStatus(200);
+});
+
 test('public user cannot access admin panel', function () {
     $user = User::factory()->create(['role' => 'user']);
 

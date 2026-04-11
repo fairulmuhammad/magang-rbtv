@@ -11,6 +11,8 @@ class LatestArticlesWidget extends BaseWidget
 {
     protected static ?int $sort = 2;
 
+    protected ?string $pollingInterval = null;
+
     protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
@@ -18,6 +20,8 @@ class LatestArticlesWidget extends BaseWidget
         return $table
             ->query(
                 Article::query()
+                    ->select('id', 'title', 'slug', 'category_id', 'user_id', 'status', 'views_count', 'published_at')
+                    ->with(['category:id,name', 'user:id,name'])
                     ->latest('published_at')
                     ->limit(10)
             )
