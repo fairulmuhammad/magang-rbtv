@@ -102,7 +102,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::Approved,
-            [WorkflowStatus::Reviewed],
+            [WorkflowStatus::Submitted, WorkflowStatus::Revisions],
             Permissions::ARTICLE_APPROVE
         );
     }
@@ -113,7 +113,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::Revisions,
-            [WorkflowStatus::Submitted, WorkflowStatus::Reviewed],
+            [WorkflowStatus::Submitted, WorkflowStatus::Approved],
             Permissions::ARTICLE_REVIEW
         );
     }

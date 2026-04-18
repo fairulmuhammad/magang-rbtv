@@ -289,8 +289,8 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($otherArticles as $article)
-                    <article class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group">
-                        <a href="{{ route('article.show', $article->slug) }}" class="block">
+                    <article class="bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group h-full">
+                        <a href="{{ route('article.show', $article->slug) }}" class="block h-full flex flex-col">
                             <div class="relative">
                                 @if($article->featured_image_url)
                                     <x-image-loader 
@@ -306,20 +306,25 @@
                                         </svg>
                                     </div>
                                 @endif
-                                @if($article->category)
-                                    <span class="absolute top-3 left-3 bg-blue-600 text-white px-3 py-1 text-xs font-bold rounded-full">
-                                        {{ $article->category->name }}
-                                    </span>
-                                @endif
                             </div>
-                            <div class="p-5">
-                                <h3 class="font-bold text-lg text-gray-900 leading-tight mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                            <div class="p-5 flex-1 flex flex-col gap-4">
+                                @if($article->category)
+                                    <div>
+                                        <span class="inline-flex bg-blue-600 text-white px-3 py-1 text-xs font-bold rounded-full">
+                                            {{ $article->category->name }}
+                                        </span>
+                                    </div>
+                                @endif
+
+                                <h3 class="font-bold text-lg text-gray-900 leading-tight line-clamp-2 group-hover:text-blue-600 transition-colors">
                                     {{ $article->title }}
                                 </h3>
+
                                 @if($article->excerpt)
-                                    <p class="text-sm text-gray-600 mb-3 line-clamp-2">{{ $article->excerpt }}</p>
+                                    <p class="text-sm text-gray-600 line-clamp-2">{{ $article->excerpt }}</p>
                                 @endif
-                                <div class="flex items-center justify-between text-xs text-gray-500">
+
+                                <div class="flex items-center justify-between text-xs text-gray-500 mt-auto">
                                     <span>{{ $article->published_at->format('d M Y') }}</span>
                                     @if($article->view_count)
                                         <span class="flex items-center">

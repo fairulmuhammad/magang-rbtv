@@ -95,10 +95,6 @@ class AdsTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ])
-            ->headerActions([
-                \Filament\Actions\CreateAction::make()
-                    ->label('New Ad'),
             ]);
     }
 }

@@ -1,8 +1,5 @@
 @props(['heading' => null, 'logo' => true, 'subheading' => null])
 
-{{-- Inject custom admin stylesheet --}}
-<link rel="stylesheet" href="{{ asset('css/filament-admin.css') }}">
-
 <header class="fi-simple-header">
     @if($logo)
         <x-filament-panels::logo />

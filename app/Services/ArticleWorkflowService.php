@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Enums\WorkflowStatus;
+use App\Filament\Resources\Articles\ArticleResource;
 use App\Models\Article;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 
 class ArticleWorkflowService
@@ -69,6 +72,8 @@ class ArticleWorkflowService
 
         $article->save();
 
+        $this->sendWorkflowNotification($article, $to, $actor);
+
         $this->auditLogService->log(
             $actor->id,
             'article.workflow.transition',
@@ -87,5 +92,84 @@ class ArticleWorkflowService
         );
 
         return $article;
+    }
+
+    private function sendWorkflowNotification(Article $article, WorkflowStatus $to, User $actor): void
+    {
+        $author = $article->user;
+
+        $reviewers = User::query()
+            ->whereKeyNot($actor->id)
+            ->where(function ($query): void {
+                $query->whereIn('role', ['admin', 'editor'])
+                    ->orWhereHas('roles', function ($rolesQuery): void {
+                        $rolesQuery->whereIn('name', ['admin', 'editor']);
+                    });
+            })
+            ->get();
+
+        $notification = Notification::make()->icon('heroicon-o-bell-alert');
+
+        if ($to === WorkflowStatus::Submitted) {
+            if ($reviewers->isEmpty()) {
+                return;
+            }
+
+            $notification
+                ->title('Article submitted for review')
+                ->body("{$actor->name} submitted: {$article->title}")
+                ->actions([
+                    Action::make('review')
+                        ->label('Review article')
+                        ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+                ])
+                ->sendToDatabase($reviewers);
+
+            return;
+        }
+
+        if (!$author || $author->is($actor)) {
+            return;
+        }
+
+        if ($to === WorkflowStatus::Revisions) {
+            $notification
+                ->title('Revision requested')
+                ->body("{$actor->name} requested revisions for: {$article->title}")
+                ->actions([
+                    Action::make('open')
+                        ->label('Update article')
+                        ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+                ])
+                ->sendToDatabase($author);
+
+            return;
+        }
+
+        if ($to === WorkflowStatus::Approved) {
+            $notification
+                ->title('Article approved')
+                ->body("{$actor->name} approved: {$article->title}")
+                ->actions([
+                    Action::make('open')
+                        ->label('View article')
+                        ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+                ])
+                ->sendToDatabase($author);
+
+            return;
+        }
+
+        if ($to === WorkflowStatus::Published) {
+            $notification
+                ->title('Article published')
+                ->body("{$actor->name} published: {$article->title}")
+                ->actions([
+                    Action::make('open')
+                        ->label('View article')
+                        ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+                ])
+                ->sendToDatabase($author);
+        }
     }
 }

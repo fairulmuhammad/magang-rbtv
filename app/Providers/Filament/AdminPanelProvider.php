@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->font('Inter')
             ->maxContentWidth('full')
+            ->globalSearch(false)
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->databaseNotifications()

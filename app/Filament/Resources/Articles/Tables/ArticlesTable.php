@@ -4,11 +4,13 @@ namespace App\Filament\Resources\Articles\Tables;
 
 use App\Enums\WorkflowStatus;
 use App\Services\ArticleWorkflowService;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 
@@ -116,6 +118,86 @@ class ArticlesTable
                     }),
             ])
             ->recordActions([
+                Action::make('submit')
+                    ->label('Submit to Editor')
+                    ->icon('heroicon-o-paper-airplane')
+                    ->color('info')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('submit', $record))
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Submitted, $actor);
+
+                        Notification::make()
+                            ->title('Article submitted to editor')
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('request_revision')
+                    ->label('Request Revision')
+                    ->icon('heroicon-o-arrow-uturn-left')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('revisions', $record))
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Revisions, $actor);
+
+                        Notification::make()
+                            ->title('Revision request sent')
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('approve')
+                    ->label('Approve')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('approve', $record))
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Approved, $actor);
+
+                        Notification::make()
+                            ->title('Article approved')
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('publish')
+                    ->label('Publish')
+                    ->icon('heroicon-o-megaphone')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('publish', $record))
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Published, $actor);
+
+                        Notification::make()
+                            ->title('Article published')
+                            ->success()
+                            ->send();
+                    }),
                 EditAction::make(),
                 DeleteAction::make(),
             ])
