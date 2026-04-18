@@ -36,7 +36,7 @@ class ArticleController extends Controller
         });
 
         $categories = cache()->remember('article.sidebar.categories', 300, function () {
-            return Category::withCount('articles')
+            return Category::select('id', 'name', 'slug')
                 ->orderBy('name')
                 ->get();
         });
@@ -93,7 +93,7 @@ class ArticleController extends Controller
             ->paginate(12);
 
         $categories = cache()->remember('article.sidebar.categories', 300, function () {
-            return Category::withCount('articles')
+            return Category::select('id', 'name', 'slug')
                 ->orderBy('name')
                 ->get();
         });
@@ -147,7 +147,7 @@ class ArticleController extends Controller
             ->paginate(12);
 
         $categories = cache()->remember('article.sidebar.categories', 300, function () {
-            return Category::withCount('articles')
+            return Category::select('id', 'name', 'slug')
                 ->orderBy('name')
                 ->get();
         });

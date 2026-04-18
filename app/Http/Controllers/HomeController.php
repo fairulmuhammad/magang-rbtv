@@ -17,9 +17,10 @@ class HomeController extends Controller
     {
         // Cache categories to avoid repeated queries
         $categories = cache()->remember('homepage.categories', 300, function () {
-            return Category::withCount('articles')
-                ->whereHas('articles')
-                ->orderBy('articles_count', 'desc')
+            return Category::query()
+                ->select('id', 'name', 'slug', 'articles_count')
+                ->where('articles_count', '>', 0)
+                ->orderByDesc('articles_count')
                 ->take(10)
                 ->get();
         });
@@ -202,7 +203,7 @@ class HomeController extends Controller
             ->paginate(5);
 
         $categories = cache()->remember('search.sidebar.categories', 300, function () {
-            return Category::withCount('articles')
+            return Category::select('id', 'name', 'slug')
                 ->orderBy('name')
                 ->get();
         });

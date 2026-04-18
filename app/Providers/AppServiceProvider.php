@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Share categories only for the public site layout.
         view()->composer('layouts.app', function ($view) {
-            $categories = \App\Models\Category::withCount('articles')
+            $categories = \App\Models\Category::select('id', 'name', 'slug')
                 ->orderBy('name')
                 ->take(10)
                 ->get();

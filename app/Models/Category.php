@@ -16,6 +16,12 @@ class Category extends Model
         'description',
         'color',
         'is_active',
+        'articles_count',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'articles_count' => 'integer',
     ];
 
     /**

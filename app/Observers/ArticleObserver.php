@@ -2,11 +2,7 @@
 
 namespace App\Observers;
 
-use App\Filament\Resources\Articles\ArticleResource;
 use App\Models\Article;
-use App\Models\User;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -14,14 +10,6 @@ use Intervention\Image\ImageManager;
 
 class ArticleObserver
 {
-    /**
-     * Handle the Article "created" event.
-     */
-    public function created(Article $article): void
-    {
-        $this->notifyEditorsAndAdminsAboutNewArticle($article);
-    }
-
     /**
      * Handle the Article "saving" event.
      */
@@ -77,35 +65,74 @@ class ArticleObserver
     }
 
     /**
-     * Send a database notification to all editors/admins when a new article is created.
+     * Handle the Article "created" event.
      */
-    private function notifyEditorsAndAdminsAboutNewArticle(Article $article): void
+    public function created(Article $article): void
     {
-        $authorName = $article->user?->name ?? 'Unknown author';
+        $this->incrementCategoryCount($article->category_id);
+        $this->flushCategoryCaches();
+    }
 
-        $recipients = User::query()
-            ->whereKeyNot($article->user_id)
-            ->where(function ($query): void {
-                $query->whereIn('role', ['admin', 'editor'])
-                    ->orWhereHas('roles', function ($rolesQuery): void {
-                        $rolesQuery->whereIn('name', ['admin', 'editor']);
-                    });
-            })
-            ->get();
+    /**
+     * Handle the Article "updated" event.
+     */
+    public function updated(Article $article): void
+    {
+        if (!$article->wasChanged('category_id')) {
+            $this->flushCategoryCaches();
 
-        if ($recipients->isEmpty()) {
             return;
         }
 
-        Notification::make()
-            ->title('New article created')
-            ->body("{$authorName} created: {$article->title}")
-            ->icon('heroicon-o-document-plus')
-            ->actions([
-                Action::make('view')
-                    ->label('Review article')
-                    ->url(ArticleResource::getUrl('edit', ['record' => $article])),
-            ])
-            ->sendToDatabase($recipients);
+        $this->decrementCategoryCount($article->getOriginal('category_id'));
+        $this->incrementCategoryCount($article->category_id);
+        $this->flushCategoryCaches();
     }
+
+    /**
+     * Handle the Article "deleted" event.
+     */
+    public function deleted(Article $article): void
+    {
+        $this->decrementCategoryCount($article->category_id);
+        $this->flushCategoryCaches();
+    }
+
+    /**
+     * Increment the cached article count for a category.
+     */
+    private function incrementCategoryCount(?int $categoryId): void
+    {
+        if (!$categoryId) {
+            return;
+        }
+
+        
+        \App\Models\Category::whereKey($categoryId)->increment('articles_count');
+    }
+
+    /**
+     * Decrement the cached article count for a category.
+     */
+    private function decrementCategoryCount(?int $categoryId): void
+    {
+        if (!$categoryId) {
+            return;
+        }
+
+        \App\Models\Category::whereKey($categoryId)
+            ->where('articles_count', '>', 0)
+            ->decrement('articles_count');
+    }
+
+    /**
+     * Clear category caches so the latest counts are visible immediately.
+     */
+    private function flushCategoryCaches(): void
+    {
+        cache()->forget('homepage.categories');
+        cache()->forget('article.sidebar.categories');
+        cache()->forget('search.sidebar.categories');
+    }
+
 }
