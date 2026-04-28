@@ -74,50 +74,123 @@ class ArticlePolicy
         return $user->hasPermission(Permissions::ROLE_MANAGE);
     }
 
+    /**
+     * Submit article from Draft to Submitted state.
+     * Writer action: submits article for review.
+     */
     public function submit(User $user, Article $article): bool
     {
+        if ($article->user_id !== $user->id) {
+            return false;
+        }
+
         return $this->canTransition(
             $user,
             $article,
             WorkflowStatus::Submitted,
-            [WorkflowStatus::Draft, WorkflowStatus::Revisions],
+            [WorkflowStatus::Draft, WorkflowStatus::Revised],
             Permissions::ARTICLE_SUBMIT
         );
     }
 
-    public function review(User $user, Article $article): bool
+    /**
+     * Start review: Submitted to Under Review.
+     * Supervisor action: begins reviewing the submitted article.
+     */
+    public function startReview(User $user, Article $article): bool
     {
         return $this->canTransition(
             $user,
             $article,
-            WorkflowStatus::Reviewed,
+            WorkflowStatus::UnderReview,
             [WorkflowStatus::Submitted],
             Permissions::ARTICLE_REVIEW
         );
     }
 
-    public function approve(User $user, Article $article): bool
+    /**
+     * Request revisions: Under Review to Revision Requested.
+     * Supervisor action: asks writer to make changes.
+     */
+    public function requestRevisions(User $user, Article $article): bool
     {
         return $this->canTransition(
             $user,
             $article,
-            WorkflowStatus::Approved,
-            [WorkflowStatus::Submitted, WorkflowStatus::Revisions],
-            Permissions::ARTICLE_APPROVE
-        );
-    }
-
-    public function revisions(User $user, Article $article): bool
-    {
-        return $this->canTransition(
-            $user,
-            $article,
-            WorkflowStatus::Revisions,
-            [WorkflowStatus::Submitted, WorkflowStatus::Approved],
+            WorkflowStatus::RevisionRequested,
+            [WorkflowStatus::UnderReview, WorkflowStatus::Revised],
             Permissions::ARTICLE_REVIEW
         );
     }
 
+    /**
+     * Approve by editor: Under Review to Approved by Editor.
+     * Supervisor action: approves article to move to Redaktur.
+     */
+    public function approveByEditor(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::ApprovedByEditor,
+            [WorkflowStatus::UnderReview, WorkflowStatus::Revised],
+            Permissions::ARTICLE_APPROVE
+        );
+    }
+
+    /**
+     * Submit revised: Revision Requested to Revised.
+     * Writer action: resubmits after making revisions.
+     */
+    public function submitRevised(User $user, Article $article): bool
+    {
+        if ($article->user_id !== $user->id) {
+            return false;
+        }
+
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Revised,
+            [WorkflowStatus::RevisionRequested],
+            Permissions::ARTICLE_SUBMIT
+        );
+    }
+
+    /**
+     * Send to Redaktur: Approved by Editor to Final Review.
+     * Supervisor action: sends approved article to Redaktur for final decision.
+     */
+    public function sendToRedaktur(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::FinalReview,
+            [WorkflowStatus::ApprovedByEditor],
+            Permissions::ARTICLE_APPROVE
+        );
+    }
+
+    /**
+     * Publish: Final Review to Published.
+     * Redaktur action: publishes the article.
+     */
+    public function publish(User $user, Article $article): bool
+    {
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Published,
+            [WorkflowStatus::FinalReview],
+            Permissions::ARTICLE_PUBLISH
+        );
+    }
+
+    /**
+     * Archive: from any state to Archived.
+     * Redaktur action: archives the article.
+     */
     public function archive(User $user, Article $article): bool
     {
         return $this->canTransition(
@@ -127,9 +200,11 @@ class ArticlePolicy
             [
                 WorkflowStatus::Draft,
                 WorkflowStatus::Submitted,
-                WorkflowStatus::Reviewed,
-                WorkflowStatus::Revisions,
-                WorkflowStatus::Approved,
+                WorkflowStatus::UnderReview,
+                WorkflowStatus::RevisionRequested,
+                WorkflowStatus::Revised,
+                WorkflowStatus::ApprovedByEditor,
+                WorkflowStatus::FinalReview,
                 WorkflowStatus::Published,
             ],
             Permissions::ARTICLE_ARCHIVE
@@ -137,17 +212,30 @@ class ArticlePolicy
     }
 
     /**
-     * Determine whether the user can publish the article.
+     * Review action (legacy, maps to startReview).
+     * Kept for backward compatibility.
      */
-    public function publish(User $user, Article $article): bool
+    public function review(User $user, Article $article): bool
     {
-        return $this->canTransition(
-            $user,
-            $article,
-            WorkflowStatus::Published,
-            [WorkflowStatus::Approved],
-            Permissions::ARTICLE_PUBLISH
-        );
+        return $this->startReview($user, $article);
+    }
+
+    /**
+     * Revisions action (legacy, maps to requestRevisions).
+     * Kept for backward compatibility.
+     */
+    public function revisions(User $user, Article $article): bool
+    {
+        return $this->requestRevisions($user, $article);
+    }
+
+    /**
+     * Approve action (legacy, maps to approveByEditor).
+     * Kept for backward compatibility.
+     */
+    public function approve(User $user, Article $article): bool
+    {
+        return $this->approveByEditor($user, $article);
     }
 
     /**

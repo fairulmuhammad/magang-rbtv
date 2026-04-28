@@ -27,6 +27,8 @@ class Article extends Model
         'reviewed_by',
         'approved_by',
         'published_at',
+        'revision_notes',
+        'revision_notes_updated_at',
         'is_featured',
         'is_popular',
         'is_trending',
@@ -39,6 +41,7 @@ class Article extends Model
         'reviewed_at' => 'datetime',
         'approved_at' => 'datetime',
         'published_at' => 'datetime',
+        'revision_notes_updated_at' => 'datetime',
     ];
 
     /**
@@ -106,6 +109,38 @@ class Article extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Get the workflow status as an enum.
+     */
+    public function getWorkflowStatusEnum(): \App\Enums\WorkflowStatus
+    {
+        return \App\Enums\WorkflowStatus::from($this->workflow_status ?? 'draft');
+    }
+
+    /**
+     * Get the human-readable workflow status label.
+     */
+    public function getWorkflowStatusLabel(): string
+    {
+        return $this->getWorkflowStatusEnum()->label();
+    }
+
+    /**
+     * Get the workflow status badge color.
+     */
+    public function getWorkflowStatusColor(): string
+    {
+        return $this->getWorkflowStatusEnum()->color();
+    }
+
+    /**
+     * Get the workflow status icon.
+     */
+    public function getWorkflowStatusIcon(): string
+    {
+        return $this->getWorkflowStatusEnum()->icon();
     }
 
     /**

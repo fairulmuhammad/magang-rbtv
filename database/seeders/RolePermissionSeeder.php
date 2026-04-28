@@ -16,11 +16,11 @@ class RolePermissionSeeder extends Seeder
     {
         $roles = [
             'admin' => [
-                'label' => 'Administrator',
+                'label' => 'Redaktur',
                 'permissions' => Permissions::all(),
             ],
             'editor' => [
-                'label' => 'Editor',
+                'label' => 'Supervisor',
                 'permissions' => [
                     Permissions::ARTICLE_VIEW_ANY,
                     Permissions::ARTICLE_VIEW_OWN,
@@ -30,8 +30,6 @@ class RolePermissionSeeder extends Seeder
                     Permissions::ARTICLE_SUBMIT,
                     Permissions::ARTICLE_REVIEW,
                     Permissions::ARTICLE_APPROVE,
-                    Permissions::ARTICLE_PUBLISH,
-                    Permissions::ARTICLE_ARCHIVE,
                     Permissions::CATEGORY_MANAGE,
                     Permissions::TAG_MANAGE,
                     Permissions::AD_MANAGE,

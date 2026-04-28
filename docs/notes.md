@@ -43,3 +43,165 @@ GET	/admin/users	200	4395ms	29m ago
 GET	/admin	200	5256ms	30m ago	
 GET	/admin/login	200	7430ms	30m ago	
 GET	/	200	17812ms	31m ago	
+
+
+
+////
+notes admin side
+
+1. aight maybe we could do that. do this
+    Notify editor/admin when writer clicks Submit to Editor.
+    Notify writer when editor sends Revision.
+    Notify writer when editor/admin Approves or Publishes.
+    Stop “new article created” notification on draft creation (to avoid early noise).
+    What it adds:
+
+    
+    Notification workflow confusion
+    You expect editor notifications when writer submits an article, but currently no incoming notification appears.
+    You want a clear explanation of current notification setup and what is missing.
+    Article action/button workflow request
+    Writer flow should be explicit:
+    Save as Draft
+    Submit to Editor
+    Cancel
+    You want to remove ambiguous actions (save and edit wording overlap).
+    Proposed editorial workflow
+    Roles: writer, editor, admin
+    Statuses: draft, submitted, revision, approved, published
+
+2. lets breakdown issue number 1
+    a. notify editor when writer click submit to editor
+    this button only came up when we login as a writer. when we log as a admin maybe we change the button into post or something like that not submiit to editor
+    b. for editor, create a revision menu. i dont know what is called but if editor make a revision or ask a writer to revision about something on arcticle, when it click send, the writer get notificaion know what type of revision should he do. maybe we could do something like comment on some section or function similiar to it
+    c. make the status more clear for the workflow, which is draft, submitted, revision, approved, and published. like it shows on the menu to. but make it spatial. where should be on writer side. and what should be on editor side. u can discuss it with me first
+
+
+/// new notes about role and workflow
+1. just change the display name of this each role into
+    a. admin -> redaktur
+    b. editor -> supervisor
+    c. writer -> writer
+2. so this is the real workflow that will be implemented on this system
+    create this workflow
+    ini adalah alur kerja redaksi pada portal berita kabar jogja
+    penulis membuat draft artikel -> submit ke editor untuk proses review -> editor memberi notes bagian untuk revisi -> kirim notes ke penulis tentang bagian yang harus di revisi -> penulis memperbaiki tulisan atau draft artikel yang sudah diberi notes revisi oleh editor -> penulis mengirim artikel kembali ke editor yang sudah di revisi ->  editor approve revisi dari penulis -> editor mengirim draft artikel ke admin atau redaktur untuk keputusan terakhir bahwa atikel tersebut akan publish atau archieved. admin memiliki kendali penuh untuk keputusan terakhir artikel. hanya admin yang dapat publish dan sebagainya
+    Workflow Detail (Step-by-Step)
+    Step 1 — Penulis
+    Membuat artikel
+    Status: Draft
+
+    ➡ Action:
+
+    Submit ke editor
+    Status → Submitted
+    Step 2 — Editor (Review Awal)
+    Menerima artikel
+    Status → Under Review
+
+    ➡ Decision:
+
+    Jika perlu revisi:
+    Tambahkan catatan (notes)
+    Status → Revision Requested
+    Jika langsung layak:
+    Status → Approved by Editor
+    Step 3 — Penulis (Revisi)
+    Menerima notes dari editor
+    Memperbaiki artikel
+
+    ➡ Action:
+
+    Kirim ulang hasil revisi
+    Status → Revised
+    Step 4 — Editor (Validasi Revisi)
+    Review ulang hasil revisi
+
+    ➡ Decision:
+
+    Jika masih kurang:
+    Status → Revision Requested (loop kembali ke penulis)
+    Jika sudah OK:
+    Status → Approved by Editor
+
+    ➡ Action:
+
+    Kirim ke admin
+    Status → Final Review
+    Step 5 — Admin / Redaktur (Final Decision)
+    Memiliki kontrol penuh
+
+    ➡ Decision:
+
+    Publish artikel
+    Status → Published
+    Atau tidak layak:
+    Status → Archived
+
+3. u can add audit log for each step and notified about it
+4. use case
+    [Writer]
+    - Create Article
+    - Edit Draft
+    - Submit Article
+    - View Notes
+    - Revise Article
+
+    [Editor]
+    - Review Article
+    - Add Notes
+    - Request Revision
+    - Approve Article
+
+    [Admin]
+    - Final Review
+    - Publish Article
+    - Archive Article
+    - Override Article Status
+5. activity diagram
+    Start
+    ↓
+    Writer creates article (Draft)
+    ↓
+    Submit article
+    ↓
+    Editor reviews
+    ↓
+    [Decision: Need revision?]
+
+    YES → Add Notes → Send to Writer → Writer revises → Resubmit → Back to Editor
+
+    NO → Approve Article
+    ↓
+    Send to Admin
+    ↓
+    Admin Final Review
+    ↓
+    [Decision]
+
+    Publish → End
+    Archive → End
+6. state diagram
+    [DRAFT]
+    ↓ submit
+    [SUBMITTED]
+    ↓ review
+    [UNDER_REVIEW]
+
+    [UNDER_REVIEW]
+    → request revision → [REVISION_REQUESTED]
+    → approve → [APPROVED]
+
+    [REVISION_REQUESTED]
+    ↓ revise
+    [REVISED]
+    ↓ review
+    [UNDER_REVIEW]
+
+    [APPROVED]
+    ↓ send to admin
+    [FINAL_REVIEW]
+
+    [FINAL_REVIEW]
+    → publish → [PUBLISHED]
+    → archive → [ARCHIVED]

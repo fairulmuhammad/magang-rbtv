@@ -39,6 +39,32 @@ class ArticlesTable
                     ->sortable()
                     ->toggleable(),
 
+                \Filament\Tables\Columns\TextColumn::make('workflow_status')
+                    ->label('Workflow Status')
+                    ->badge()
+                    ->formatStateUsing(function ($state) {
+                        try {
+                            return WorkflowStatus::from($state)->label();
+                        } catch (\ValueError) {
+                            return ucfirst($state);
+                        }
+                    })
+                    ->color(function ($state) {
+                        try {
+                            return WorkflowStatus::from($state)->color();
+                        } catch (\ValueError) {
+                            return 'gray';
+                        }
+                    })
+                    ->icon(function ($state) {
+                        try {
+                            return WorkflowStatus::from($state)->icon();
+                        } catch (\ValueError) {
+                            return 'heroicon-o-document-text';
+                        }
+                    })
+                    ->sortable(),
+
                 \Filament\Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -46,7 +72,8 @@ class ArticlesTable
                         'published' => 'success',
                         'archived' => 'danger',
                     })
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 \Filament\Tables\Columns\TextColumn::make('published_at')
                     ->label('Published')
@@ -84,12 +111,27 @@ class ArticlesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                \Filament\Tables\Filters\SelectFilter::make('workflow_status')
+                    ->label('Workflow Status')
+                    ->options([
+                        'draft' => 'Draft',
+                        'submitted' => 'Submitted to Supervisor',
+                        'under_review' => 'Under Review',
+                        'revision_requested' => 'Revision Requested',
+                        'revised' => 'Revised',
+                        'approved_by_editor' => 'Approved by Supervisor',
+                        'final_review' => 'Final Review by Redaktur',
+                        'published' => 'Published',
+                        'archived' => 'Archived',
+                    ]),
+
                 \Filament\Tables\Filters\SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
                         'published' => 'Published',
                         'archived' => 'Archived',
-                    ]),
+                    ])
+                    ->hidden(),
 
                 \Filament\Tables\Filters\SelectFilter::make('category')
                     ->relationship('category', 'name'),
@@ -119,7 +161,7 @@ class ArticlesTable
             ])
             ->recordActions([
                 Action::make('submit')
-                    ->label('Submit to Editor')
+                    ->label('Submit to Supervisor')
                     ->icon('heroicon-o-paper-airplane')
                     ->color('info')
                     ->requiresConfirmation()
@@ -134,16 +176,17 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Submitted, $actor);
 
                         Notification::make()
-                            ->title('Article submitted to editor')
+                            ->title('Article submitted to Supervisor')
                             ->success()
                             ->send();
                     }),
-                Action::make('request_revision')
-                    ->label('Request Revision')
-                    ->icon('heroicon-o-arrow-uturn-left')
+
+                Action::make('startReview')
+                    ->label('Start Review')
+                    ->icon('heroicon-o-eye')
                     ->color('warning')
                     ->requiresConfirmation()
-                    ->visible(fn ($record) => auth()->user()?->can('revisions', $record))
+                    ->visible(fn ($record) => auth()->user()?->can('startReview', $record) && $record->workflow_status === 'submitted')
                     ->action(function ($record): void {
                         $actor = auth()->user();
 
@@ -151,19 +194,54 @@ class ArticlesTable
                             return;
                         }
 
-                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Revisions, $actor);
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::UnderReview, $actor);
 
                         Notification::make()
-                            ->title('Revision request sent')
+                            ->title('Review started')
                             ->success()
                             ->send();
                     }),
-                Action::make('approve')
-                    ->label('Approve')
+
+                Action::make('requestRevisions')
+                    ->label('Request Revisions')
+                    ->icon('heroicon-o-exclamation-circle')
+                    ->color('warning')
+                    ->form([
+                        \Filament\Forms\Components\Textarea::make('revision_notes')
+                            ->label('Feedback to Writer')
+                            ->required()
+                            ->minLength(10)
+                            ->placeholder('Explain what needs to be revised...')
+                            ->rows(6)
+                            ->helperText('Be specific and constructive. The writer will see this message.'),
+                    ])
+                    ->visible(fn ($record) => auth()->user()?->can('requestRevisions', $record) && $record->workflow_status === 'under_review')
+                    ->action(function ($record, array $data): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition(
+                            $record,
+                            WorkflowStatus::RevisionRequested,
+                            $actor,
+                            $data['revision_notes']
+                        );
+
+                        Notification::make()
+                            ->title('Revision request sent with feedback')
+                            ->success()
+                            ->send();
+                    }),
+
+                Action::make('approveByEditor')
+                    ->label('Approve & Send to Redaktur')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->visible(fn ($record) => auth()->user()?->can('approve', $record))
+                    ->visible(fn ($record) => auth()->user()?->can('approveByEditor', $record) && $record->workflow_status === 'under_review')
                     ->action(function ($record): void {
                         $actor = auth()->user();
 
@@ -171,19 +249,41 @@ class ArticlesTable
                             return;
                         }
 
-                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Approved, $actor);
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::ApprovedByEditor, $actor);
 
                         Notification::make()
-                            ->title('Article approved')
+                            ->title('Article approved by Supervisor')
                             ->success()
                             ->send();
                     }),
+
+                Action::make('sendToRedaktur')
+                    ->label('Send to Final Review')
+                    ->icon('heroicon-o-document-check')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('sendToRedaktur', $record) && $record->workflow_status === 'approved_by_editor')
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::FinalReview, $actor);
+
+                        Notification::make()
+                            ->title('Article sent to Redaktur for final review')
+                            ->success()
+                            ->send();
+                    }),
+
                 Action::make('publish')
                     ->label('Publish')
-                    ->icon('heroicon-o-megaphone')
+                    ->icon('heroicon-o-rocket-launch')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn ($record) => auth()->user()?->can('publish', $record))
+                    ->visible(fn ($record) => auth()->user()?->can('publish', $record) && $record->workflow_status === 'final_review')
                     ->action(function ($record): void {
                         $actor = auth()->user();
 
@@ -198,6 +298,7 @@ class ArticlesTable
                             ->success()
                             ->send();
                     }),
+
                 EditAction::make(),
                 DeleteAction::make(),
             ])

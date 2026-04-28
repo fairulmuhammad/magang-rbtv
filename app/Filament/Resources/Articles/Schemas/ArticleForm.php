@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles\Schemas;
 
+use App\Enums\WorkflowStatus;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,50 @@ class ArticleForm
     {
         return $schema
             ->components([
+                \Filament\Forms\Components\TextInput::make('workflow_status_label')
+                    ->label('Workflow Status')
+                    ->disabled()
+                    ->formatStateUsing(function (?Model $record) {
+                        if (!$record) {
+                            return 'Draft';
+                        }
+
+                        try {
+                            $enum = \App\Enums\WorkflowStatus::from($record->workflow_status ?? 'draft');
+                            return $enum->label();
+                        } catch (\ValueError) {
+                            return ucfirst($record->workflow_status ?? 'draft');
+                        }
+                    })
+                    ->columnSpanFull()
+                    ->helperText(fn (?Model $record) => $record?->submitted_at ? 'Submitted on ' . $record->submitted_at->format('M d, Y H:i') : 'Not yet submitted')
+                    ->hidden(fn (?Model $record) => $record === null),
+
+                \Filament\Forms\Components\Textarea::make('revision_notes')
+                    ->label('Revision Notes')
+                    ->disabled(fn (?Model $record) => !(
+                        $record
+                        && auth()->user()?->can('requestRevisions', $record)
+                        && in_array($record->workflow_status, [WorkflowStatus::UnderReview->value, WorkflowStatus::Revised->value], true)
+                    ))
+                    ->columnSpanFull()
+                    ->rows(5)
+                    ->placeholder('Write revision feedback for the writer...')
+                    ->helperText(fn (?Model $record) => $record?->revision_notes_updated_at
+                        ? 'Received on ' . $record->revision_notes_updated_at->format('M d, Y H:i')
+                        : (
+                            auth()->user()?->can('requestRevisions', $record ?? new \App\Models\Article())
+                            ? 'Use Request Revisions to send feedback to the writer.'
+                            : (auth()->user()?->can('startReview', $record ?? new \App\Models\Article())
+                                ? 'Start review first, then you can request revisions with notes.'
+                                : null)
+                        ))
+                    ->hidden(fn (?Model $record) => !$record || (
+                        !$record->revision_notes
+                        && !auth()->user()?->can('requestRevisions', $record)
+                        && !auth()->user()?->can('startReview', $record)
+                    )),
+
                 \Filament\Forms\Components\TextInput::make('title')
                     ->required()
                     ->maxLength(255)
