@@ -213,16 +213,30 @@ Implementation Notes:
 - Published / Archived -> notify Writer and editorial reviewers.
 - Draft autosave/create remains quiet.
 
-### Phase 6 - Audit Log Completion
+### Phase 6 - Audit Log Completion ✅ COMPLETE (May 2, 2026)
 Goal: traceability for editorial decisions.
 
 Tasks:
-1. Log every transition with actor, from_status, to_status, reason/note, timestamp.
-2. Log publish/archive decision details.
-3. Add simple audit timeline panel on article detail/edit view.
+1. ✅ Log every transition with actor, from_status, to_status, reason/note, timestamp.
+2. ✅ Log publish/archive decision details.
+3. ✅ Add simple audit timeline panel on article detail/edit view.
+
+Implementation Details:
+- Migration: [database/migrations/2026_05_02_000000_add_workflow_fields_to_audit_logs.php](database/migrations/2026_05_02_000000_add_workflow_fields_to_audit_logs.php) — Adds from_status, to_status, reason columns to audit_logs table
+- AuditLog Model: Updated fillable array with new workflow fields
+- ArticleWorkflowService: transition() now captures from_status, to_status, and revision_notes as reason in audit log
+- Article Model: Added auditLogs() relationship for morphMany relationship
+- EditArticle Page: Added getAuditLogs() method and custom render() method to display timeline
+- Audit Timeline View: [resources/views/filament/articles/audit-timeline.blade.php](resources/views/filament/articles/audit-timeline.blade.php) — Visual timeline with actor, from→to status, feedback excerpt, and timestamp
+- Edit Article View: [resources/views/filament/articles/edit-article.blade.php](resources/views/filament/articles/edit-article.blade.php) — Custom page template including audit timeline
 
 Definition of Done:
-- All critical actions are auditable from UI and DB.
+- ✅ All critical actions are auditable from UI and DB.
+- ✅ Workflow transitions logged with full context (actor, states, reason/feedback)
+- ✅ Timeline panel visible on article edit page showing complete transition history
+- ✅ Timestamps and actor names displayed for all transitions
+
+Commit: 059e956 (pushed to origin/server)
 
 ### Phase 7 - UI Clarity & Role Dashboards
 Goal: make status and queues obvious.
@@ -235,8 +249,11 @@ Tasks:
 2. Status badge color map and labels standardized.
 3. Filter presets per role.
 
-Definition of Done:
-- Each role lands on actionable queue, not generic list.
+Status: READY TO START
+- Phase 6 complete, all transition data now auditable
+- Next: Implement role-specific dashboard views with queue filtering
+- Files to modify: app/Filament/Pages/Dashboard.php, create dashboard widgets per role
+
 
 ### Phase 8 - Hardening, Test, Rollout
 Goal: release safely.
