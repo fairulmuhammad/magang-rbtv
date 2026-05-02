@@ -112,8 +112,14 @@ class Article extends Model
     }
 
     /**
-     * Get the workflow status as an enum.
+     * Get the audit logs for this article.
      */
+    public function auditLogs()
+    {
+        return $this->morphMany(AuditLog::class, 'target');
+    }
+
+    /**
     public function getWorkflowStatusEnum(): \App\Enums\WorkflowStatus
     {
         return \App\Enums\WorkflowStatus::from($this->workflow_status ?? 'draft');

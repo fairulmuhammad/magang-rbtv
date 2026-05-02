@@ -4,15 +4,19 @@ namespace App\Filament\Resources\Articles\Pages;
 
 use App\Enums\WorkflowStatus;
 use App\Filament\Resources\Articles\ArticleResource;
+use App\Models\AuditLog;
 use App\Services\ArticleWorkflowService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Collection;
 
 class EditArticle extends EditRecord
 {
     protected static string $resource = ArticleResource::class;
+
+    protected string $view = 'filament.articles.edit-article';
 
     public function getTitle(): string
     {
@@ -20,6 +24,21 @@ class EditArticle extends EditRecord
         $status = $article->getWorkflowStatusLabel();
 
         return $article->title . " — {$status}";
+    }
+
+    /**
+     * Get audit logs for the current article (workflow transitions only).
+     */
+    public function getAuditLogs(): Collection
+    {
+        $article = $this->getRecord();
+
+        return AuditLog::query()
+            ->where('target_type', 'App\\Models\\Article')
+            ->where('target_id', $article->id)
+            ->where('action', 'article.workflow.transition')
+            ->orderByDesc('created_at')
+            ->get();
     }
 
     /**
@@ -193,5 +212,13 @@ class EditArticle extends EditRecord
         return [
             DeleteAction::make(),
         ];
+    }
+
+    public function render()
+    {
+        return parent::render()
+            ->with([
+                'auditLogs' => $this->getAuditLogs(),
+            ]);
     }
 }

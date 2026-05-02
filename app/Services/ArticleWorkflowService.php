@@ -97,7 +97,8 @@ class ArticleWorkflowService
 
         $this->sendWorkflowNotification($article, $to, $actor);
 
-        $this->auditLogService->log(
+        // Create audit log with workflow-specific fields
+        $auditLog = $this->auditLogService->log(
             $actor->id,
             'article.workflow.transition',
             $article,
@@ -113,6 +114,13 @@ class ArticleWorkflowService
                 'published_at' => $article->published_at,
             ]
         );
+
+        // Update with workflow-specific fields
+        $auditLog->update([
+            'from_status' => $oldValues['workflow_status'] ?? $oldValues['status'],
+            'to_status' => $to->value,
+            'reason' => $revisionNotes, // Store revision notes as reason
+        ]);
 
         return $article;
     }
