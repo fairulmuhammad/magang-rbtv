@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 
 class EditArticle extends EditRecord
@@ -214,11 +215,9 @@ class EditArticle extends EditRecord
         ];
     }
 
-    public function render()
+    public function render(): View
     {
         return parent::render()
-            ->with([
-                'auditLogs' => $this->getAuditLogs(),
-            ]);
+            ->with('auditLogs', $this->getAuditLogs());
     }
 }
