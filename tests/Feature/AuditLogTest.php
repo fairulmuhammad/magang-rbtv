@@ -8,8 +8,9 @@ use App\Services\ArticleWorkflowService;
 
 test('workflow transition creates audit log entry', function () {
     $admin = User::factory()->create(['role' => 'admin']);
-    $article = Article::factory()->draft()->create([
-        'workflow_status' => WorkflowStatus::Approved->value,
+    $article = Article::factory()->create([
+        'workflow_status' => WorkflowStatus::FinalReview->value,
+        'status' => 'draft',
     ]);
 
     $service = app(ArticleWorkflowService::class);
@@ -24,6 +25,9 @@ test('workflow transition creates audit log entry', function () {
 
     expect($audit)->not->toBeNull();
     expect($audit->actor_id)->toBe($admin->id);
-    expect($audit->old_values['workflow_status'])->toBe(WorkflowStatus::Approved->value);
+    expect($audit->old_values['workflow_status'])->toBe(WorkflowStatus::FinalReview->value);
     expect($audit->new_values['workflow_status'])->toBe(WorkflowStatus::Published->value);
+    expect($audit->from_status)->toBe(WorkflowStatus::FinalReview->value);
+    expect($audit->to_status)->toBe(WorkflowStatus::Published->value);
+    expect($audit->reason)->toBeNull();
 });

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Enums\WorkflowStatus;
 
 class Article extends Model
 {
@@ -119,10 +120,9 @@ class Article extends Model
         return $this->morphMany(AuditLog::class, 'target');
     }
 
-    /**
-    public function getWorkflowStatusEnum(): \App\Enums\WorkflowStatus
+    public function getWorkflowStatusEnum(): WorkflowStatus
     {
-        return \App\Enums\WorkflowStatus::from($this->workflow_status ?? 'draft');
+        return WorkflowStatus::from($this->workflow_status ?? WorkflowStatus::Draft->value);
     }
 
     /**

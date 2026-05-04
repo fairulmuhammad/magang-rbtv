@@ -78,8 +78,6 @@ class User extends Authenticatable implements FilamentUser
                 Permissions::ARTICLE_SUBMIT,
                 Permissions::ARTICLE_REVIEW,
                 Permissions::ARTICLE_APPROVE,
-                Permissions::ARTICLE_PUBLISH,
-                Permissions::ARTICLE_ARCHIVE,
                 Permissions::CATEGORY_MANAGE,
                 Permissions::TAG_MANAGE,
                 Permissions::AD_MANAGE,

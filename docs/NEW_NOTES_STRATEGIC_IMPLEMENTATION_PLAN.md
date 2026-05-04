@@ -271,6 +271,32 @@ Definition of Done:
 - No unauthorized transition paths.
 - Notification and audit behavior verified end-to-end.
 
+Release runbook:
+1. Run the focused workflow suite.
+   - `php artisan test tests/Feature/ArticleWorkflowTest.php tests/Feature/AuditLogTest.php tests/Feature/PolicyTest.php tests/Feature/AdminArticleTest.php tests/Feature/WorkflowNotificationTest.php tests/Feature/WorkflowMigrationRollbackTest.php`
+2. Validate the admin panel on dev.
+   - Submit an article as Writer.
+   - Move it through Supervisor review.
+   - Confirm Final Review appears for Redaktur only.
+   - Confirm publish and archive notifications land in the database notification tray.
+3. Run editor UAT.
+   - Confirm editors can review, request revisions, and send to Redaktur.
+   - Confirm editors cannot publish.
+4. Prepare production release.
+   - Take a database backup.
+   - Deploy code.
+   - Run migrations.
+   - Verify the admin dashboard and workflow queues.
+5. Roll back only if the workflow checks fail.
+   - Roll back the workflow migrations first.
+   - Restore the last known good deployment.
+   - Re-run the focused suite after rollback.
+
+Rollback checklist:
+1. Articles workflow migration can roll back and re-apply.
+2. Audit log workflow migration can roll back and re-apply.
+3. No data loss in `articles.workflow_status`, `submitted_at`, `reviewed_at`, `approved_at`, `audit_logs.from_status`, `audit_logs.to_status`, or `audit_logs.reason`.
+
 ## Data & Compatibility Rules
 1. Never break existing articles during status migration.
 2. Keep old status values mappable until full migration completion.

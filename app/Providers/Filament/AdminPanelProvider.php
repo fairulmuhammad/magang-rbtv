@@ -59,6 +59,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                \App\Filament\Widgets\WriterWorkflowWidget::class,
+                \App\Filament\Widgets\SupervisorWorkflowWidget::class,
+                \App\Filament\Widgets\RedakturWorkflowWidget::class,
                 \App\Filament\Widgets\StatsOverviewWidget::class,
                 \App\Filament\Widgets\ArticlesChartWidget::class,
                 \App\Filament\Widgets\LatestArticlesWidget::class,

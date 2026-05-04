@@ -17,7 +17,6 @@ class EditArticle extends EditRecord
 {
     protected static string $resource = ArticleResource::class;
 
-    protected string $view = 'filament.articles.edit-article';
 
     public function getTitle(): string
     {

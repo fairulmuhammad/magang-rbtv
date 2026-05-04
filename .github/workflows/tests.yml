@@ -117,6 +117,9 @@ jobs:
           mkdir -p bootstrap/cache
           php artisan key:generate
 
+      - name: Run Phase 8 workflow suite
+        run: ./vendor/bin/pest --colors=always tests/Feature/ArticleWorkflowTest.php tests/Feature/AuditLogTest.php tests/Feature/PolicyTest.php tests/Feature/AdminArticleTest.php tests/Feature/WorkflowNotificationTest.php tests/Feature/WorkflowMigrationRollbackTest.php
+
       - name: Run tests (Pest)
         if: matrix.php != '8.4'
         run: ./vendor/bin/pest --colors=always

@@ -80,4 +80,18 @@ enum WorkflowStatus: string
     {
         return array_map(static fn (self $status) => $status->value, self::cases());
     }
+
+    /**
+     * Get key/value options for selects and filters.
+     *
+     * @return array<string, string>
+     */
+    public static function options(): array
+    {
+        return array_reduce(self::cases(), static function (array $options, self $status): array {
+            $options[$status->value] = $status->label();
+
+            return $options;
+        }, []);
+    }
 }

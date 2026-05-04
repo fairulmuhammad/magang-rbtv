@@ -14,15 +14,7 @@ return new class() extends Migration
         $driver = Schema::getConnection()->getDriverName();
 
         Schema::table('articles', function (Blueprint $table) use ($driver) {
-            $workflowStatus = $table->enum('workflow_status', [
-                'draft',
-                'submitted',
-                'reviewed',
-                'revisions',
-                'approved',
-                'published',
-                'archived',
-            ])->default('draft');
+            $workflowStatus = $table->string('workflow_status')->default('draft');
 
             if ($driver === 'mysql') {
                 $workflowStatus->after('status');
@@ -44,6 +36,7 @@ return new class() extends Migration
     public function down(): void
     {
         Schema::table('articles', function (Blueprint $table) {
+            $table->dropIndex(['workflow_status']);
             $table->dropForeign(['reviewed_by']);
             $table->dropForeign(['approved_by']);
             $table->dropColumn([

@@ -72,7 +72,7 @@ test('admin can edit any article', function () {
     expect($admin->can('update', $article))->toBeTrue();
 });
 
-test('only admin and editor can delete articles', function () {
+test('only admin can delete articles', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
@@ -80,21 +80,21 @@ test('only admin and editor can delete articles', function () {
     $article = Article::factory()->create();
 
     expect($admin->can('delete', $article))->toBeTrue();
-    expect($editor->can('delete', $article))->toBeTrue();
+    expect($editor->can('delete', $article))->toBeFalse();
     expect($writer->can('delete', $article))->toBeFalse();
 });
 
-test('only admin and editor can publish articles', function () {
+test('only admin can publish articles', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
 
     $article = Article::factory()->draft()->create([
-        'workflow_status' => WorkflowStatus::Approved->value,
+        'workflow_status' => WorkflowStatus::FinalReview->value,
     ]);
 
     expect($admin->can('publish', $article))->toBeTrue();
-    expect($editor->can('publish', $article))->toBeTrue();
+    expect($editor->can('publish', $article))->toBeFalse();
     expect($writer->can('publish', $article))->toBeFalse();
 });
 

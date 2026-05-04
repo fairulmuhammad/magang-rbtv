@@ -44,7 +44,7 @@ test('admin can publish article', function () {
     $article = Article::factory()->draft()->create([
         'user_id' => $admin->id,
         'status' => 'draft',
-        'workflow_status' => WorkflowStatus::Approved->value,
+        'workflow_status' => WorkflowStatus::FinalReview->value,
         'published_at' => null,
     ]);
 
@@ -61,7 +61,7 @@ test('admin can publish article', function () {
     expect($article->fresh()->published_at)->not->toBeNull();
 });
 
-test('editor can create and publish article', function () {
+test('editor can create article but cannot publish', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $category = Category::factory()->create();
 
@@ -71,10 +71,10 @@ test('editor can create and publish article', function () {
         'user_id' => $editor->id,
         'category_id' => $category->id,
         'status' => 'draft',
-        'workflow_status' => WorkflowStatus::Approved->value,
+        'workflow_status' => WorkflowStatus::FinalReview->value,
     ]);
 
-    expect($editor->can('publish', $article))->toBeTrue();
+    expect($editor->can('publish', $article))->toBeFalse();
     expect($article->status)->toBe('draft');
 });
 

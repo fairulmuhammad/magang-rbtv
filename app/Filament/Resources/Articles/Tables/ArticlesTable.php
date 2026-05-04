@@ -111,19 +111,36 @@ class ArticlesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                \Filament\Tables\Filters\SelectFilter::make('queue_preset')
+                    ->label('Queue Preset')
+                    ->options([
+                        'writer_queue' => 'Writer Queue',
+                        'supervisor_queue' => 'Supervisor Queue',
+                        'redaktur_queue' => 'Redaktur Queue',
+                    ])
+                    ->query(function ($query, array $data) {
+                        return match ($data['value'] ?? null) {
+                            'writer_queue' => $query->whereIn('workflow_status', [
+                                WorkflowStatus::Draft->value,
+                                WorkflowStatus::RevisionRequested->value,
+                                WorkflowStatus::Revised->value,
+                            ]),
+                            'supervisor_queue' => $query->whereIn('workflow_status', [
+                                WorkflowStatus::Submitted->value,
+                                WorkflowStatus::Revised->value,
+                                WorkflowStatus::UnderReview->value,
+                            ]),
+                            'redaktur_queue' => $query->whereIn('workflow_status', [
+                                WorkflowStatus::ApprovedByEditor->value,
+                                WorkflowStatus::FinalReview->value,
+                            ]),
+                            default => $query,
+                        };
+                    }),
+
                 \Filament\Tables\Filters\SelectFilter::make('workflow_status')
                     ->label('Workflow Status')
-                    ->options([
-                        'draft' => 'Draft',
-                        'submitted' => 'Submitted to Supervisor',
-                        'under_review' => 'Under Review',
-                        'revision_requested' => 'Revision Requested',
-                        'revised' => 'Revised',
-                        'approved_by_editor' => 'Approved by Supervisor',
-                        'final_review' => 'Final Review by Redaktur',
-                        'published' => 'Published',
-                        'archived' => 'Archived',
-                    ]),
+                    ->options(WorkflowStatus::options()),
 
                 \Filament\Tables\Filters\SelectFilter::make('status')
                     ->options([
