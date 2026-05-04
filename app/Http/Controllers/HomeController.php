@@ -82,55 +82,32 @@ class HomeController extends Controller
             return $articles;
         });
 
-        // Get articles by category for sections - use category IDs instead of LIKE for performance
-        $politicsCategoryIds = cache()->remember('category.politics.ids', 3600, function () {
-            return Category::where('name', 'LIKE', '%Politik%')
-                ->orWhere('name', 'LIKE', '%Pemerintah%')
-                ->pluck('id');
-        });
-
-        $sportsCategoryIds = cache()->remember('category.sports.ids', 3600, function () {
-            return Category::where('name', 'LIKE', '%Olahraga%')
-                ->orWhere('name', 'LIKE', '%Sport%')
-                ->pluck('id');
-        });
-
-        $cultureCategoryIds = cache()->remember('category.culture.ids', 3600, function () {
-            return Category::where('name', 'LIKE', '%Budaya%')
-                ->orWhere('name', 'LIKE', '%Kultur%')
-                ->orWhere('name', 'LIKE', '%Wisata%')
-                ->pluck('id');
-        });
-
-        // Cache category articles for 10 minutes
-        $politicsArticles = cache()->remember('homepage.politics_articles', 600, function () use ($politicsCategoryIds) {
-            return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
-                ->with(['category:id,name,slug'])
-                ->whereIn('category_id', $politicsCategoryIds)
-                ->orderBy('published_at', 'desc')
+        // Get top 4 categories dynamically for homepage sections
+        $topCategorySections = cache()->remember('homepage.top_category_sections', 600, function () {
+            $topCategories = Category::withCount('articles')
+                ->where('articles_count', '>', 0)
+                ->orderByDesc('articles_count')
                 ->take(4)
                 ->get();
-        });
 
-        $sportsArticles = cache()->remember('homepage.sports_articles', 600, function () use ($sportsCategoryIds) {
-            return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
-                ->with(['category:id,name,slug'])
-                ->whereIn('category_id', $sportsCategoryIds)
-                ->orderBy('published_at', 'desc')
-                ->take(4)
-                ->get();
-        });
-
-        $cultureArticles = cache()->remember('homepage.culture_articles', 600, function () use ($cultureCategoryIds) {
-            return Article::published()
-                ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
-                ->with(['category:id,name,slug'])
-                ->whereIn('category_id', $cultureCategoryIds)
-                ->orderBy('published_at', 'desc')
-                ->take(4)
-                ->get();
+            $sections = [];
+            foreach ($topCategories as $category) {
+                $articles = Article::published()
+                    ->select('id', 'title', 'slug', 'featured_image_url', 'category_id', 'published_at', 'views_count')
+                    ->with(['category:id,name,slug'])
+                    ->where('category_id', $category->id)
+                    ->orderByDesc('published_at')
+                    ->take(4)
+                    ->get();
+                
+                if ($articles->isNotEmpty()) {
+                    $sections[] = [
+                        'category' => $category,
+                        'articles' => $articles
+                    ];
+                }
+            }
+            return collect($sections);
         });
 
         // Get other news articles (separate from featured) - cached for 5 minutes
@@ -167,9 +144,7 @@ class HomeController extends Controller
             'featuredArticles',
             'otherArticles',
             'breakingNews',
-            'politicsArticles',
-            'sportsArticles',
-            'cultureArticles',
+            'topCategorySections',
             'categories',
             'popularArticles',
             'latestArticles',

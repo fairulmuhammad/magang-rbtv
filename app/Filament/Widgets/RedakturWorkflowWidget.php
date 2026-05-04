@@ -46,7 +46,10 @@ class RedakturWorkflowWidget extends WorkflowQueueWidget
         return [
             [
                 'label' => 'Final Review Queue',
-                'count' => Article::query()->where('workflow_status', WorkflowStatus::FinalReview->value)->count(),
+                'count' => Article::query()->whereIn('workflow_status', [
+                    WorkflowStatus::ApprovedByEditor->value,
+                    WorkflowStatus::FinalReview->value,
+                ])->count(),
                 'url' => $this->queueUrl('redaktur_queue'),
                 'tone' => 'danger',
                 'hint' => 'Ready for final approval or publish',

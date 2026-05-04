@@ -83,3 +83,29 @@ Route::prefix('api')->group(function () {
         return response()->json(['success' => true]);
     });
 });
+
+Route::get('/intelligent-fix', function () {
+    try {
+        $output = "Columns in articles:\n";
+        $columns = \Illuminate\Support\Facades\Schema::getColumnListing('articles');
+        $output .= implode(', ', $columns) . "\n\n";
+
+        $output .= "Migrations:\n";
+        $migrations = \Illuminate\Support\Facades\DB::table('migrations')->orderBy('id', 'desc')->take(15)->get();
+        foreach ($migrations as $m) {
+            $output .= "{$m->id} - {$m->migration}\n";
+        }
+
+        return response($output)->header('Content-Type', 'text/plain');
+    } catch (\Exception $e) {
+        return response("Error: " . $e->getMessage())->header('Content-Type', 'text/plain');
+    }
+});
+
+
+
+
+
+
+
+

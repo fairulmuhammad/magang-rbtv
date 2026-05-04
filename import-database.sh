@@ -36,6 +36,11 @@ fi
 echo "⏳ Waiting for MySQL to be ready..."
 sleep 5
 
+# Create a safety backup before overwriting
+BACKUP_FILE="database/import/safety_backup_$(date +%Y%m%d_%H%M%S).sql"
+echo "🛡️ Creating safety backup before import to: $BACKUP_FILE..."
+docker exec magang-server-db mysqldump -uroot -psecret magang_news_new > "$BACKUP_FILE" 2>/dev/null || echo "⚠️ Warning: Failed to create safety backup, but proceeding..."
+
 # Import database
 echo "📥 Importing database (this may take a few minutes - 40MB file)..."
 SQL_FILE="database/import/server_latest_export.sql"

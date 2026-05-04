@@ -1,3 +1,19 @@
+{{--
+    ============================================================
+    LAYOUT: app.blade.php
+    VERSION: v2.0.0 — 2026-05-04
+    DESCRIPTION:
+      - Global layout for all public-facing pages (homepage,
+        category, article, search).
+      - Includes Inter font, navigation bar, footer, ad slots,
+        and breaking-news ticker.
+      - Sidebar and main content use a 12-column grid system.
+    REVERT NOTES:
+      To roll back this layout, run:
+        git checkout server -- resources/views/layouts/app.blade.php
+      Or check git log for the commit tagged 'v2.0.0-ui-refresh'
+    ============================================================
+--}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -26,14 +42,19 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-50">
+<body class="antialiased bg-gray-50 text-gray-900">
     <!-- News Ticker -->
     @if(isset($showTicker) && $showTicker)
     <div class="bg-red-600 text-white py-2 px-4 overflow-hidden">

@@ -1,0 +1,4 @@
+1. found error when try to edit or create article. the error is on block content. it cant be put any content innit like teks or whatsoever. it happen both on writer and editor. i dont check on admin side
+2. how the notification work? is it realtime or what? because when a writer already drafting or crate an article, then i logout and login as an editor, when i enter dashboard after i click login, there is no notification about the article that been make by writer
+3. docker failing when ther is error. like it suddenly wipe the data. there is no command like docker compose down -v or something like it i type to terminal it happen twice in a day
+4. last time i push the changes into branch main. there is error on job php 8.4 on error pint test

@@ -232,7 +232,7 @@ class ArticlesTable
                             ->rows(6)
                             ->helperText('Be specific and constructive. The writer will see this message.'),
                     ])
-                    ->visible(fn ($record) => auth()->user()?->can('requestRevisions', $record) && $record->workflow_status === 'under_review')
+                    ->visible(fn ($record) => auth()->user()?->can('requestRevisions', $record) && in_array($record->workflow_status, ['under_review', 'approved_by_editor', 'final_review']))
                     ->action(function ($record, array $data): void {
                         $actor = auth()->user();
 
@@ -300,7 +300,7 @@ class ArticlesTable
                     ->icon('heroicon-o-rocket-launch')
                     ->color('danger')
                     ->requiresConfirmation()
-                    ->visible(fn ($record) => auth()->user()?->can('publish', $record) && $record->workflow_status === 'final_review')
+                    ->visible(fn ($record) => auth()->user()?->can('publish', $record) && in_array($record->workflow_status, ['approved_by_editor', 'final_review']))
                     ->action(function ($record): void {
                         $actor = auth()->user();
 
