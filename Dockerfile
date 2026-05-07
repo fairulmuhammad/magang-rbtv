@@ -2,19 +2,22 @@
 # =============================================================================
 # Multi-mode: supports both development and production
 #
-#   Development (default):
+#   Development (default) — uses .env:
 #     docker compose up -d
 #     → Uses php artisan serve with file watching via volume mounts
 #
-#   Production (FrankenPHP Worker Mode):
-#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   Octane (FrankenPHP Worker Mode) — uses .env.octane:
+#     docker compose -f docker-compose.octane.yml up -d --build
 #     → Uses FrankenPHP native Caddyfile with worker mode, opcache, JIT
 # =============================================================================
 
 FROM dunglas/frankenphp:php8.4 AS base
 
-# Build argument: "dev" (default) or "prod"
+# Build arguments
+# APP_ENV: "dev" (default) or "prod" — selects php ini file
+# ENV_FILE: which .env file to bake into the image (.env by default)
 ARG APP_ENV=dev
+ARG ENV_FILE=.env
 
 WORKDIR /app
 
@@ -38,6 +41,12 @@ RUN curl -sS https://getcomposer.org/installer | php && \
 
 # Copy the rest of the app
 COPY . .
+
+# Bake the correct .env file into the image.
+# Dev stack:   ENV_FILE=.env        (docker-compose.yml)
+# Octane stack: ENV_FILE=.env.octane (docker-compose.octane.yml)
+# docker-compose environment: overrides still take precedence at runtime.
+RUN cp ${ENV_FILE} .env
 
 # Install dependencies including dev (for Telescope and other dev tools)
 RUN composer install --optimize-autoloader --no-scripts
