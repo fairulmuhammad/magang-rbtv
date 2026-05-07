@@ -46,13 +46,17 @@ COPY . .
 # Dev stack:   ENV_FILE=.env        (docker-compose.yml)
 # Octane stack: ENV_FILE=.env.octane (docker-compose.octane.yml)
 # docker-compose environment: overrides still take precedence at runtime.
-RUN cp ${ENV_FILE} .env
+RUN if [ "${ENV_FILE}" != ".env" ]; then cp ${ENV_FILE} .env; fi
 
 # Install dependencies including dev (for Telescope and other dev tools)
 RUN composer install --optimize-autoloader --no-scripts
 
 # Now run the post-install scripts
 RUN composer run-script post-autoload-dump
+# For production/Octane: generate the frankenphp-worker.php file
+RUN if [ "$APP_ENV" = "prod" ]; then \
+    php artisan octane:install --server=frankenphp; \
+    fi
 
 # Create storage symlink for public file access
 RUN php artisan storage:link

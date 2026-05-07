@@ -109,8 +109,8 @@ class ArticlePolicy
     }
 
     /**
-     * Request revisions: Under Review, Revised, ApprovedByEditor, FinalReview to Revision Requested.
-     * Supervisor or Redaktur action: asks writer to make changes.
+     * Request revisions: Under Review to Revision Requested.
+     * Supervisor action: asks writer to make changes.
      */
     public function requestRevisions(User $user, Article $article): bool
     {
@@ -118,12 +118,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::RevisionRequested,
-            [
-                WorkflowStatus::UnderReview,
-                WorkflowStatus::Revised,
-                WorkflowStatus::ApprovedByEditor,
-                WorkflowStatus::FinalReview,
-            ],
+            [WorkflowStatus::UnderReview, WorkflowStatus::Revised],
             Permissions::ARTICLE_REVIEW
         );
     }
@@ -178,7 +173,7 @@ class ArticlePolicy
     }
 
     /**
-     * Publish: Final Review or Approved by Editor to Published.
+     * Publish: Final Review to Published.
      * Redaktur action: publishes the article.
      */
     public function publish(User $user, Article $article): bool
@@ -187,7 +182,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::Published,
-            [WorkflowStatus::FinalReview, WorkflowStatus::ApprovedByEditor],
+            [WorkflowStatus::FinalReview],
             Permissions::ARTICLE_PUBLISH
         );
     }

@@ -22,7 +22,7 @@
 #   MySQL    → localhost:3308
 #   Redis    → localhost:6380
 # =============================================================================
-
+name: magang-octane
 services:
 
   # ---------------------------------------------------------------------------
@@ -34,6 +34,7 @@ services:
       args:
         APP_ENV: prod        # triggers php-prod.ini (opcache + JIT)
         ENV_FILE: .env.octane  # bakes Octane-specific env into the image
+    image: magang-rbtv-app-octane
     container_name: magang-octane-app
     # Override the default CMD (php artisan serve) with FrankenPHP native server
     command: ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
@@ -75,6 +76,7 @@ services:
       args:
         APP_ENV: prod
         ENV_FILE: .env.octane  # same env as the app container
+    image: magang-rbtv-worker-octane
     container_name: magang-octane-worker
     command: ["php", "artisan", "queue:work", "redis", "--queue=default", "--tries=3", "--sleep=3", "--timeout=60"]
     volumes: []

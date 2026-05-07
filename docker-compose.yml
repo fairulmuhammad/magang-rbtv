@@ -1,6 +1,10 @@
+name: magang-dev
+
 services:
+
   app:
     build: .
+    image: magang-rbtv-app-dev
     container_name: magang-server-app
     ports:
       - "8087:8080"
