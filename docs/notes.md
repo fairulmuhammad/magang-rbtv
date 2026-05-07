@@ -205,27 +205,3 @@ notes admin side
     [FINAL_REVIEW]
     → publish → [PUBLISHED]
     → archive → [ARCHIVED]
-
-
-    // new notes from antigravity
-    1. improve homepage. its kinda boring and need some new update ui (need update asap -7)
-    2. workflow on dashboard admin redaktur need to be updated on redaktur queue 
-        Redaktur Queue
-        Final review articles waiting for publication.
-
-        Final Review Queue
-
-        Ready for final approval or publish
-
-        0
-        Open queue
-        i tthink need more value, like if supervisor send approval of draft article it should be plus 1 first then admin can view which article need to be review, then after review they can approve or reject it. i dont know the logic of this value but it seems kinda off (need update asap -2)
-
-    3. on dashboard admin writer, spesificly on creating article, writer can input the content, the block content not active, and cannot write any text on section content. it kinda same probelem when i build this feature at the first, but i dont remember is it on migration or not (need update asap -1)
-    4. create one click setup like start.sh that can setup the enviroment directly without need to run multiple command. include from create container, setup database, migrate, and seed, and run the server and one something u do earlier using php fix-schema.php. this is important because i runn this project run on two different machine, one on my laptop and one on the remote server. on thre remote server rn is kinda facing the same issue. i want this setting so everyone can run this project easily (need update asap -5)
-    5. based on the current condition on pest test and php unit, i want to create blackbox testing, gimme the scenario and match it to the test (need update asap -3)
-    6. update ci for github action (need update asap -4)
-    7. please read all of the code and ensure that the problem previously that db wiped out do not happened again. because this is really important. (need update asap -6)
-    8. prepare bab 3 (need update asap -8)
-
-
