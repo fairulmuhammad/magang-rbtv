@@ -1,0 +1,553 @@
+{
+    "models": [
+        {
+            "name": "Ad",
+            "table": "default (lowercase plural)",
+            "relationships": []
+        },
+        {
+            "name": "Analytics",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "article (belongsTo)"
+            ]
+        },
+        {
+            "name": "Article",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "boot (belongsTo)",
+                "category (belongsTo)",
+                "tags (belongsTo)",
+                "analytics (hasMany)",
+                "reviewer (belongsTo)",
+                "approver (belongsTo)",
+                "user (belongsTo)"
+            ]
+        },
+        {
+            "name": "AuditLog",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "actor (belongsTo)"
+            ]
+        },
+        {
+            "name": "Category",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "boot (hasMany)",
+                "articles (hasMany)"
+            ]
+        },
+        {
+            "name": "Permission",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "roles (belongsTo)"
+            ]
+        },
+        {
+            "name": "Role",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "permissions (belongsTo)",
+                "users (belongsTo)"
+            ]
+        },
+        {
+            "name": "Tag",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "boot (belongsTo)",
+                "articles (belongsTo)"
+            ]
+        },
+        {
+            "name": "User",
+            "table": "default (lowercase plural)",
+            "relationships": [
+                "articles (hasMany)",
+                "roles (belongsTo)"
+            ]
+        }
+    ],
+    "migrations": [
+        {
+            "file": "0001_01_01_000000_create_users_table",
+            "table": "users",
+            "columns": [
+                "name (string)",
+                "email (string)",
+                "email_verified_at (timestamp)",
+                "password (string)",
+                "email (string)",
+                "token (string)",
+                "created_at (timestamp)",
+                "id (string)",
+                "user_id (foreignId)",
+                "user_agent (text)",
+                "payload (longText)",
+                "last_activity (integer)"
+            ],
+            "foreign_keys": [
+                "user_id"
+            ]
+        },
+        {
+            "file": "0001_01_01_000001_create_cache_table",
+            "table": "cache",
+            "columns": [
+                "key (string)",
+                "value (mediumText)",
+                "expiration (integer)",
+                "key (string)",
+                "owner (string)",
+                "expiration (integer)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "0001_01_01_000002_create_jobs_table",
+            "table": "jobs",
+            "columns": [
+                "queue (string)",
+                "payload (longText)",
+                "attempts (unsignedTinyInteger)",
+                "reserved_at (unsignedInteger)",
+                "available_at (unsignedInteger)",
+                "created_at (unsignedInteger)",
+                "id (string)",
+                "name (string)",
+                "total_jobs (integer)",
+                "pending_jobs (integer)",
+                "failed_jobs (integer)",
+                "failed_job_ids (longText)",
+                "options (mediumText)",
+                "cancelled_at (integer)",
+                "created_at (integer)",
+                "finished_at (integer)",
+                "uuid (string)",
+                "connection (text)",
+                "queue (text)",
+                "payload (longText)",
+                "exception (longText)",
+                "failed_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_132332_add_role_to_users_table",
+            "table": "users",
+            "columns": [
+                "role (dropColumn)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_132351_create_categories_table",
+            "table": "categories",
+            "columns": [
+                "name (string)",
+                "slug (string)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_132403_create_articles_table",
+            "table": "articles",
+            "columns": [
+                "user_id (foreignId)",
+                "category_id (foreignId)",
+                "title (string)",
+                "slug (string)",
+                "content (longText)",
+                "featured_image_url (string)",
+                "published_at (timestamp)"
+            ],
+            "foreign_keys": [
+                "user_id",
+                "category_id"
+            ]
+        },
+        {
+            "file": "2025_10_02_132419_create_tags_table",
+            "table": "tags",
+            "columns": [
+                "name (string)",
+                "slug (string)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_132448_create_article_tag_table",
+            "table": "article_tag",
+            "columns": [
+                "article_id (foreignId)",
+                "tag_id (foreignId)"
+            ],
+            "foreign_keys": [
+                "article_id",
+                "tag_id"
+            ]
+        },
+        {
+            "file": "2025_10_02_132459_create_ads_table",
+            "table": "ads",
+            "columns": [
+                "title (string)",
+                "image_url (string)",
+                "link_url (string)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_132512_create_analytics_table",
+            "table": "analytics",
+            "columns": [
+                "article_id (foreignId)",
+                "ip_address (string)",
+                "user_agent (text)",
+                "viewed_at (timestamp)"
+            ],
+            "foreign_keys": [
+                "article_id"
+            ]
+        },
+        {
+            "file": "2025_10_02_135000_create_sample_articles",
+            "table": "unknown",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_143730_add_color_description_active_to_categories_table",
+            "table": "categories",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_143749_add_color_description_active_to_categories_table",
+            "table": "categories",
+            "columns": [
+                "description (text)",
+                "is_active (boolean)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_143834_add_color_description_active_to_tags_table",
+            "table": "tags",
+            "columns": [
+                "description (text)",
+                "is_active (boolean)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_161622_add_view_count_to_articles_table",
+            "table": "articles",
+            "columns": [
+                "view_count (bigInteger)",
+                "view_count (dropColumn)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_02_164826_fix_article_image_urls",
+            "table": "unknown",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_03_170144_add_admin_control_fields_to_articles_table",
+            "table": "articles",
+            "columns": [
+                "is_featured (boolean)",
+                "is_popular (boolean)",
+                "is_trending (boolean)",
+                "display_priority (integer)",
+                "views_count (integer)",
+                "excerpt (text)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_03_171541_add_missing_fields_to_categories_table",
+            "table": "categories",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_20_032320_add_clicks_to_ads_table",
+            "table": "ads",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_20_032327_add_clicks_to_ads_table",
+            "table": "ads",
+            "columns": [
+                "clicks (integer)",
+                "views (integer)",
+                "last_clicked_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_10_26_091147_create_notifications_table",
+            "table": "notifications",
+            "columns": [
+                "id (uuid)",
+                "type (string)",
+                "notifiable (morphs)",
+                "data (text)",
+                "read_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2025_12_01_132424_create_telescope_entries_table",
+            "table": "unknown",
+            "columns": [
+                "sequence (bigIncrements)",
+                "uuid (uuid)",
+                "batch_id (uuid)",
+                "family_hash (string)",
+                "should_display_on_index (boolean)",
+                "content (longText)",
+                "created_at (dateTime)",
+                "uuid (unique)",
+                "batch_id (index)",
+                "family_hash (index)",
+                "created_at (index)",
+                "entry_uuid (uuid)",
+                "tag (string)",
+                "tag (index)",
+                "entry_uuid (foreign)",
+                "tag (string)"
+            ],
+            "foreign_keys": [
+                "entry_uuid"
+            ]
+        },
+        {
+            "file": "2025_12_12_143200_add_performance_indexes_to_articles_table",
+            "table": "articles",
+            "columns": [
+                "articles_slug_index (dropIndex)",
+                "articles_published_at_index (dropIndex)",
+                "articles_is_featured_index (dropIndex)",
+                "articles_category_id_index (dropIndex)",
+                "articles_views_count_index (dropIndex)",
+                "articles_status_published_at_index (dropIndex)",
+                "categories_slug_index (dropIndex)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_02_17_022908_add_fulltext_index_to_articles_table",
+            "table": "articles",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_02_17_065054_create_breezy_sessions_table",
+            "table": "breezy_sessions",
+            "columns": [
+                "authenticatable (morphs)",
+                "panel_id (string)",
+                "guard (string)",
+                "user_agent (text)",
+                "expires_at (timestamp)",
+                "two_factor_secret (text)",
+                "two_factor_recovery_codes (text)",
+                "two_factor_confirmed_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_02_17_065055_alter_breezy_sessions_table",
+            "table": "breezy_sessions",
+            "columns": [
+                "guard (string)",
+                "user_agent (text)",
+                "expires_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_02_17_065056_create_passkeys_table",
+            "table": "passkeys",
+            "columns": [
+                "authenticatable (morphs)",
+                "panel_id (string)",
+                "name (text)",
+                "credential_id (text)",
+                "data (json)",
+                "last_used_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_04_000100_create_roles_table",
+            "table": "roles",
+            "columns": [
+                "name (string)",
+                "label (string)",
+                "description (text)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_04_000110_create_permissions_table",
+            "table": "permissions",
+            "columns": [
+                "name (string)",
+                "label (string)",
+                "group (string)",
+                "description (text)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_04_000120_create_role_permission_table",
+            "table": "role_permission",
+            "columns": [
+                "role_id (foreignId)",
+                "permission_id (foreignId)"
+            ],
+            "foreign_keys": [
+                "role_id",
+                "permission_id"
+            ]
+        },
+        {
+            "file": "2026_04_04_000130_create_user_role_table",
+            "table": "user_role",
+            "columns": [
+                "user_id (foreignId)",
+                "role_id (foreignId)"
+            ],
+            "foreign_keys": [
+                "user_id",
+                "role_id"
+            ]
+        },
+        {
+            "file": "2026_04_04_000140_add_workflow_fields_to_articles_table",
+            "table": "articles",
+            "columns": [
+                "workflow_status (string)",
+                "submitted_at (timestamp)",
+                "reviewed_at (timestamp)",
+                "approved_at (timestamp)",
+                "reviewed_by (foreignId)",
+                "approved_by (foreignId)",
+                "workflow_status (index)"
+            ],
+            "foreign_keys": [
+                "reviewed_by",
+                "approved_by"
+            ]
+        },
+        {
+            "file": "2026_04_04_000150_create_audit_logs_table",
+            "table": "audit_logs",
+            "columns": [
+                "actor_id (foreignId)",
+                "action (string)",
+                "target_type (string)",
+                "target_id (unsignedBigInteger)",
+                "old_values (json)",
+                "new_values (json)",
+                "user_agent (text)",
+                "created_at (timestamp)",
+                "action (index)"
+            ],
+            "foreign_keys": [
+                "actor_id"
+            ]
+        },
+        {
+            "file": "2026_04_18_000000_add_articles_count_to_categories_table",
+            "table": "categories",
+            "columns": [
+                "articles_count (unsignedInteger)",
+                "categories_articles_count_index (dropIndex)",
+                "articles_count (dropColumn)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_18_000001_add_tag_id_index_to_article_tag_table",
+            "table": "article_tag",
+            "columns": [
+                "article_tag_tag_id_index (dropIndex)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_28_000000_expand_workflow_status_enum",
+            "table": "unknown",
+            "columns": [],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_04_28_000001_add_revision_notes_to_articles_table",
+            "table": "articles",
+            "columns": [
+                "revision_notes (text)",
+                "revision_notes_updated_at (timestamp)"
+            ],
+            "foreign_keys": []
+        },
+        {
+            "file": "2026_05_02_000000_add_workflow_fields_to_audit_logs",
+            "table": "audit_logs",
+            "columns": [
+                "from_status (string)",
+                "to_status (string)",
+                "reason (text)"
+            ],
+            "foreign_keys": []
+        }
+    ],
+    "routes": {
+        "web.php": "Lines: 112",
+        "api.php": "Lines: 1"
+    },
+    "controllers": [
+        {
+            "name": "AdClickController",
+            "methods": [
+                "click",
+                "view"
+            ]
+        },
+        {
+            "name": "ArticleController",
+            "methods": [
+                "show",
+                "category",
+                "tag"
+            ]
+        },
+        {
+            "name": "Controller",
+            "methods": []
+        },
+        {
+            "name": "HomeController",
+            "methods": [
+                "index",
+                "search"
+            ]
+        }
+    ],
+    "middleware": [
+        "AdminMiddleware",
+        "EditorMiddleware",
+        "RoleMiddleware"
+    ]
+}
