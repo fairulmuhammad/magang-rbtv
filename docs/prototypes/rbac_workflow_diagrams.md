@@ -540,4 +540,151 @@ flowchart TB
     end
 
     mulai --> r1 --> s1 --> r2 --> s2 --> r3 --> s3 --> r4 --> r5 --> s4 --> selesai
+
+## 14. Sequence Diagram - Submit Article (Writer -> Workflow)
+
+```mermaid
+sequenceDiagram
+    participant Writer
+    participant FilamentUI as Filament UI
+    participant Controller as ArticleController
+    participant Policy as ArticlePolicy
+    participant Service as ArticleWorkflowService
+    participant DB
+    participant Notification
+    participant Supervisor
+
+    Writer->>FilamentUI: Click "Submit"
+    FilamentUI->>Controller: POST /articles/{id}/submit
+    Controller->>Policy: authorize('submit', article)
+    Policy-->>Controller: allowed
+    Controller->>Service: transition(article, Submitted, actor)
+    Service->>DB: update workflow_status, submitted_at
+    Service->>DB: insert audit_log
+    Service->>Notification: dispatch workflow notification (async)
+    Notification-->>Supervisor: deliver in-app / email
+    Service-->>Controller: success
+    Controller-->>FilamentUI: 200 OK / flash
+    FilamentUI-->>Writer: show success
+```
+
+## 15. Sequence Diagram - Review → Request Revision (Editor → Writer)
+
+```mermaid
+sequenceDiagram
+    participant Editor
+    participant UI
+    participant Controller as ArticleController
+    participant Policy as ArticlePolicy
+    participant Service as ArticleWorkflowService
+    participant DB
+    participant Notification
+    participant Writer
+
+    Editor->>UI: Select "Request Revision" + notes
+    UI->>Controller: POST /articles/{id}/request-revisions
+    Controller->>Policy: authorize('requestRevisions', article)
+    Policy-->>Controller: allowed
+    Controller->>Service: transition(article, RevisionRequested, actor, notes)
+    Service->>DB: update workflow_status, reviewed_at, revision_notes
+    Service->>DB: insert audit_log
+    Service->>Notification: dispatch revision notification
+    Notification-->>Writer: deliver in-app / email with notes
+    Controller-->>UI: 200 OK
+```
+
+## 16. Sequence Diagram - Approve → Publish (Editor/Redaktur → Public)
+
+```mermaid
+sequenceDiagram
+    participant Editor
+    participant Controller as ArticleController
+    participant Policy as ArticlePolicy
+    participant Service as ArticleWorkflowService
+    participant DB
+    participant Notification
+    participant Redaktur
+    participant PublicPortal
+
+    Editor->>Controller: Approve for redaktur
+    Controller->>Policy: authorize('approveByEditor', article)
+    Policy-->>Controller: allowed
+    Controller->>Service: transition(article, ApprovedByEditor, actor)
+    Service->>DB: update workflow_status, approved_at
+    Service->>Notification: notify Redaktur
+    Notification-->>Redaktur: deliver
+
+    Redaktur->>Controller: Publish article
+    Controller->>Policy: authorize('publish', article)
+    Policy-->>Controller: allowed
+    Controller->>Service: transition(article, Published, actor)
+    Service->>DB: update workflow_status, published_at
+    Service->>DB: insert audit_log
+    Service->>PublicPortal: clear cache / trigger reindex
+    Service-->>Controller: success
+    Controller-->>Redaktur: 200 OK
+```
+
+## 17. Sequence Diagram - Login and Panel Access (canAccessPanel)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Auth as AuthController
+    participant UserModel as User
+    participant Gate as canAccessPanel
+    participant Filament as Filament
+
+    User->>Auth: POST /login {credentials}
+    Auth->>UserModel: attemptLogin(credentials)
+    UserModel-->>Auth: user (or fail)
+    Auth->>Gate: canAccessPanel(user)
+    Gate-->>Auth: true/false
+    alt true
+        Auth->>Filament: create session & redirect dashboard
+        Filament-->>User: dashboard
+    else false
+        Auth-->>User: access denied / redirect
+    end
+```
+
+## 18. Sequence Diagram - Notification Delivery (queued job)
+
+```mermaid
+sequenceDiagram
+    participant Service as ArticleWorkflowService
+    participant Queue as JobQueue
+    participant Worker
+    participant Notification
+    participant User
+
+    Service->>Queue: dispatch SendNotificationJob(payload)
+    Queue-->>Worker: job dequeued
+    Worker->>Notification: build notification
+    Worker->>User: save in-app notification (DB)
+    Worker->>Notification: send email (SMTP)
+    Notification-->>User: email delivered
+```
+
+## 19. Sequence Diagram - Create User & Assign Role
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant FilamentUI
+    participant Controller as UserController
+    participant Policy as UserPolicy
+    participant DB
+    participant RoleService
+
+    Admin->>FilamentUI: Submit new user form with role
+    FilamentUI->>Controller: POST /users
+    Controller->>Policy: authorize('create', User)
+    Policy-->>Controller: allowed
+    Controller->>DB: create users row
+    Controller->>RoleService: attach role and permissions
+    RoleService->>DB: sync role_user and permission_user
+    Controller->>DB: insert audit_log
+    Controller-->>FilamentUI: 201 Created
+```
 ```
