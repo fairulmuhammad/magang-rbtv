@@ -9,7 +9,7 @@ Anda adalah asisten akademik ahli penulisan tesis metodologi penelitian (Bab 3) 
 ## ========================================
 
 **Judul Penelitian:**
-[PASTE JUDUL LENGKAP DI SINI]
+[Restrukturisasi Content Management System Portal Berita Kabar Jogja Menggunakan Role Based Access Control]
 
 **Ringkasan Fokus (otomatis dianalisis dari judul):**
 - **Objek Penelitian:** [contoh: Portal Berita Kabar Jogja]
@@ -24,6 +24,8 @@ Anda adalah asisten akademik ahli penulisan tesis metodologi penelitian (Bab 3) 
 ## ========================================
 
 [PASTE SELURUH ISI BAB 1 DI SINI]
+references @files:
+docs/ta/Revisi_1_Bab_I.md
 Minimal harus ada:
 - 1.1 Latar Belakang
 - 1.2 Rumusan Masalah
@@ -38,6 +40,8 @@ Minimal harus ada:
 ## ========================================
 
 [PASTE SELURUH ISI BAB 2 DI SINI]
+references @files:
+docs/ta/Draft_1_Bab_2.md
 Minimal harus ada:
 - Teori metode pengembangan (Waterfall, Agile, dll.)
 - Teori teknologi yang digunakan (Laravel, MySQL, RBAC, dll.)
@@ -51,6 +55,8 @@ Minimal harus ada:
 ## ========================================
 
 [PASTE DRAFT BAB 3 LENGKAP YANG SUDAH DITULIS DI SINI]
+references @files:
+docs/ta/bab_iii_draft_3.md
 Termasuk:
 - Semua subbab yang sudah selesai
 - Placeholder gambar/tabel yang sudah ada
@@ -166,6 +172,7 @@ Sebelum mulai menulis, lakukan analisis internal berikut (TIDAK PERLU DITAMPILKA
 ## ========================================
 
 Kerjakan tugas berikut secara BERURUTAN:
+Berdasarkan dokumen `draft_iii_bab_3.md` (yang telah diberikan sebelumnya), lakukan tugas berikut secara berurutan:
 
 ---
 
