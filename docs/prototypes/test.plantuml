@@ -1,0 +1,577 @@
+@startuml RBTV_Kabar_Jogja_CMS_ClassDiagram
+
+title Kabar Jogja CMS - Comprehensive Class Diagram
+
+note top
+Laravel 12 | Filament v4.8 | PHP 8.2+ |
+RBAC with Multi-Role Support |
+Article Workflow Management
+end note
+
+' ============================================
+' ENUMS
+' ============================================
+
+package "Enums" #E8D4F8 {
+
+    enum WorkflowStatus {
+        Draft
+        Submitted
+        UnderReview
+        RevisionRequested
+        Revised
+        ApprovedByEditor
+        FinalReview
+        Published
+        Archived
+
+        + label(): string
+        + color(): string
+        + icon(): string
+        + options(): array
+    }
+}
+
+' ============================================
+' MODELS - Core Domain
+' ============================================
+
+package "Models" #D4E8F8 {
+
+    abstract class Model {
+    }
+
+    class User extends Model <<FilamentUser>> {
+        - id: int
+        - name: string
+        - email: string
+        - password: string
+        - role: string
+        - email_verified_at: datetime
+
+        + articles(): HasMany
+        + roles(): BelongsToMany
+        + hasRole(role: string): bool
+        + hasPermission(permission: string): bool
+        + isAdmin(): bool
+        + isEditor(): bool
+        + isWriter(): bool
+        + canAccessPanel(panel: Panel): bool
+    }
+
+    class Article extends Model {
+        - id: int
+        - user_id: int
+        - category_id: int
+        - title: string
+        - slug: string
+        - content: text
+        - excerpt: string
+        - featured_image_url: string
+        - status: string
+        - workflow_status: string
+        - submitted_at: datetime
+        - reviewed_at: datetime
+        - approved_at: datetime
+        - reviewed_by: int
+        - approved_by: int
+        - published_at: datetime
+        - revision_notes: text
+        - is_featured: boolean
+        - is_popular: boolean
+        - is_trending: boolean
+        - display_priority: int
+        - views_count: int
+
+        + user(): BelongsTo
+        + category(): BelongsTo
+        + tags(): BelongsToMany
+        + reviewer(): BelongsTo
+        + approver(): BelongsTo
+        + analytics(): HasMany
+        + auditLogs(): MorphMany
+
+        + getWorkflowStatusEnum(): WorkflowStatus
+        + getWorkflowStatusLabel(): string
+        + getWorkflowStatusColor(): string
+        + getWorkflowStatusIcon(): string
+    }
+
+    class Category extends Model {
+        - id: int
+        - name: string
+        - slug: string
+        - description: string
+        - color: string
+        - is_active: boolean
+        - articles_count: int
+
+        + articles(): HasMany
+        + getRouteKeyName(): string
+    }
+
+    class Tag extends Model {
+        - id: int
+        - name: string
+        - slug: string
+        - description: string
+        - color: string
+        - is_active: boolean
+
+        + articles(): BelongsToMany
+        + getRouteKeyName(): string
+    }
+
+    class Ad extends Model {
+        - id: int
+        - title: string
+        - image_url: string
+        - link_url: string
+        - position: string
+        - status: string
+        - clicks: int
+        - views: int
+        - last_clicked_at: datetime
+
+        + scopeActive(): Builder
+        + scopePosition(): Builder
+        + getByPosition(): Collection
+        + getCachedByPosition(): Collection
+        + getFullImageUrlAttribute(): string
+        + getPositions(): array
+    }
+
+    class Analytics extends Model {
+        - id: int
+        - article_id: int
+        - ip_address: string
+        - user_agent: string
+        - viewed_at: datetime
+
+        + article(): BelongsTo
+        + recordView(): Analytics
+    }
+
+    class Role extends Model {
+        - id: int
+        - name: string
+        - label: string
+        - description: string
+
+        + permissions(): BelongsToMany
+        + users(): BelongsToMany
+    }
+
+    class Permission extends Model {
+        - id: int
+        - name: string
+        - label: string
+        - group: string
+        - description: string
+
+        + roles(): BelongsToMany
+    }
+
+    class AuditLog extends Model {
+        - id: int
+        - actor_id: int
+        - action: string
+        - from_status: string
+        - to_status: string
+        - reason: string
+        - target_type: string
+        - target_id: int
+        - old_values: array
+        - new_values: array
+        - ip_address: string
+        - user_agent: string
+        - created_at: datetime
+
+        + actor(): BelongsTo
+    }
+
+    ' Relationships
+
+    Article "1" *-- "*" Analytics : has
+    Article "1" *-- "*" AuditLog : target
+    Article "1" --> "1" User : written_by
+    Article "1" --> "1" User : reviewed_by
+    Article "1" --> "1" User : approved_by
+    Article "1" --> "1" Category : belongs_to
+    Article "*" --> "*" Tag : tagged_with
+
+    Category "1" *-- "*" Article : has
+    Tag "*" --> "*" Article : tags
+
+    User "1" *-- "*" Article : writes
+    User "*" --> "*" Role : has_roles
+    Role "*" --> "*" Permission : has_permissions
+
+    AuditLog "1" --> "1" User : logged_by
+}
+
+' ============================================
+' SUPPORT CLASSES
+' ============================================
+
+package "Support" #E8D4F8 {
+
+    class Permissions {
+        + ARTICLE_VIEW_ANY: string
+        + ARTICLE_VIEW_OWN: string
+        + ARTICLE_CREATE: string
+        + ARTICLE_UPDATE_ANY: string
+        + ARTICLE_UPDATE_OWN: string
+        + ARTICLE_SUBMIT: string
+        + ARTICLE_REVIEW: string
+        + ARTICLE_APPROVE: string
+        + ARTICLE_PUBLISH: string
+        + ARTICLE_ARCHIVE: string
+        + CATEGORY_MANAGE: string
+        + TAG_MANAGE: string
+        + AD_MANAGE: string
+        + USER_MANAGE: string
+        + ROLE_MANAGE: string
+        + AUDIT_VIEW: string
+        + WORKFLOW_MANAGE: string
+
+        + all(): array
+    }
+}
+
+' ============================================
+' SERVICES - Business Logic
+' ============================================
+
+package "Services" #D4F8E8 {
+
+    class ArticleWorkflowService {
+        - auditLogService: AuditLogService
+
+        + transition(
+            article: Article,
+            status: WorkflowStatus,
+            user: User,
+            reason: string
+        ): Article
+
+        + sendWorkflowNotification(
+            article: Article,
+            status: WorkflowStatus,
+            user: User
+        ): void
+
+        + createAuditLog(): void
+    }
+
+    class AuditLogService {
+        + log(
+            actorId: int,
+            action: string,
+            model: Model,
+            oldData: array,
+            newData: array
+        ): AuditLog
+    }
+
+    ArticleWorkflowService --> AuditLogService : uses
+    ArticleWorkflowService --> Article : transitions
+    ArticleWorkflowService --> WorkflowStatus : uses
+
+    AuditLogService --> AuditLog : creates
+}
+
+' ============================================
+' POLICIES - Authorization
+' ============================================
+
+package "Policies" #F8D4D4 {
+
+    class ArticlePolicy {
+        + viewAny(user: User): bool
+        + view(user: User, article: Article): bool
+        + create(user: User): bool
+        + update(user: User, article: Article): bool
+        + delete(user: User, article: Article): bool
+        + restore(user: User, article: Article): bool
+        + forceDelete(user: User, article: Article): bool
+
+        + submit(user: User, article: Article): bool
+        + startReview(user: User, article: Article): bool
+        + requestRevisions(
+            user: User,
+            article: Article,
+            reason: string
+        ): bool
+
+        + approveByEditor(
+            user: User,
+            article: Article
+        ): bool
+
+        + submitRevised(
+            user: User,
+            article: Article
+        ): bool
+
+        + sendToRedaktur(
+            user: User,
+            article: Article
+        ): bool
+
+        + publish(user: User, article: Article): bool
+        + archive(user: User, article: Article): bool
+    }
+
+    class UserPolicy {
+        + viewAny(user: User): bool
+        + view(user: User, target: User): bool
+        + create(user: User): bool
+        + update(user: User, target: User): bool
+        + delete(user: User, target: User): bool
+    }
+
+    class CategoryPolicy {
+        + viewAny(user: User): bool
+        + view(user: User, category: Category): bool
+        + create(user: User): bool
+        + update(user: User, category: Category): bool
+        + delete(user: User, category: Category): bool
+    }
+
+    class TagPolicy {
+        + viewAny(user: User): bool
+        + view(user: User, tag: Tag): bool
+        + create(user: User): bool
+        + update(user: User, tag: Tag): bool
+        + delete(user: User, tag: Tag): bool
+    }
+
+    class AdPolicy {
+        + viewAny(user: User): bool
+        + view(user: User, ad: Ad): bool
+        + create(user: User): bool
+        + update(user: User, ad: Ad): bool
+        + delete(user: User, ad: Ad): bool
+    }
+
+    ArticlePolicy --> Article : authorizes
+    ArticlePolicy --> User : checks
+
+    UserPolicy --> User : authorizes
+    CategoryPolicy --> Category : authorizes
+    TagPolicy --> Tag : authorizes
+    AdPolicy --> Ad : authorizes
+}
+
+' ============================================
+' OBSERVERS
+' ============================================
+
+package "Observers" #E8D4F8 {
+
+    class ArticleObserver {
+        + saving(article: Article): void
+        + created(article: Article): void
+        + updated(article: Article): void
+        + deleted(article: Article): void
+
+        + incrementCategoryCount(id: int): void
+        + decrementCategoryCount(id: int): void
+        + flushCategoryCaches(): void
+    }
+
+    ArticleObserver --> Article : observes
+    ArticleObserver --> Category : updates_count
+}
+
+' ============================================
+' CONTROLLERS
+' ============================================
+
+package "Controllers" #F8E8D4 {
+
+    abstract class Controller {
+    }
+
+    class ArticleController extends Controller {
+        + show(article: Article): View
+        + category(category: Category): View
+        + tag(tag: Tag): View
+        + search(request: Request): View
+    }
+
+    class HomeController extends Controller {
+        + index(): View
+    }
+
+    class AdClickController extends Controller {
+        + click(request: Request): RedirectResponse
+    }
+
+    ArticleController --> Article : shows
+    ArticleController --> Analytics : records_view
+    ArticleController --> Category : filters_by
+    ArticleController --> Tag : filters_by
+
+    HomeController --> Article : displays
+    HomeController --> Category : displays
+
+    AdClickController --> Ad : tracks
+}
+
+' ============================================
+' FILAMENT ADMIN
+' ============================================
+
+package "Filament.Resources" #F5F5DC {
+
+    abstract class Resource {
+    }
+
+    abstract class Page {
+    }
+
+    class ArticleResource extends Resource {
+        + canViewAny(): bool
+        + canCreate(): bool
+        + canEdit(model: Model): bool
+        + canDelete(model: Model): bool
+        + canDeleteAny(): bool
+
+        + form(schema: Schema): Schema
+        + table(table: Table): Table
+        + getPages(): array
+    }
+
+    class UserResource extends Resource {
+        + form(schema: Schema): Schema
+        + table(table: Table): Table
+    }
+
+    class CategoryResource extends Resource {
+        + form(schema: Schema): Schema
+        + table(table: Table): Table
+    }
+
+    class TagResource extends Resource {
+        + form(schema: Schema): Schema
+        + table(table: Table): Table
+    }
+
+    class AdResource extends Resource {
+        + form(schema: Schema): Schema
+        + table(table: Table): Table
+    }
+
+    class Dashboard extends Page {
+        + getWidgets(): array
+        + getColumns(): int
+        + content(schema: Schema): Schema
+    }
+
+    class ListArticles extends Page {
+    }
+
+    class CreateArticle extends Page {
+    }
+
+    class EditArticle extends Page {
+    }
+
+    ArticleResource --> Article : manages
+    UserResource --> User : manages
+    CategoryResource --> Category : manages
+    TagResource --> Tag : manages
+    AdResource --> Ad : manages
+
+    Dashboard --> Article : displays
+    ListArticles --> Article : lists
+    CreateArticle --> Article : creates
+    EditArticle --> Article : edits
+}
+
+' ============================================
+' FILAMENT WIDGETS
+' ============================================
+
+package "Filament.Widgets" #F5F5DC {
+
+    abstract class Widget {
+    }
+
+    class WriterWorkflowWidget extends Widget {
+        + canView(): bool
+        + getTitle(): string
+    }
+
+    class SupervisorWorkflowWidget extends Widget {
+        + canView(): bool
+        + getTitle(): string
+    }
+
+    class RedakturWorkflowWidget extends Widget {
+        + canView(): bool
+        + getTitle(): string
+    }
+
+    class StatsOverviewWidget extends Widget {
+        + getColumns(): int
+    }
+
+    class ArticlesChartWidget extends Widget {
+    }
+
+    class LatestArticlesWidget extends Widget {
+    }
+
+    class WorkflowQueueWidget extends Widget {
+    }
+
+    WriterWorkflowWidget --> Article : displays
+    SupervisorWorkflowWidget --> Article : displays
+    RedakturWorkflowWidget --> Article : displays
+}
+
+' ============================================
+' NOTES
+' ============================================
+
+note bottom of WorkflowStatus
+Workflow States:
+- Writer: Draft → Submitted
+- Supervisor: UnderReview → RevisionRequested → Approved
+- Redaktur: FinalReview → Published / Archived
+end note
+
+note right of User
+Authentication:
+- Implements FilamentUser
+- RBAC with Roles & Permissions
+- Multi-role support
+- TwoFactorAuthenticatable
+end note
+
+note right of Article
+Article Workflow:
+- Multi-stage approval
+- Revision tracking
+- Status badges & icons
+- Featured & trending support
+- View count tracking
+end note
+
+legend
+|= Symbol |= Meaning |
+| <#D4E8F8> | Models |
+| <#D4F8E8> | Services |
+| <#F8D4D4> | Policies |
+| <#F8E8D4> | Controllers |
+| <#E8D4F8> | Support / Enums |
+| <#F5F5DC> | Filament UI |
+| *-- | Composition |
+| --> | Dependency |
+endlegend
+
+@enduml
+

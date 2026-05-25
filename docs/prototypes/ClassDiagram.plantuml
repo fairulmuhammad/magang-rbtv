@@ -1,0 +1,386 @@
+@startuml RBTV_Kabar_Jogja_CMS_ClassDiagram
+
+title Kabar Jogja CMS - Comprehensive Class Diagram
+caption Laravel 12 | Filament v4.8.x | PHP 8.2+ | RBAC with Multi-Role Support | Article Workflow Management
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+package "Enums" {
+    enum WorkflowStatus {
+        Draft
+        Submitted
+        UnderReview
+        RevisionRequested
+        Revised
+        ApprovedByEditor
+        FinalReview
+        Published
+        Archived
+        + label()
+        + color()
+        + icon()
+        + options()
+    }
+}
+
+package "Models" {
+    class Authenticatable <<framework>>
+    class Model <<framework>>
+
+    class User <<FilamentUser>> {
+        - fillable
+        - hidden
+        - casts()
+        + articles()
+        + roles()
+        + hasRole()
+        + hasPermission()
+        + isAdmin()
+        + isEditor()
+        + isWriter()
+        + canAccessPanel()
+    }
+
+    class Article {
+        - fillable
+        - casts
+        + user()
+        + category()
+        + tags()
+        + analytics()
+        + reviewer()
+        + approver()
+        + auditLogs()
+        + getWorkflowStatusEnum()
+        + getWorkflowStatusLabel()
+        + getWorkflowStatusColor()
+        + getWorkflowStatusIcon()
+    }
+
+    class Category {
+        - fillable
+        - casts
+        + articles()
+        + getRouteKeyName()
+    }
+
+    class Tag {
+        - fillable
+        + articles()
+        + getRouteKeyName()
+    }
+
+    class Ad {
+        - fillable
+        - casts
+        - appends
+        + scopeActive()
+        + scopePosition()
+        + getByPosition()
+        + getCachedByPosition()
+        + getFullImageUrlAttribute()
+        + getPositions()
+    }
+
+    class Analytics {
+        - fillable
+        - casts
+        + article()
+        + recordView()
+    }
+
+    class Role {
+        - fillable
+        + permissions()
+        + users()
+    }
+
+    class Permission {
+        - fillable
+        + roles()
+    }
+
+    class AuditLog {
+        - fillable
+        - casts
+        - timestamps = false
+        + actor()
+    }
+
+    User --|> Authenticatable
+    Article --|> Model
+    Category --|> Model
+    Tag --|> Model
+    Ad --|> Model
+    Analytics --|> Model
+    Role --|> Model
+    Permission --|> Model
+    AuditLog --|> Model
+
+    Article "1" --> "1" User : user
+    Article "1" --> "1" Category : category
+    Article "1" --> "1" User : reviewer
+    Article "1" --> "1" User : approver
+    Article "1" o-- "*" Analytics : analytics
+    Article "1" o-- "*" AuditLog : auditLogs
+    Article "*" -- "*" Tag : tags
+    Category "1" o-- "*" Article : articles
+    Tag "*" -- "*" Article : articles
+    User "1" o-- "*" Article : articles
+    User "*" -- "*" Role : roles
+    Role "*" -- "*" Permission : permissions
+    Permission "*" -- "*" Role : roles
+    AuditLog "*" --> "1" User : actor
+}
+
+package "Support" {
+    class Permissions <<static>> {
+        + ARTICLE_VIEW_ANY
+        + ARTICLE_VIEW_OWN
+        + ARTICLE_CREATE
+        + ARTICLE_UPDATE_ANY
+        + ARTICLE_UPDATE_OWN
+        + ARTICLE_SUBMIT
+        + ARTICLE_REVIEW
+        + ARTICLE_APPROVE
+        + ARTICLE_PUBLISH
+        + ARTICLE_ARCHIVE
+        + CATEGORY_MANAGE
+        + TAG_MANAGE
+        + AD_MANAGE
+        + USER_MANAGE
+        + ROLE_MANAGE
+        + AUDIT_VIEW
+        + WORKFLOW_MANAGE
+        + all()
+    }
+}
+
+package "Services" {
+    class AuditLogService {
+        + log()
+    }
+
+    class ArticleWorkflowService {
+        - auditLogService
+        + __construct()
+        + transition()
+        + sendWorkflowNotification()
+    }
+
+    ArticleWorkflowService --> AuditLogService : uses
+    ArticleWorkflowService --> Article : transitions
+    ArticleWorkflowService --> WorkflowStatus : uses
+    AuditLogService --> AuditLog : creates
+}
+
+package "Policies" {
+    class ArticlePolicy {
+        + viewAny()
+        + view()
+        + create()
+        + update()
+        + delete()
+        + restore()
+        + forceDelete()
+        + submit()
+        + startReview()
+        + requestRevisions()
+        + approveByEditor()
+        + submitRevised()
+        + sendToRedaktur()
+        + publish()
+        + archive()
+    }
+
+    class UserPolicy {
+        + viewAny()
+        + view()
+        + create()
+        + update()
+        + delete()
+    }
+
+    class CategoryPolicy {
+        + viewAny()
+        + view()
+        + create()
+        + update()
+        + delete()
+    }
+
+    class TagPolicy {
+        + viewAny()
+        + view()
+        + create()
+        + update()
+        + delete()
+    }
+
+    class AdPolicy {
+        + viewAny()
+        + view()
+        + create()
+        + update()
+        + delete()
+    }
+
+    ArticlePolicy --> Article : authorizes
+    ArticlePolicy --> User : checks
+    UserPolicy --> User : authorizes
+    CategoryPolicy --> Category : authorizes
+    TagPolicy --> Tag : authorizes
+    AdPolicy --> Ad : authorizes
+}
+
+package "Observers" {
+    class ArticleObserver {
+        + saving()
+        + created()
+        + updated()
+        + deleted()
+    }
+
+    ArticleObserver --> Article : observes
+    ArticleObserver --> Category : updates_count
+}
+
+package "Controllers" {
+    class Controller <<framework>>
+
+    class ArticleController {
+        + show()
+        + category()
+        + tag()
+        + search()
+    }
+
+    class HomeController {
+        + index()
+    }
+
+    class AdClickController {
+        + click()
+    }
+
+    ArticleController --|> Controller
+    HomeController --|> Controller
+    AdClickController --|> Controller
+
+    ArticleController --> Article : shows
+    ArticleController --> Analytics : records_view
+    ArticleController --> Category : filters_by
+    ArticleController --> Tag : filters_by
+    HomeController --> Article : displays
+    HomeController --> Category : displays
+    AdClickController --> Ad : tracks
+}
+
+package "Filament" {
+    class Resource <<framework>>
+    class Page <<framework>>
+    class Widget <<framework>>
+
+    class Dashboard {
+        + getWidgets()
+        + getColumns()
+        + content()
+    }
+
+    class ArticleResource {
+        + canViewAny()
+        + canCreate()
+        + canEdit()
+        + canDelete()
+        + canDeleteAny()
+        + form()
+        + table()
+        + getPages()
+    }
+
+    class UserResource {
+        + form()
+        + table()
+    }
+
+    class CategoryResource {
+        + form()
+        + table()
+    }
+
+    class TagResource {
+        + form()
+        + table()
+    }
+
+    class AdResource {
+        + form()
+        + table()
+    }
+
+    class ListArticles
+    class CreateArticle
+    class EditArticle
+
+    class WriterWorkflowWidget {
+        + canView()
+    }
+
+    class SupervisorWorkflowWidget {
+        + canView()
+    }
+
+    class RedakturWorkflowWidget {
+        + canView()
+    }
+
+    class StatsOverviewWidget
+    class ArticlesChartWidget
+    class LatestArticlesWidget
+    class WorkflowQueueWidget
+
+    Dashboard --|> Page
+    ArticleResource --|> Resource
+    UserResource --|> Resource
+    CategoryResource --|> Resource
+    TagResource --|> Resource
+    AdResource --|> Resource
+    ListArticles --|> Page
+    CreateArticle --|> Page
+    EditArticle --|> Page
+    WriterWorkflowWidget --|> Widget
+    SupervisorWorkflowWidget --|> Widget
+    RedakturWorkflowWidget --|> Widget
+    StatsOverviewWidget --|> Widget
+    ArticlesChartWidget --|> Widget
+    LatestArticlesWidget --|> Widget
+    WorkflowQueueWidget --|> Widget
+
+    Dashboard --> Article : displays
+    ArticleResource --> Article : manages
+    UserResource --> User : manages
+    CategoryResource --> Category : manages
+    TagResource --> Tag : manages
+    AdResource --> Ad : manages
+    ListArticles --> Article : lists
+    CreateArticle --> Article : creates
+    EditArticle --> Article : edits
+    WriterWorkflowWidget --> Article : queue
+    SupervisorWorkflowWidget --> Article : queue
+    RedakturWorkflowWidget --> Article : queue
+}
+
+note right of Article
+Article workflow uses WorkflowStatus enum,
+policy checks, observer automation, and audit logging.
+end note
+
+legend left
+solid arrow = dependency/association
+open diamond = aggregation
+filled diamond = composition
+inheritance arrow = extends / implements
+endlegend
+
+@enduml

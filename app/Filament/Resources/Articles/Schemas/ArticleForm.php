@@ -146,23 +146,28 @@ class ArticleForm
                 \Filament\Forms\Components\Toggle::make('is_featured')
                     ->label('Featured Article')
                     ->helperText('Show in main featured section')
-                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
+                    ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\Toggle::make('is_popular')
                     ->label('Popular Article')
                     ->helperText('Show in popular section')
-                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
+                    ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\Toggle::make('is_trending')
                     ->label('Trending Article')
-                    ->helperText('Show in trending section'),
+                    ->helperText('Show in trending section')
+                    ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\TextInput::make('display_priority')
                     ->label('Display Priority')
                     ->numeric()
                     ->default(0)
                     ->helperText('Higher number = higher priority (0-100)')
-                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
+                    ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
+                    ->hidden(fn (?Model $record) => $record === null),
+
 
                 \Filament\Forms\Components\Select::make('tags')
                     ->relationship('tags', 'name')

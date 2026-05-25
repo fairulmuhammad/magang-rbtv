@@ -229,4 +229,10 @@ notes admin side
     7. please read all of the code and ensure that the problem previously that db wiped out do not happened again. because this is really important. (need update asap -6)
     8. prepare bab 3 (need update asap -8)
 
+    ///// notes enhancement ui on admin page
+    1. the arrow button on sidebar looklike a back button, can u change into something like hamburger so its match the function as a sidebar to show the menu
+    2. on page create article, just make it inactive or invinsible the toggle feature article, trending article, and popular article
+    3. the logo for categories, tags, and users
+    4. there is one card on each dashboard admin page that show admin name and there is the button sign out. so the card contain "welcome admin rbtv" and "sign out" button. can u remove that sign out button and move to navbar so it more visible. so on the navbar would be notification, profile, and sign out
+    5. and on admin page who has role admin or redaktur, there is a card that show all of the status of each role like writer, supervisor and redaktur, can u make the redaktur role only show card for redaktur.
     

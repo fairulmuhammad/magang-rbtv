@@ -13,7 +13,7 @@ class SupervisorWorkflowWidget extends WorkflowQueueWidget
     {
         $user = auth()->user();
 
-        return (bool) ($user?->isEditor() || $user?->isAdmin());
+        return (bool) ($user?->isEditor());
     }
 
     protected function getHeading(): string

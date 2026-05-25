@@ -1,0 +1,200 @@
+@startuml RBTV_Kabar_Jogja_CMS_Simplified
+
+title Kabar Jogja CMS - Simplified Class Diagram
+caption Core domain, workflow, authorization, and Filament admin layers
+left to right direction
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+package "Enums" {
+  enum WorkflowStatus {
+    Draft
+    Submitted
+    UnderReview
+    RevisionRequested
+    ApprovedByEditor
+    Published
+  }
+}
+
+package "Models" {
+  class User <<FilamentUser>> {
+    + hasRole()
+    + hasPermission()
+    + canAccessPanel()
+  }
+
+  class Article {
+    + user()
+    + category()
+    + tags()
+    + analytics()
+    + auditLogs()
+    + getWorkflowStatusLabel()
+  }
+
+  class Category {
+    + articles()
+  }
+
+  class Tag {
+    + articles()
+  }
+
+  class Role {
+    + permissions()
+    + users()
+  }
+
+  class Permission {
+    + roles()
+  }
+
+  class Analytics {
+    + article()
+    + recordView()
+  }
+
+  class AuditLog {
+    + actor()
+  }
+
+  Article --> User : writer/reviewer/approver
+  Article --> Category : category
+  Article "*" -- "*" Tag : tags
+  Article "1" o-- "*" Analytics : views
+  Article "1" o-- "*" AuditLog : audit trail
+  User "*" -- "*" Role : roles
+  Role "*" -- "*" Permission : permissions
+  AuditLog --> User : actor
+}
+
+package "Services" {
+  class ArticleWorkflowService {
+    + transition()
+  }
+
+  class AuditLogService {
+    + log()
+  }
+
+  ArticleWorkflowService --> AuditLogService
+  ArticleWorkflowService --> Article
+  ArticleWorkflowService --> WorkflowStatus
+}
+
+package "Policies" {
+  class ArticlePolicy {
+    + viewAny()
+    + view()
+    + create()
+    + update()
+    + delete()
+    + submit()
+    + publish()
+  }
+
+  class UserPolicy {
+    + viewAny()
+    + create()
+    + update()
+    + delete()
+  }
+
+  class CategoryPolicy {
+    + viewAny()
+    + create()
+    + update()
+    + delete()
+  }
+
+  class TagPolicy {
+    + viewAny()
+    + create()
+    + update()
+    + delete()
+  }
+
+  class AdPolicy {
+    + viewAny()
+    + create()
+    + update()
+    + delete()
+  }
+
+  ArticlePolicy --> Article
+  ArticlePolicy --> User
+  UserPolicy --> User
+  CategoryPolicy --> Category
+  TagPolicy --> Tag
+  AdPolicy --> Ad
+}
+
+package "Controllers" {
+  class ArticleController {
+    + show()
+    + category()
+    + tag()
+  }
+
+  class HomeController {
+    + index()
+  }
+
+  class AdClickController {
+    + click()
+  }
+
+  ArticleController --> Article
+  ArticleController --> Category
+  ArticleController --> Tag
+  HomeController --> Article
+  HomeController --> Category
+  AdClickController --> Ad
+}
+
+package "Filament Admin" {
+  class Dashboard {
+    + getWidgets()
+  }
+
+  class ArticleResource
+  class UserResource
+  class CategoryResource
+  class TagResource
+  class AdResource
+
+  class WriterWorkflowWidget
+  class SupervisorWorkflowWidget
+  class RedakturWorkflowWidget
+  class StatsOverviewWidget
+  class ArticlesChartWidget
+  class LatestArticlesWidget
+
+  Dashboard --> Article
+  ArticleResource --> Article
+  UserResource --> User
+  CategoryResource --> Category
+  TagResource --> Tag
+  AdResource --> Ad
+
+  WriterWorkflowWidget --> Article
+  SupervisorWorkflowWidget --> Article
+  RedakturWorkflowWidget --> Article
+  StatsOverviewWidget --> Article
+  ArticlesChartWidget --> Article
+  LatestArticlesWidget --> Article
+}
+
+note right of Article
+Core flow:
+Article is authored by User, categorized, tagged,
+workflow-managed, and audited.
+end note
+
+note bottom
+This simplified diagram keeps the core architecture:
+Models, workflow service, policies, controllers, and Filament admin.
+end note
+
+@enduml

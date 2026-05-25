@@ -217,6 +217,18 @@
     color: rgb(243, 244, 246) !important; /* Gray-100 */
 }
 
+/* Custom overrides: hide sidebar account logout and use hamburger for collapse button */
+.fi-account-widget .fi-account-widget-logout-form {
+    display: none !important;
+}
+
+.fi-topbar-logout-form {
+    display: flex;
+    align-items: center;
+    margin-left: 0.75rem;
+}
+
+
 .dark .fi-ta-row:hover {
     background-color: rgb(31, 41, 55) !important; /* Gray-800 */
 }

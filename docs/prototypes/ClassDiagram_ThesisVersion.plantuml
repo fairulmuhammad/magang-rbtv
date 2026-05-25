@@ -1,0 +1,142 @@
+@startuml ClassDiagram_ThesisVersion
+!define ACCENT #4A90E2
+!define PRIMARY #2D5016
+!define SECONDARY #D4A574
+!define WARNING #EDB021
+
+skinparam BackgroundColor #FEFCE8
+skinparam ClassBorderColor #333333
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassFontColor #000000
+skinparam ClassFontSize 11
+skinparam padding 10
+
+title "Kabar Jogja CMS - Domain Class Diagram\nThesis-Quality Architecture" #FEFCE8
+
+package "Core Domain Model" {
+  
+  enum WorkflowStatus {
+    Draft
+    Submitted
+    UnderReview
+    RevisionRequested
+    Revised
+    ApprovedByEditor
+    FinalReview
+    Published
+    Archived
+  }
+
+  class User {
+    --
+    - id: integer
+    - name: string
+    - email: string
+    - password: string
+    --
+    + hasRole(role: string): boolean
+    + hasPermission(permission: string): boolean
+    + isEditor(): boolean
+    + isWriter(): boolean
+  }
+
+  class Article {
+    --
+    - id: integer
+    - title: string
+    - content: text
+    - slug: string
+    - workflow_status: WorkflowStatus
+    - user_id: integer [author]
+    - reviewer_id: integer [optional]
+    - approver_id: integer [optional]
+    - category_id: integer
+    - published_at: timestamp [nullable]
+    --
+    + changeStatus(newStatus: WorkflowStatus): void
+    + requestRevision(notes: string): void
+    + approveByEditor(): void
+    + publish(): void
+    + archive(): void
+  }
+
+  class Role {
+    --
+    - id: integer
+    - name: string
+    - description: string
+    --
+    + assignPermission(permission: Permission): void
+    + removePermission(permission: Permission): void
+    + getPermissions(): Collection<Permission>
+  }
+
+  class Permission {
+    --
+    - id: integer
+    - name: string
+    - description: string
+    --
+    + assignToRole(role: Role): void
+  }
+
+  class Category {
+    --
+    - id: integer
+    - name: string
+    - slug: string
+    --
+    + getArticles(): Collection<Article>
+  }
+
+  class Tag {
+    --
+    - id: integer
+    - name: string
+    - slug: string
+    --
+    + getArticles(): Collection<Article>
+  }
+
+}
+
+' Relationships
+
+User "1" -- "M" Article : writes >
+User "1" -- "0..1" Article : reviews >
+User "1" -- "0..1" Article : approves >
+User "M" -- "M" Role : has >
+Role "M" -- "M" Permission : grants >
+
+Article "M" -- "1" Category : categorized in >
+Article "M" -- "M" Tag : tagged with >
+
+Article --> WorkflowStatus : manages state >
+
+' Notes
+note right of User
+  Represents system user with role-based permissions.
+  Same user can be writer, reviewer, or approver
+  in different contexts (polymorphic author).
+end note
+
+note right of Article
+  Core business entity representing news article
+  with multi-stage editorial workflow.
+  Lifecycle: Draft → Submitted → Review → 
+  Revision → Approved → Published
+end note
+
+note right of Role
+  Defines what actions users can perform.
+  Examples: admin, editor, writer, user
+  Supports multi-role assignment per user.
+end note
+
+note right of Permission
+  Granular access control per feature.
+  Examples: article.create, article.publish,
+  category.edit, user.manage
+end note
+
+@enduml

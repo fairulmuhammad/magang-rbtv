@@ -13,7 +13,7 @@ class WriterWorkflowWidget extends WorkflowQueueWidget
     {
         $user = auth()->user();
 
-        return (bool) ($user?->isWriter() || $user?->isAdmin());
+        return (bool) ($user?->isWriter());
     }
 
     protected function getHeading(): string
