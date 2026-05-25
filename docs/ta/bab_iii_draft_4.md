@@ -6,22 +6,28 @@ Objek penelitian dalam tugas akhir ini adalah *Content Management System* (CMS) 
 
 ## Alat dan Bahan
 
-Penelitian ini membutuhkan sejumlah alat dan bahan yang digunakan sebagai sarana penunjang selama proses perancangan, pengembangan, dan pengujian sistem CMS Portal Berita Kabar Jogja. Alat yang digunakan terdiri dari perangkat keras (*hardware*) dan perangkat lunak (*software*), sedangkan bahan penelitian meliputi sumber data dan dokumen yang menjadi acuan kebutuhan fungsional operasional. Rincian alat dan bahan penelitian diuraikan pada Tabel 3.1 berikut.
+Penelitian ini menggunakan sejumlah sarana penunjang yang dikelompokkan ke dalam dua bagian utama, yaitu data penelitian serta alat atau instrumen penelitian.
 
-**Tabel 3.1 Alat dan Bahan Penelitian**
+### 1. Data Penelitian
+Data penelitian merupakan informasi yang digunakan sebagai landasan dalam menganalisis permasalahan dan merumuskan spesifikasi kebutuhan sistem CMS Portal Berita Kabar Jogja. Data yang dikumpulkan dalam penelitian ini berupa:
+- **Data Primer:** Diperoleh secara langsung melalui metode observasi terhadap alur kerja operasional pengelolaan berita di redaksi Kabar Jogja. Selain itu, data juga didapatkan dari hasil wawancara mendalam dengan pihak yang terlibat langsung (penulis, editor, dan redaktur) guna menggali informasi detail terkait kendala operasional dan kebutuhan pembatasan hak akses berbasis peran (RBAC).
+- **Data Sekunder:** Bersumber dari tinjauan studi literatur, jurnal ilmiah terdahulu, dokumentasi teknis teknologi yang digunakan, serta buku panduan akademik yang menjadi acuan dalam penguatan landasan teori dan format baku penyusunan struktur laporan akhir.
 
-| Kategori | Nama | Spesifikasi / Fungsi |
+### 2. Alat dan Instrumen Penelitian
+Alat atau instrumen penelitian mencakup seluruh perangkat yang digunakan untuk memproses data, merancang *wireframe*, menyusun kode sumber, serta menguji kinerja sistem aplikasi CMS. Instrumen ini diklasifikasikan menjadi perangkat keras (*hardware*) dan perangkat lunak (*software*) dengan rincian spesifikasi dan fungsionalitas sebagaimana diuraikan pada Tabel 3.1 berikut.
+
+**Tabel 3.1 Alat dan Instrumen Penelitian**
+
+| Kategori | Nama Instrumen | Spesifikasi / Fungsi |
 |---|---|---|
-| Hardware | Laptop / PC | Media utama untuk pengembangan perangkat lunak dan penulisan laporan penelitian |
-| Hardware | Server / Cloud Hosting | Lingkungan *deployment* untuk *testing* dan operasional sistem portal berita |
-| Software | Laravel 12 & PHP 8.2 | Framework utama dan bahasa pemrograman *back-end* pembangun logika CMS |
-| Software | MySQL | Sistem Manajemen Basis Data (DBMS) untuk menyimpan data artikel dan pengguna |
-| Software | Docker | Lingkungan kontainerisasi aplikasi (Laravel Octane) untuk stabilitas sistem |
-| Software | Visual Studio Code | *Integrated Development Environment* (IDE) untuk penulisan kode |
-| Software | Figma | Perancangan *wireframe* dan antarmuka pengguna (UI/UX) |
-| Software | GitHub | *Version Control System* untuk kolaborasi dan rekam jejak kode |
-| Bahan | Data Observasi & Wawancara | Sumber identifikasi masalah dan perumusan spesifikasi kebutuhan sistem berjalan |
-| Bahan | Panduan Akademik & Literatur | Acuan teori dan format baku penyusunan struktur laporan akhir |
+| Hardware | Laptop / PC | Media utama untuk pengembangan aplikasi, perancangan desain, dan penyusunan naskah laporan penelitian |
+| Hardware | Server / Cloud Hosting | Lingkungan *deployment* untuk kebutuhan uji coba (*testing*) dan operasional implementasi sistem portal berita |
+| Software | Laravel 12 & PHP 8.2 | *Framework* utama dan bahasa pemrograman *back-end* yang bertugas membina kerangka logika aplikasi, kontrol *workflow*, dan konfigurasi keamanan RBAC |
+| Software | MySQL | Sistem Manajemen Basis Data (DBMS) fungsional guna menyimpan serta melacak rekam jejak data pengguna dan artikel secara relasional |
+| Software | Docker | Platform kontainerisasi (diselaraskan dengan Laravel Octane) untuk memastikan stabilitas lingkungan operasional dan konsistensi infrastruktur pengembangan |
+| Software | Visual Studio Code | *Integrated Development Environment* (IDE) yang difungsikan untuk menulis, menyunting, dan menyusun kode baris sistem aplikasi |
+| Software | Figma | Perangkat perancangan arsitektur antarmuka yang ditujukan untuk meramu desain tata letak *wireframe* dan prototipe UI/UX |
+| Software | GitHub | Platform sistem kendali versi (*Version Control System*) yang digunakan untuk mencadangkan kode, kolaborasi, dan menelusuri rekaman histori perubahan repositori |
 
 ## Alur Penelitian
 
