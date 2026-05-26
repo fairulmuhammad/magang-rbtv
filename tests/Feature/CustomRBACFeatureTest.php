@@ -1,0 +1,46 @@
+<?php
+
+use App\Models\User;
+
+/**
+ * PENGUJIAN FEATURE: CUSTOM RBAC (INTEGRASI HTTP & MIDDLEWARE)
+ * Mengamankan pintu gerbang API dan Route Laravel dari eskalasi hak.
+ */
+
+// [FT-RBAC-001]
+test('writer dicegah membaca daftar user oleh middleware', function () {
+    $writer = User::factory()->create(['role' => 'writer']);
+    $this->actingAs($writer)->get('/admin/users')->assertForbidden();
+});
+
+// [FT-RBAC-002]
+test('editor dicegah membaca daftar user oleh middleware', function () {
+    $editor = User::factory()->create(['role' => 'editor']);
+    $this->actingAs($editor)->get('/admin/users')->assertForbidden();
+});
+
+// [FT-RBAC-003]
+test('admin diberi izin membaca daftar user', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->get('/admin/users')->assertSuccessful();
+});
+
+// [FT-RBAC-004]
+test('admin berhasil mengeksekusi penghapusan user (CRUD Admin)', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $targetUser = User::factory()->create(['role' => 'editor']);
+
+    expect($admin->can('delete', $targetUser))->toBeTrue();
+    $targetUser->delete();
+
+    $this->assertDatabaseMissing('users', [
+        'id' => $targetUser->id
+    ]);
+});
+
+// [FT-RBAC-005]
+test('admin dicegah melakukan manipulasi penghapusan pada akun sendiri', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    expect($admin->can('delete', $admin))->toBeFalse();
+});
