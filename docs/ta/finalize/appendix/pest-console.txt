@@ -1,0 +1,203 @@
+
+   PASS  Tests\Unit\ArticleModelUnitTest
+  ✓ boot method secara otomatis meng-generate slug saat artikel dibuat   1.84s  
+  ✓ scopePublished() hanya mengembalikan artikel dengan status publishe… 0.25s  
+
+   PASS  Tests\Unit\ArticlePolicyUnitTest
+  ✓ policy view memisahkan hak lihat berdasarkan kepemilikan dan peran   0.29s  
+  ✓ policy update menjamin writer hanya mengedit artikel miliknya sendi… 0.24s  
+  ✓ policy submit hanya membolehkan penulis asli                         0.24s  
+  ✓ policy publish terkunci eksklusif hanya untuk admin                  0.24s  
+
+   PASS  Tests\Unit\CustomRBACUnitTest
+  ✓ fungsi isAdmin() mengembalikan boolean yang benar berdasarkan peran  0.26s  
+  ✓ fungsi hasPermission() mengeksekusi matrik akses Custom RBAC dengan… 0.26s  
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    0.01s  
+
+   PASS  Tests\Unit\Factories\ArticleFactoryTest
+  ✓ ArticleFactory membuat artikel dengan atribut default yang benar     0.26s  
+  ✓ ArticleFactory state draft menghasilkan artikel berstatus draft tan… 0.23s  
+  ✓ ArticleFactory state archived menghasilkan artikel berstatus archiv… 0.23s  
+
+   PASS  Tests\Unit\Factories\UserFactoryTest
+  ✓ UserFactory membuat pengguna dengan atribut bertipe benar            0.25s  
+  ✓ UserFactory state unverified menghasilkan email_verified_at null     0.22s  
+
+   PASS  Tests\Unit\Models\ArticleModelTest
+  ✓ article model memiliki atribut fillable yang benar                   0.23s  
+  ✓ article model menggunakan slug sebagai route key                     0.23s  
+  ✓ scopePublished memfilter hanya artikel dengan status published dan…  0.26s  
+  ✓ model article membuat slug otomatis dari judul saat creating         0.23s  
+  ✓ article memiliki relasi belongsTo ke User dan Category               0.24s  
+
+   PASS  Tests\Unit\Models\ArticleTest
+  ✓ article belongs to a user                                            0.25s  
+  ✓ article belongs to a category                                        0.26s  
+  ✓ article scope published only returns published articles              0.25s  
+  ✓ article generates slug on creation                                   0.26s  
+
+   PASS  Tests\Unit\Models\CategoryModelTest
+  ✓ category memiliki relasi hasMany ke Article                          0.39s  
+  ✓ category dapat mengakses daftar artikel yang termasuk di dalamnya    0.28s  
+
+   PASS  Tests\Unit\Models\CategoryTest
+  ✓ category has many articles                                           0.25s  
+  ✓ category generates slug on creation                                  0.23s  
+  ✓ category updates slug when name changes                              0.23s  
+  ✓ category uses slug as route key                                      0.23s  
+  ✓ category can have no articles                                        0.22s  
+
+   PASS  Tests\Unit\Models\UserModelTest
+  ✓ user memiliki relasi hasMany ke Article                              0.25s  
+  ✓ user dapat mengakses daftar artikel miliknya                         0.25s  
+  ✓ user role check methods mengembalikan nilai boolean yang benar       0.23s  
+
+   PASS  Tests\Unit\Models\UserTest
+  ✓ admin check works correctly                                          0.24s  
+  ✓ editor check works correctly                                         0.25s  
+  ✓ writer check works correctly                                         0.23s  
+
+   PASS  Tests\Unit\Requests\AnalyticsValidationTest
+  ✓ validasi analytics menolak article_id yang tidak ada                 0.29s  
+  ✓ validasi analytics menolak read_percentage di luar rentang 0-100     0.24s  
+  ✓ validasi analytics lulus dengan data yang benar                      0.27s  
+
+   PASS  Tests\Feature\AdminArticleTest
+  ✓ admin can create article via factory                                 0.27s  
+  ✓ admin can update article                                             0.24s  
+  ✓ admin can publish article                                            0.24s  
+  ✓ editor can create article but cannot publish                         0.25s  
+  ✓ writer cannot publish article                                        0.23s  
+  ✓ public user cannot access admin article routes                       0.29s  
+
+   PASS  Tests\Feature\AdminTest
+  ✓ admin can access admin panel                                         0.56s  
+  ✓ editor can access admin panel                                        0.31s  
+  ✓ writer can access admin panel                                        0.31s  
+  ✓ public user cannot access admin panel                                0.26s  
+  ✓ guest cannot access admin panel                                      0.24s  
+
+   PASS  Tests\Feature\ArticleWorkflowFeatureTest
+  ✓ writer menyimpan naskah baru dengan status draft secara default      0.26s  
+  ✓ writer tidak diizinkan mengubah (update) naskah milik writer lain    0.24s  
+  ✓ writer melakukan submit naskah draft ke editor (Transisi Draft -> S… 0.28s  
+  ✓ editor memulai peninjauan artikel (Transisi Submitted -> Under Revi… 0.24s  
+  ✓ editor mengirim kembali naskah untuk direvisi oleh writer (Transisi… 0.29s  
+  ✓ editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Re… 0.24s  
+  ✓ editor melakukan serah terima ke tahap akhir (Transisi Approved ->…  0.24s  
+  ✓ admin mempublikasikan naskah secara resmi (Transisi Final Review ->… 0.25s  
+  ✓ admin mengarsipkan naskah lawas (Transisi Published -> Archived)     0.27s  
+  ✓ writer secara paksa mem-bypass status ke published harus digagalkan… 0.27s  
+
+   PASS  Tests\Feature\ArticleWorkflowTest
+  ✓ writer can submit own draft article                                  0.28s  
+  ✓ writer cannot start review article                                   0.24s  
+  ✓ editor can start review for submitted article                        0.23s  
+  ✓ editor can approve under review article                              0.25s  
+  ✓ editor cannot publish without approved status                        0.25s  
+  ✓ workflow service transitions final review article to published       0.25s  
+  ✓ workflow service blocks unauthorized transition                      0.25s  
+  ✓ revision request creates notification and audit reason               0.25s  
+
+   PASS  Tests\Feature\AuditLogTest
+  ✓ workflow transition creates audit log entry                          0.27s  
+
+   PASS  Tests\Feature\AuthFeatureTest
+  ✓ guest tidak dapat mengakses panel admin dan diarahkan ke login       0.25s  
+  ✓ pengguna berperan admin dapat mengakses panel administrasi           0.32s  
+  ✓ pengguna berperan editor dapat mengakses panel administrasi          0.33s  
+  ✓ pengguna berperan writer dapat mengakses panel administrasi          0.34s  
+  ✓ pengguna berperan user biasa tidak dapat mengakses panel administra… 0.26s  
+
+   PASS  Tests\Feature\BlackboxUITest
+  ✓ guest dialihkan ke halaman login saat mencoba mengakses dashboard a… 0.27s  
+  ✓ menu user management tidak dapat diakses oleh writer dan editor      0.26s  
+  ✓ halaman user management berhasil diakses oleh admin                  0.53s  
+  ✓ tabel artikel mengisolasi tampilan data berdasarkan ownership untuk… 0.24s  
+  ✓ form pembuatan artikel memicu error validasi jika title atau conten… 0.24s  
+  ✓ writer tidak menemukan opsi status published di form antarmuka       0.25s  
+  ✓ editor dilarang memberikan status revision requested tanpa catatan…  0.24s  
+  ✓ admin dicegah untuk menghapus akunnya sendiri (lockout prevention)…  0.28s  
+
+   PASS  Tests\Feature\CustomRBACFeatureTest
+  ✓ writer dicegah membaca daftar user oleh middleware                   0.27s  
+  ✓ editor dicegah membaca daftar user oleh middleware                   0.24s  
+  ✓ admin diberi izin membaca daftar user                                0.36s  
+  ✓ admin berhasil mengeksekusi penghapusan user (CRUD Admin)            0.24s  
+  ✓ admin dicegah melakukan manipulasi penghapusan pada akun sendiri     0.24s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                        0.27s  
+
+   PASS  Tests\Feature\PolicyFeatureTest
+  ✓ hanya admin yang memiliki izin publish artikel                       0.25s  
+  ✓ writer hanya dapat mengedit artikel miliknya sendiri                 0.24s  
+  ✓ editor dapat mengedit artikel milik penulis mana pun                 0.24s  
+  ✓ hanya admin yang dapat menghapus artikel                             0.26s  
+  ✓ hanya admin yang dapat mengelola data pengguna                       0.25s  
+  ✓ editor tidak dapat menghapus akun pengguna lain                      0.24s  
+  ✓ admin tidak dapat menghapus akun dirinya sendiri                     0.23s  
+
+   PASS  Tests\Feature\PolicyTest
+  ✓ editor cannot delete users                                           0.29s  
+  ✓ admin can delete users                                               0.24s  
+  ✓ admin cannot delete themselves                                       0.24s  
+  ✓ editor can view any article                                          0.23s  
+  ✓ writer can only edit own articles                                    0.25s  
+  ✓ editor can edit any article                                          0.24s  
+  ✓ admin can edit any article                                           0.24s  
+  ✓ only admin can delete articles                                       0.23s  
+  ✓ only admin can publish articles                                      0.23s  
+  ✓ only admin can view user list                                        0.23s  
+  ✓ only admin can create users                                          0.23s  
+
+   PASS  Tests\Feature\PublicTest
+  ✓ homepage is accessible                                               0.28s  
+  ✓ search page is accessible                                            0.25s  
+  ✓ search returns results                                               0.25s  
+  ✓ article page is accessible                                           0.32s  
+
+   PASS  Tests\Feature\WorkflowMigrationRollbackTest
+  ✓ workflow article migration can roll back and be re-applied           0.38s  
+  ✓ workflow audit log migration can roll back and be re-applied         0.32s  
+
+   PASS  Tests\Feature\WorkflowNotificationTest
+  ✓ submit notification reaches supervisors and redaktur with the expec… 0.27s  
+  ✓ revision request notification includes the editor feedback for the…  0.25s  
+  ✓ final review notification only reaches redaktur                      0.25s  
+  ✓ publish notification reaches the author and editorial staff except…  0.27s  
+  ✓ archive notification reaches the author and editorial staff except…  0.27s  
+
+   PASS  Tests\Security\SecurityTest
+  ✓ SEC-01: sql injection in search returns 200 and no sql error         0.26s  
+  ✓ SEC-02: xss script tag in search query is escaped in html output     0.24s  
+  ✓ SEC-03: csrf middleware is registered in the web middleware group    0.23s  
+  ✓ SEC-04: passwords are stored as bcrypt hash not plaintext            0.25s  
+  ✓ SEC-05: writer role cannot escalate privilege to access admin-only…  0.27s  
+  ✓ SEC-06: unauthenticated access to cms panel returns redirect to log… 0.25s  
+  ✓ SEC-07: app debug mode is disabled in test environment               0.24s  
+  ✓ SEC-08: editor cannot delete user accounts via policy                0.24s  
+  ✓ SEC-09: known security gap - intelligent-fix debug route is publicl… 0.24s  
+  ✓ SEC-10: sql injection in login email field does not authenticate us… 0.85s  
+
+   PASS  Tests\WhiteBox\WhiteBoxTest
+  ✓ WB-M1-P1: unauthorized transition throws AuthorizationException      0.32s  
+  ✓ WB-M1-P2: transition to Submitted sets submitted_at timestamp        0.30s  
+  ✓ WB-M1-P3: transition to UnderReview sets reviewed_at and reviewed_b… 0.32s  
+  ✓ WB-M1-P4: transition to RevisionRequested with notes stores revisio… 0.30s  
+  ✓ WB-M1-P5: transition to RevisionRequested without notes does not up… 0.29s  
+  ✓ WB-M1-P6: transition to ApprovedByEditor sets approved_at and appro… 0.29s  
+  ✓ WB-M1-P7: transition to Published sets status and published_at       0.30s  
+  ✓ WB-M1-P8: transition to Archived sets status to archived             0.31s  
+  ✓ WB-M1-P9: every successful transition creates an audit log entry     0.30s  
+  ✓ WB-M2-P1: submitted notification sent to supervisors not to the wri… 0.33s  
+  ✓ WB-M2-P2: revision notification sent only to the article author      0.31s  
+  ✓ WB-M2-P3: final review notification reaches only admin users         0.31s  
+  ✓ WB-M2-P4: publish notification sent to author and editorial staff e… 0.31s  
+  ✓ WB-M2-P5: archive notification sent to author and editorial staff e… 0.30s  
+
+  Tests:    141 passed (296 assertions)
+  Duration: 40.07s
+
