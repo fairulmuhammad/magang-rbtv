@@ -11,10 +11,10 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 ## ========================================
 
 ### A1. Judul Penelitian
-[PASTE JUDUL LENGKAP DI SINI]
+[Restrukturisasi Content Management System Portal Berita Kabar Jogja dengan Role Based Access Control]
 
 ### A2. Fokus Penelitian (Auto-analisis dari Judul)
-- **Objek Penelitian:** [contoh: Portal Berita Kabar Jogja / PT Birama Media]
+- **Objek Penelitian:** [contoh: Portal Berita Kabar Jogja / PT Reksa Birama Media]
 - **Fokus Sistem:** [contoh: Content Management System - workflow artikel]
 - **Metode/Teknologi Utama:** [contoh: Role-Based Access Control (RBAC)]
 - **Tujuan Utama:** [singkat, dari BAB 1]
@@ -25,7 +25,7 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 ## BLOK B — ISI BAB 1 (PENDAHULUAN)
 ## ========================================
 
-[PASTE SELURUH ISI BAB 1 DI SINI]
+[PASTE SELURUH ISI BAB 1 DI SINI or use references on docs/ta/feature/Revisi_1_BAB_I.md]
 
 **Yang wajib ada:**
 - 1.1 Latar Belakang
@@ -40,7 +40,7 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 ## BLOK C — ISI BAB 2 (LANDASAN TEORI)
 ## ========================================
 
-[PASTE SELURUH ISI BAB 2 DI SINI]
+[PASTE SELURUH ISI BAB 2 DI SINI or use references on docs/ta/feature/Draft_1_BAB_2.md]
 
 **Yang wajib ada:**
 - Teori metode pengembangan (Waterfall/Agile/dll.)
@@ -54,7 +54,7 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 ## BLOK D — ISI BAB 3 (METODOLOGI PENELITIAN)
 ## ========================================
 
-[PASTE SELURUH ISI BAB 3 DI SINI]
+[PASTE SELURUH ISI BAB 3 DI SINI or use references on docs/ta/feature/bab_iii_draft_4.md]
 
 **Yang wajib ada:**
 - 3.1 Pengumpulan Kebutuhan (hasil observasi, wawancara, analisis masalah)
@@ -81,7 +81,7 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 
 ### E2. Database Schema (Migrations)
 ```bash
-[PASTE OUTPUT: php artisan migrate:status]
+[PASTE OUTPUT: docker exec -it magang-server-app php artisan migrate:status or docker exec magang-server-app php artisan migrate:status for dev or docker exec -it magang-octane-app php artisan migrate:status for prod or docker exec magang-octane-app php artisan migrate:status for prod]
 ```
 
 **File Migrations:**
@@ -134,10 +134,11 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 ```php
 [PASTE LIST FILE dari: tests/Feature/ dan tests/Unit/]
 [Atau paste seluruh isi folder tests/]
+[atau beberapa folder berikut BlackboxUITest.php, CustomRBACFeatureTest.php, ArticleWorkflowFeatureTest.php, CustomRBACUnitTest.php, ArticlePolicyUnitTest.php, PolicyFeatureTest.php, ArticleModelUnitTest.php]
 ```
 
 ```bash
-[PASTE OUTPUT: php artisan test --coverage]
+[PASTE OUTPUT: docker exec -it magang-server-app php artisan test --coverage or docker exec magang-server-app php artisan test]
 [Atau: vendor/bin/phpunit --testdox]
 ```
 
@@ -196,13 +197,13 @@ Anda adalah asisten akademik ahli penulisan skripsi sistem informasi untuk jenja
 
 ### G1. Log/Output PHPUnit Test
 ```
-[PASTE OUTPUT LENGKAP: php artisan test --testdox]
+[PASTE OUTPUT LENGKAP: php artisan test --testdox or docker exec magang-server-app php artisan test ]
 [Atau: vendor/bin/phpunit]
 ```
 
 ### G2. Coverage Report (jika ada)
 ```
-[PASTE OUTPUT: php artisan test --coverage]
+[PASTE OUTPUT: php artisan test --coverage or docker exec magang-server-app php artisan test ]
 ```
 
 ### G3. Skenario Black Box Testing (Manual Testing Log)
@@ -217,7 +218,7 @@ Format:
 ## BLOK H — PENELITIAN TERDAHULU (UNTUK PERBANDINGAN)
 ## ========================================
 
-[PASTE RINGKASAN PENELITIAN TERDAHULU DARI BAB 2]
+[PASTE RINGKASAN PENELITIAN TERDAHULU DARI BAB 2 read or check on docs/ta/finalize/Draft_1_BAB_2.md]
 Format:
 **Penelitian 1:**
 - Penulis: ...
@@ -349,11 +350,11 @@ HASIL DAN PEMBAHASAN**
 - Tampilkan cuplikan kode controller (dari BLOK E4):
 ```php
 // ArticleController.php - Method store()
-[paste relevant code snippet]
+[paste relevant code snippet that are only important for the research not the whole code]
 ```
 
 **4.2.2.2 Modul Workflow Editorial**
-- Jelaskan alur: submit → review → approve/reject → publish.
+- Jelaskan alur: submit → review → approve/reject → publish or reject → revision_requested → revised → approved_by_editor → send_to_final_review → final_review → published or archive.
 - Tampilkan screenshot: notifikasi workflow, tombol action per role.
 - Tampilkan cuplikan kode workflow logic.
 
