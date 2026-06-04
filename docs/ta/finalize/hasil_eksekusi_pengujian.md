@@ -4,6 +4,18 @@ Dokumen ini berisi tabel rekapitulasi hasil eksekusi pengujian otomatis (*Automa
 
 Tabel-tabel di bawah ini dapat disalin secara langsung ke dalam Bab 4 (Hasil dan Pembahasan) pada dokumen Tesis Anda.
 
+Perintah untuk menjalankan pengujian:
+```bash
+docker exec -it magang-server-app php artisan test \
+  tests/Feature/BlackboxUITest.php \
+  tests/Feature/CustomRBACFeatureTest.php \
+  tests/Feature/ArticleWorkflowFeatureTest.php \
+  tests/Unit/CustomRBACUnitTest.php \
+  tests/Unit/ArticlePolicyUnitTest.php \
+  tests/Unit/ArticleModelUnitTest.php
+```
+
+
 ---
 
 ## Tabel 1: Hasil Pengujian Antarmuka & Skenario Pengguna (Blackbox/UI Test)
@@ -74,7 +86,9 @@ Pengujian lapis paling dasar yang mengukur akurasi matematis fungsi, keamanan *M
 ---
 
 **Rekapitulasi Total Eksekusi:**
-*   **Total *Test Cases* Dieksekusi:** 128 Skenario
-*   **Total *Assertions* Divalidasi:** 281 Kondisi
-*   **Status Keseluruhan:** `100% PASS` (Tidak ada *error* atau celah otorisasi).
+*   **Total *Test Cases* (Pest) Dieksekusi:** 31 Test Cases
+*   **Total Skenario Pengujian (Matriks):** 43 Skenario
+*   **Total *Assertions* Divalidasi:** 47 Assertions
+*   **Durasi Eksekusi:** 7.05s
+*   **Status Keseluruhan:** `100% PASS` (31 passed, 47 assertions)
 *   **Kesimpulan:** Kerangka *Custom Role-Based Access Control* (RBAC) pada *Content Management System* Kabar Jogja terbukti kokoh, andal, dan siap dioperasikan dalam lingkungan produksi (menjawab rumusan masalah pada Tesis).
