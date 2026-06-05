@@ -203,7 +203,7 @@ class ArticlesTable
                     ->icon('heroicon-o-eye')
                     ->color('warning')
                     ->requiresConfirmation()
-                    ->visible(fn ($record) => auth()->user()?->can('startReview', $record) && $record->workflow_status === 'submitted')
+                    ->visible(fn ($record) => auth()->user()?->can('startReview', $record) && in_array($record->workflow_status, [WorkflowStatus::Submitted->value, WorkflowStatus::Revised->value], true))
                     ->action(function ($record): void {
                         $actor = auth()->user();
 
@@ -295,6 +295,36 @@ class ArticlesTable
                             ->send();
                     }),
 
+                Action::make('returnToDraft')
+                    ->label('Return to Draft')
+                    ->icon('heroicon-o-arrow-uturn-left')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->form([
+                        \Filament\Forms\Components\Textarea::make('return_reason')
+                            ->label('Reason for returning to Draft')
+                            ->required()
+                            ->minLength(10)
+                            ->rows(4),
+                    ])
+                    ->visible(fn ($record) => auth()->user()?->can('returnToDraft', $record) && in_array($record->workflow_status ?? $record->status, [WorkflowStatus::FinalReview->value, WorkflowStatus::UnderReview->value, WorkflowStatus::ApprovedByEditor->value], true))
+                    ->action(function ($record, array $data): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        $reason = trim((string) ($data['return_reason'] ?? '')) ?: null;
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Draft, $actor, $reason);
+
+                        Notification::make()
+                            ->title('Article returned to Draft')
+                            ->success()
+                            ->send();
+                    }),
+
                 Action::make('publish')
                     ->label('Publish')
                     ->icon('heroicon-o-rocket-launch')
@@ -312,6 +342,27 @@ class ArticlesTable
 
                         Notification::make()
                             ->title('Article published')
+                            ->success()
+                            ->send();
+                    }),
+
+                Action::make('archive')
+                    ->label('Archive')
+                    ->icon('heroicon-o-archive-box')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn ($record) => auth()->user()?->can('archive', $record) && ($record->workflow_status ?? $record->status) !== WorkflowStatus::Archived->value)
+                    ->action(function ($record): void {
+                        $actor = auth()->user();
+
+                        if (!$actor) {
+                            return;
+                        }
+
+                        app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Archived, $actor);
+
+                        Notification::make()
+                            ->title('Article archived')
                             ->success()
                             ->send();
                     }),

@@ -27,10 +27,7 @@ class ArticleWorkflowService
             WorkflowStatus::FinalReview => 'sendToRedaktur',
             WorkflowStatus::Published => 'publish',
             WorkflowStatus::Archived => 'archive',
-            // Legacy fallback for old states
-            WorkflowStatus::Reviewed => 'review',
-            WorkflowStatus::Revisions => 'revisions',
-            WorkflowStatus::Approved => 'approve',
+            // Legacy fallback for old states (removed unsupported enum cases)
             default => 'update',
         };
 
@@ -91,6 +88,12 @@ class ArticleWorkflowService
         // Maintain draft state for work-in-progress
         if ($to === WorkflowStatus::Draft || $to === WorkflowStatus::RevisionRequested || $to === WorkflowStatus::Revised) {
             $article->status = WorkflowStatus::Draft->value;
+        }
+
+        // If a transition back to Draft includes a reason, persist it as revision notes
+        if ($to === WorkflowStatus::Draft && $revisionNotes) {
+            $article->revision_notes = $revisionNotes;
+            $article->revision_notes_updated_at = now();
         }
 
         $article->save();
@@ -164,6 +167,27 @@ class ArticleWorkflowService
         }
 
         if (!$author || $author->is($actor)) {
+            return;
+        }
+
+        // If article was returned to Draft explicitly, notify the author with the provided reason
+        if ($to === WorkflowStatus::Draft) {
+            $notificationBody = "{$actor->name} returned your article to Draft: {$article->title}";
+
+            if ($article->revision_notes) {
+                $notificationBody .= "\n\nReason: " . substr($article->revision_notes, 0, 500);
+            }
+
+            $notification
+                ->title('↩️ Article returned to Draft')
+                ->body($notificationBody)
+                ->actions([
+                    Action::make('edit')
+                        ->label('Edit article')
+                        ->url(ArticleResource::getUrl('edit', ['record' => $article])),
+                ])
+                ->sendToDatabase($author);
+
             return;
         }
 

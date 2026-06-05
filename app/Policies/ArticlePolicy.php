@@ -103,7 +103,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::UnderReview,
-            [WorkflowStatus::Submitted],
+            [WorkflowStatus::Submitted, WorkflowStatus::Revised],
             Permissions::ARTICLE_REVIEW
         );
     }
@@ -118,7 +118,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::RevisionRequested,
-            [WorkflowStatus::UnderReview, WorkflowStatus::Revised],
+            [WorkflowStatus::UnderReview],
             Permissions::ARTICLE_REVIEW
         );
     }
@@ -133,7 +133,7 @@ class ArticlePolicy
             $user,
             $article,
             WorkflowStatus::ApprovedByEditor,
-            [WorkflowStatus::UnderReview, WorkflowStatus::Revised],
+            [WorkflowStatus::UnderReview],
             Permissions::ARTICLE_APPROVE
         );
     }
@@ -208,6 +208,26 @@ class ArticlePolicy
                 WorkflowStatus::Published,
             ],
             Permissions::ARTICLE_ARCHIVE
+        );
+    }
+
+    /**
+     * Return to Draft: move article back to Draft from FinalReview/UnderReview/ApprovedByEditor.
+     * Used when an article is rejected and should return to author for full rewrite.
+     */
+    public function returnToDraft(User $user, Article $article): bool
+    {
+        // Allow either approve or archive permission holders to perform this action.
+        $permission = $user->hasPermission(Permissions::ARTICLE_ARCHIVE)
+            ? Permissions::ARTICLE_ARCHIVE
+            : Permissions::ARTICLE_APPROVE;
+
+        return $this->canTransition(
+            $user,
+            $article,
+            WorkflowStatus::Draft,
+            [WorkflowStatus::FinalReview, WorkflowStatus::UnderReview, WorkflowStatus::ApprovedByEditor],
+            $permission
         );
     }
 

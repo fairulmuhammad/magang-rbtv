@@ -86,7 +86,7 @@ class EditArticle extends EditRecord
                 ->label('Start Review')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('startReview', $this->getRecord()) && $this->getRecord()?->workflow_status === WorkflowStatus::Submitted->value)
+                ->visible(fn (): bool => auth()->user()?->can('startReview', $this->getRecord()) && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::Submitted->value, WorkflowStatus::Revised->value], true))
                 ->action(function (): void {
                     $actor = auth()->user();
 
@@ -108,7 +108,7 @@ class EditArticle extends EditRecord
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => auth()->user()?->can('requestRevisions', $this->getRecord())
-                    && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::UnderReview->value, WorkflowStatus::Revised->value], true))
+                    && $this->getRecord()?->workflow_status === WorkflowStatus::UnderReview->value)
                 ->action(function (): void {
                     $actor = auth()->user();
 
@@ -144,7 +144,7 @@ class EditArticle extends EditRecord
                 ->color('success')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => auth()->user()?->can('approveByEditor', $this->getRecord())
-                    && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::UnderReview->value, WorkflowStatus::Revised->value], true))
+                    && $this->getRecord()?->workflow_status === WorkflowStatus::UnderReview->value)
                 ->action(function (): void {
                     $actor = auth()->user();
 
@@ -182,6 +182,37 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+            Action::make('returnToDraft')
+                ->label('Return to Draft')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->form([
+                    \Filament\Forms\Components\Textarea::make('return_reason')
+                        ->label('Reason for returning to Draft')
+                        ->required()
+                        ->minLength(10)
+                        ->rows(4),
+                ])
+                ->visible(fn (): bool => auth()->user()?->can('returnToDraft', $this->getRecord()) && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::FinalReview->value, WorkflowStatus::UnderReview->value, WorkflowStatus::ApprovedByEditor->value], true))
+                ->action(function (array $data): void {
+                    $actor = auth()->user();
+
+                    if (!$actor) {
+                        return;
+                    }
+
+                    $reason = trim((string) ($data['return_reason'] ?? '')) ?: null;
+
+                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Draft, $actor, $reason);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Article returned to Draft')
+                        ->body('The article has been moved back to Draft. The author has been notified.')
+                        ->send();
+
+                    $this->redirect(static::getResource()::getUrl('index'));
+                }),
             Action::make('publish')
                 ->label('Publish')
                 ->color('success')
@@ -199,6 +230,27 @@ class EditArticle extends EditRecord
                     Notification::make()
                         ->success()
                         ->title('Article published')
+                        ->send();
+
+                    $this->redirect(static::getResource()::getUrl('index'));
+                }),
+            Action::make('archive')
+                ->label('Archive')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->visible(fn (): bool => auth()->user()?->can('archive', $this->getRecord()) && $this->getRecord()?->workflow_status !== WorkflowStatus::Archived->value)
+                ->action(function (): void {
+                    $actor = auth()->user();
+
+                    if (!$actor) {
+                        return;
+                    }
+
+                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Archived, $actor);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Article archived')
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
