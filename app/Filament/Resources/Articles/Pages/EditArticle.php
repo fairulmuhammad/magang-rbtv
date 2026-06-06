@@ -246,7 +246,7 @@ class EditArticle extends EditRecord
                         ->minLength(10)
                         ->rows(4),
                 ])
-                ->visible(fn (): bool => $isAdmin() && in_array($status, [WorkflowStatus::FinalReview->value, WorkflowStatus::UnderReview->value, WorkflowStatus::ApprovedByEditor->value], true))
+                ->visible(false)
                 ->action(function (array $data): void {
                     $actor = auth()->user();
                     if (!$actor) {
