@@ -292,4 +292,115 @@ class Article extends Model
     {
         return 'https://via.placeholder.com/200x150/3B82F6/FFFFFF?text='.urlencode('No Image');
     }
+
+        /**
+         * Scope: Filter articles visible to a specific user based on role and workflow status.
+         *
+         * Visibility Rules:
+         * DRAFT              → Writer (owner) + Admin (view only)
+         * SUBMITTED          → Writer + Editor + Admin (no buttons)
+         * UNDER_REVIEW       → Editor + Admin (no buttons)
+         * REVISION_REQUESTED → Writer + Admin (no buttons)
+         * REVISED            → Editor + Admin (no buttons)
+         * APPROVED_BY_EDITOR → Editor (readonly) + Admin (no buttons)
+         * FINAL_REVIEW       → Admin (full control) + Editor (readonly)
+         * PUBLISHED          → All roles
+         * ARCHIVED           → Editor + Admin (readonly)
+         */
+        public function scopeVisibleToUser($query, User $user)
+        {
+            if ($user->isAdmin()) {
+                // Admin sees all articles
+                return $query;
+            }
+
+            if ($user->isEditor()) {
+                // Editor sees: Submitted, Under Review, Revised, Approved by Editor, Final Review (readonly), Published, Archived
+                return $query->where(function ($q) {
+                    $q->whereIn('workflow_status', [
+                        WorkflowStatus::Submitted->value,
+                        WorkflowStatus::UnderReview->value,
+                        WorkflowStatus::Revised->value,
+                        WorkflowStatus::ApprovedByEditor->value,
+                        WorkflowStatus::FinalReview->value,
+                        WorkflowStatus::Published->value,
+                        WorkflowStatus::Archived->value,
+                    ]);
+                });
+            }
+
+            if ($user->isWriter()) {
+                // Writer sees: Own Draft, Submitted (own), Revision Requested (own), Published
+                return $query->where(function ($q) use ($user) {
+                    $q->where(function ($subQ) use ($user) {
+                        // Own draft articles
+                        $subQ->where('user_id', $user->id)
+                            ->where('workflow_status', WorkflowStatus::Draft->value);
+                    })
+                    ->orWhere(function ($subQ) use ($user) {
+                        // Own submitted articles
+                        $subQ->where('user_id', $user->id)
+                            ->where('workflow_status', WorkflowStatus::Submitted->value);
+                    })
+                    ->orWhere(function ($subQ) use ($user) {
+                        // Own revision requested articles
+                        $subQ->where('user_id', $user->id)
+                            ->where('workflow_status', WorkflowStatus::RevisionRequested->value);
+                    })
+                    ->orWhere(function ($subQ) use ($user) {
+                        // Own revised articles (after submission)
+                        $subQ->where('user_id', $user->id)
+                            ->where('workflow_status', WorkflowStatus::Revised->value);
+                    })
+                    ->orWhere(function ($subQ) {
+                        // Published articles (all writers can see)
+                        $subQ->where('workflow_status', WorkflowStatus::Published->value);
+                    });
+                });
+            }
+
+            // Fallback: No visibility for unknown roles
+            return $query->where('id', null);
+        }
+
+        /**
+         * Helper: Check if a user can view this article.
+         */
+        public function isVisibleTo(User $user): bool
+        {
+            if ($user->isAdmin()) {
+                return true;
+            }
+
+            $status = WorkflowStatus::from($this->workflow_status ?? WorkflowStatus::Draft->value);
+
+            if ($user->isEditor()) {
+                return in_array($status, [
+                    WorkflowStatus::Submitted,
+                    WorkflowStatus::UnderReview,
+                    WorkflowStatus::Revised,
+                    WorkflowStatus::ApprovedByEditor,
+                    WorkflowStatus::FinalReview,
+                    WorkflowStatus::Published,
+                    WorkflowStatus::Archived,
+                ], true);
+            }
+
+            if ($user->isWriter()) {
+                // Writer can only see own articles (except published which is for all)
+                if ($this->user_id !== $user->id && $status !== WorkflowStatus::Published) {
+                    return false;
+                }
+
+                return in_array($status, [
+                    WorkflowStatus::Draft,
+                    WorkflowStatus::Submitted,
+                    WorkflowStatus::RevisionRequested,
+                    WorkflowStatus::Revised,
+                    WorkflowStatus::Published,
+                ], true);
+            }
+
+            return false;
+        }
 }

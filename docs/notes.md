@@ -236,3 +236,11 @@ notes admin side
     4. there is one card on each dashboard admin page that show admin name and there is the button sign out. so the card contain "welcome admin rbtv" and "sign out" button. can u remove that sign out button and move to navbar so it more visible. so on the navbar would be notification, profile, and sign out
     5. and on admin page who has role admin or redaktur, there is a card that show all of the status of each role like writer, supervisor and redaktur, can u make the redaktur role only show card for redaktur.
     
+//notes
+1. kenapa saat writer membuat artikel pertama kalinya dan menyimpan pada status draft. semua role seperti admin atau editor dapat melihat status tersebut dan dapat melakukan edit. bahkan belum menekan tombol submit to editor namun editor sudah dapat melihat status atau isi artikel dari saat dibuat.
+2. kemudian saat writer sumbit artikel ke editor. kemudian editor merubah status artikel menjadi under_review. mengapa redaktur mendapatkan tombol yang sama seperti editor yang berisi.
+ini pada dashboard redaktur dan artikel yg sama  save draft, request revision, approve and send to redaktur, return to draft, archieve, cancel
+ini pada dashboard redaktur dan artikel yg sama  save draft, request revision, approve and send to redaktur, return to draft, cancel
+3. saat status sudan berubah menjadi revisied. button pada dashoard redaktur dan editor sama sama memiliki button start review
+4. saat status sudah berubah approve and redaktur by editor or supervisor. the editor and the redaktur has button send to final review. both role has accses to view and click its button.
+5. saat tombol send to final review di klik maka status artikel akan berubah menjadi final review by redaktur, button disini sudah sesuai untuk each role. hanya redaktur yang dapat memutuskan bisa publish atau archieve atau return to draft. 

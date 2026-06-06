@@ -70,10 +70,6 @@ D. Class diagram versi sederhana
 E. Saran penyederhanaan tambahan
 F. Struktur diagram yang ideal untuk tugas akhir
 
-Saya akan mengirim:
-- struktur folder project,
-- model Laravel,
-- migration,
-- atau potongan kode secara bertahap.
+
 
 Tunggu analisis sebelum membuat diagram final.

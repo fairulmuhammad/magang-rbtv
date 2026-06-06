@@ -6,6 +6,7 @@ use App\Enums\WorkflowStatus;
 use App\Models\Article;
 use App\Models\User;
 use App\Support\Permissions;
+use App\Enums\Permissions as PermissionsEnum;
 
 class ArticlePolicy
 {

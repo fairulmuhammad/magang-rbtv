@@ -48,28 +48,38 @@ class EditArticle extends EditRecord
     {
         $record = $this->getRecord();
 
+        $user = auth()->user();
+
+        $status = $record?->workflow_status;
+
+        // Helper closures for role checks
+        $isWriterOwner = fn (): bool => ($user?->isWriter() ?? false) && $record?->user_id === $user->id;
+        $isEditor = fn (): bool => $user?->isEditor() ?? false;
+        $isAdmin = fn (): bool => $user?->isAdmin() ?? false;
+
         return [
+            // Writer actions
             Action::make('saveDraft')
                 ->label('Save Draft')
                 ->submit('save')
-                ->keyBindings(['mod+s']),
+                ->keyBindings(['mod+s'])
+                ->visible(fn (): bool => in_array($status, [WorkflowStatus::Draft->value, WorkflowStatus::RevisionRequested->value], true) && $isWriterOwner()),
+
             Action::make('submitToEditor')
-                ->label(fn (): string => $record?->workflow_status === WorkflowStatus::RevisionRequested->value ? 'Submit Revised' : 'Submit to Editor')
+                ->label(fn (): string => $status === WorkflowStatus::RevisionRequested->value ? 'Submit Revised' : 'Submit to Editor')
                 ->color('info')
-                ->visible(fn (): bool => auth()->user()?->can(
-                    $record?->workflow_status === WorkflowStatus::RevisionRequested->value ? 'submitRevised' : 'submit',
-                    $this->getRecord()
-                ) ?? false)
+                ->visible(fn (): bool => in_array($status, [WorkflowStatus::Draft->value, WorkflowStatus::RevisionRequested->value], true) && $isWriterOwner())
                 ->action(function (): void {
                     $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
 
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
 
-                    $workflowStatus = $this->getRecord()?->workflow_status === WorkflowStatus::RevisionRequested->value
+                    $currentStatus = $this->getRecord()?->workflow_status;
+
+                    $workflowStatus = $currentStatus === WorkflowStatus::RevisionRequested->value
                         ? WorkflowStatus::Revised
                         : WorkflowStatus::Submitted;
 
@@ -82,14 +92,15 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+
+            // Editor actions
             Action::make('startReview')
                 ->label('Start Review')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('startReview', $this->getRecord()) && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::Submitted->value, WorkflowStatus::Revised->value], true))
+                ->visible(fn (): bool => $isEditor() && in_array($status, [WorkflowStatus::Submitted->value, WorkflowStatus::Revised->value], true))
                 ->action(function (): void {
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
@@ -103,15 +114,14 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+
             Action::make('requestRevisions')
                 ->label('Request Revisions')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('requestRevisions', $this->getRecord())
-                    && $this->getRecord()?->workflow_status === WorkflowStatus::UnderReview->value)
+                ->visible(fn (): bool => $isEditor() && $status === WorkflowStatus::UnderReview->value)
                 ->action(function (): void {
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
@@ -139,15 +149,14 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+
             Action::make('approveByEditor')
                 ->label('Approve & Send to Redaktur')
                 ->color('success')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('approveByEditor', $this->getRecord())
-                    && $this->getRecord()?->workflow_status === WorkflowStatus::UnderReview->value)
+                ->visible(fn (): bool => $isEditor() && $status === WorkflowStatus::UnderReview->value)
                 ->action(function (): void {
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
@@ -161,14 +170,15 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+
+            // Admin actions
             Action::make('sendToRedaktur')
                 ->label('Send to Final Review')
                 ->color('warning')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('sendToRedaktur', $this->getRecord()) && $this->getRecord()?->workflow_status === WorkflowStatus::ApprovedByEditor->value)
+                ->visible(fn (): bool => $isAdmin() && $status === WorkflowStatus::ApprovedByEditor->value)
                 ->action(function (): void {
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
@@ -182,6 +192,49 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
+
+            Action::make('publish')
+                ->label('Publish')
+                ->color('success')
+                ->requiresConfirmation()
+                ->visible(fn (): bool => $isAdmin() && $status === WorkflowStatus::FinalReview->value)
+                ->action(function (): void {
+                    $actor = auth()->user();
+                    if (!$actor) {
+                        return;
+                    }
+
+                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Published, $actor);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Article published')
+                        ->send();
+
+                    $this->redirect(static::getResource()::getUrl('index'));
+                }),
+
+            Action::make('archive')
+                ->label('Archive')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->visible(fn (): bool => $isAdmin() && $status !== WorkflowStatus::Archived->value)
+                ->action(function (): void {
+                    $actor = auth()->user();
+                    if (!$actor) {
+                        return;
+                    }
+
+                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Archived, $actor);
+
+                    Notification::make()
+                        ->success()
+                        ->title('Article archived')
+                        ->send();
+
+                    $this->redirect(static::getResource()::getUrl('index'));
+                }),
+
             Action::make('returnToDraft')
                 ->label('Return to Draft')
                 ->color('danger')
@@ -193,10 +246,9 @@ class EditArticle extends EditRecord
                         ->minLength(10)
                         ->rows(4),
                 ])
-                ->visible(fn (): bool => auth()->user()?->can('returnToDraft', $this->getRecord()) && in_array($this->getRecord()?->workflow_status, [WorkflowStatus::FinalReview->value, WorkflowStatus::UnderReview->value, WorkflowStatus::ApprovedByEditor->value], true))
+                ->visible(fn (): bool => $isAdmin() && in_array($status, [WorkflowStatus::FinalReview->value, WorkflowStatus::UnderReview->value, WorkflowStatus::ApprovedByEditor->value], true))
                 ->action(function (array $data): void {
                     $actor = auth()->user();
-
                     if (!$actor) {
                         return;
                     }
@@ -213,48 +265,8 @@ class EditArticle extends EditRecord
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
-            Action::make('publish')
-                ->label('Publish')
-                ->color('success')
-                ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('publish', $this->getRecord()) && $this->getRecord()?->workflow_status === WorkflowStatus::FinalReview->value)
-                ->action(function (): void {
-                    $actor = auth()->user();
 
-                    if (!$actor) {
-                        return;
-                    }
-
-                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Published, $actor);
-
-                    Notification::make()
-                        ->success()
-                        ->title('Article published')
-                        ->send();
-
-                    $this->redirect(static::getResource()::getUrl('index'));
-                }),
-            Action::make('archive')
-                ->label('Archive')
-                ->color('danger')
-                ->requiresConfirmation()
-                ->visible(fn (): bool => auth()->user()?->can('archive', $this->getRecord()) && $this->getRecord()?->workflow_status !== WorkflowStatus::Archived->value)
-                ->action(function (): void {
-                    $actor = auth()->user();
-
-                    if (!$actor) {
-                        return;
-                    }
-
-                    app(ArticleWorkflowService::class)->transition($this->getRecord(), WorkflowStatus::Archived, $actor);
-
-                    Notification::make()
-                        ->success()
-                        ->title('Article archived')
-                        ->send();
-
-                    $this->redirect(static::getResource()::getUrl('index'));
-                }),
+            // Cancel / default action
             $this->getCancelFormAction(),
         ];
     }

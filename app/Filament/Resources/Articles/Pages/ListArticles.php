@@ -16,4 +16,20 @@ class ListArticles extends ListRecords
             CreateAction::make(),
         ];
     }
+
+    /**
+     * Apply role-based visibility scope to the query.
+     * Ensures users only see articles they're authorized to view based on their role and article status.
+     */
+    public function getTableQuery(): ?\Illuminate\Database\Eloquent\Builder
+    {
+        $query = parent::getTableQuery();
+
+        // Apply visibility scope to filter articles by role and status
+        if (auth()->check()) {
+            $query = $query->visibleToUser(auth()->user());
+        }
+
+        return $query;
+    }
 }
