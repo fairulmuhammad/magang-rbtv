@@ -126,13 +126,11 @@ class ArticleObserver
     }
 
     /**
-     * Clear category caches so the latest counts are visible immediately.
+     * Clear category and article caches so they are visible immediately.
      */
     private function flushCategoryCaches(): void
     {
-        cache()->forget('homepage.categories');
-        cache()->forget('article.sidebar.categories');
-        cache()->forget('search.sidebar.categories');
+        cache()->flush();
     }
 
 }
