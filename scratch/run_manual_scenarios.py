@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+import re
 from playwright.sync_api import sync_playwright
 
 ARTIFACTS_DIR = "/home/muham/.gemini/antigravity/brain/9ca0a811-5669-4f95-8ee4-f9433f0f6e9e"
@@ -8,8 +9,42 @@ os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
 def take_screenshot(page, filename):
     path = os.path.join(ARTIFACTS_DIR, filename)
-    page.screenshot(path=path)
-    print(f"✓ Screenshot saved to: {path}")
+    try:
+        # Disable web fonts and remove all iframes to prevent page.screenshot from hanging
+        page.evaluate("""
+            try {
+                // Remove all iframes to prevent waiting for cross-origin iframe fonts
+                document.querySelectorAll('iframe').forEach(el => el.remove());
+                
+                // Remove Google Fonts stylesheets
+                document.querySelectorAll('link[rel="stylesheet"]').forEach(el => {
+                    const href = el.href || '';
+                    if (href.includes('fonts.googleapis.com') || href.includes('fonts.gstatic.com')) {
+                        el.remove();
+                    }
+                });
+                
+                // Delete font face rules
+                for (const sheet of document.styleSheets) {
+                    try {
+                        for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+                            if (sheet.cssRules[i].type === CSSRule.FONT_FACE_RULE) {
+                                sheet.deleteRule(i);
+                            }
+                        }
+                    } catch (e) {}
+                }
+            } catch (err) {}
+        """)
+    except Exception:
+        pass
+        
+    try:
+        # Lower timeout to 5 seconds and avoid hanging on font loads
+        page.screenshot(path=path, timeout=5000)
+        print(f"✓ Screenshot saved to: {path}")
+    except Exception as e:
+        print(f"⚠ WARNING: Failed to take screenshot '{filename}': {e}")
 
 def force_logout(page):
     print("  - Performing logout...")
@@ -44,6 +79,24 @@ def run():
         
         context = browser.contexts[0]
         page = context.new_page()
+        
+        # Spoof font loading to prevent Page.screenshot from ever waiting/hanging for fonts
+        page.add_init_script("""
+            try {
+                Object.defineProperty(document.fonts, 'ready', {
+                    configurable: true,
+                    get: () => Promise.resolve()
+                });
+                Object.defineProperty(document.fonts, 'status', {
+                    configurable: true,
+                    get: () => 'loaded'
+                });
+            } catch (e) {}
+        """)
+        
+        # Block external fonts to prevent Page.screenshot timeouts waiting for fonts to load
+        page.route(re.compile(r"\.(woff2?|ttf|eot|otf)"), lambda route: route.abort())
+        page.route(re.compile(r"fonts\.(googleapis|gstatic)\.com"), lambda route: route.abort())
         
         # Auto-accept all native dialogs (including beforeunload prompts)
         page.on("dialog", lambda dialog: dialog.accept())
