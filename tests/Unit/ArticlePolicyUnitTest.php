@@ -11,7 +11,7 @@ use App\Policies\ArticlePolicy;
  */
 
 // [UT-POL-001] & [UT-POL-002] & [UT-POL-003]
-test('policy view memisahkan hak lihat berdasarkan kepemilikan dan peran', function () {
+test('[UT-POL-001] & [UT-POL-002] & [UT-POL-003] policy view memisahkan hak lihat berdasarkan kepemilikan dan peran', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $editor  = User::factory()->create(['role' => 'editor']);
@@ -25,7 +25,7 @@ test('policy view memisahkan hak lihat berdasarkan kepemilikan dan peran', funct
 });
 
 // [UT-POL-004] & [UT-POL-005]
-test('policy update menjamin writer hanya mengedit artikel miliknya sendiri', function () {
+test('[UT-POL-004] & [UT-POL-005] policy update menjamin writer hanya mengedit artikel miliknya sendiri', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writerA->id]);
@@ -37,7 +37,7 @@ test('policy update menjamin writer hanya mengedit artikel miliknya sendiri', fu
 });
 
 // [UT-POL-006] & [UT-POL-007]
-test('policy submit hanya membolehkan penulis asli', function () {
+test('[UT-POL-006] & [UT-POL-007] policy submit hanya membolehkan penulis asli', function () {
     $owner = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
     
@@ -53,7 +53,7 @@ test('policy submit hanya membolehkan penulis asli', function () {
 });
 
 // [UT-POL-008] & [UT-POL-009]
-test('policy publish terkunci eksklusif hanya untuk admin', function () {
+test('[UT-POL-008] & [UT-POL-009] policy publish terkunci eksklusif hanya untuk admin', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $editor = User::factory()->create(['role' => 'editor']);
     

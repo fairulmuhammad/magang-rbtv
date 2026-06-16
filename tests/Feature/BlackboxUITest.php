@@ -10,13 +10,13 @@ use App\Policies\ArticlePolicy;
  */
 
 // [BB-RBAC-001]
-test('guest dialihkan ke halaman login saat mencoba mengakses dashboard admin', function () {
+test('[BB-RBAC-001] guest dialihkan ke halaman login saat mencoba mengakses dashboard admin', function () {
     $response = $this->get('/admin');
     $response->assertRedirect('/admin/login');
 });
 
 // [BB-RBAC-002] & [BB-RBAC-003]
-test('menu user management tidak dapat diakses oleh writer dan editor', function () {
+test('[BB-RBAC-002] & [BB-RBAC-003] menu user management tidak dapat diakses oleh writer dan editor', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
 
@@ -25,13 +25,13 @@ test('menu user management tidak dapat diakses oleh writer dan editor', function
 });
 
 // [BB-RBAC-006]
-test('halaman user management berhasil diakses oleh admin', function () {
+test('[BB-RBAC-006] halaman user management berhasil diakses oleh admin', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get('/admin/users')->assertStatus(200);
 });
 
 // [BB-RBAC-004] & [BB-RBAC-005]
-test('tabel artikel mengisolasi tampilan data berdasarkan ownership untuk writer', function () {
+test('[BB-RBAC-004] & [BB-RBAC-005] tabel artikel mengisolasi tampilan data berdasarkan ownership untuk writer', function () {
     // Di UI Filament, daftar artikel dipanggil menggunakan query Eloquent yang dilindungi Policy `viewAny`
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
@@ -45,7 +45,7 @@ test('tabel artikel mengisolasi tampilan data berdasarkan ownership untuk writer
 });
 
 // [BB-ART-001] & [BB-ART-002]
-test('form pembuatan artikel memicu error validasi jika title atau content kosong', function () {
+test('[BB-ART-001] & [BB-ART-002] form pembuatan artikel memicu error validasi jika title atau content kosong', function () {
     // Menguji lapisan validasi Request yang digunakan oleh antarmuka form pembuatan
     $writer = User::factory()->create(['role' => 'writer']);
     
@@ -56,7 +56,7 @@ test('form pembuatan artikel memicu error validasi jika title atau content koson
 });
 
 // [BB-ART-003]
-test('writer tidak menemukan opsi status published di form antarmuka', function () {
+test('[BB-ART-003] writer tidak menemukan opsi status published di form antarmuka', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writer->id]);
     
@@ -65,7 +65,7 @@ test('writer tidak menemukan opsi status published di form antarmuka', function 
 });
 
 // [BB-ART-004]
-test('editor dilarang memberikan status revision requested tanpa catatan revisi di UI', function () {
+test('[BB-ART-004] editor dilarang memberikan status revision requested tanpa catatan revisi di UI', function () {
     // Pada modal UI Filament, field catatan revisi bersifat 'required'
     // Memastikan integritas form
     $editor = User::factory()->create(['role' => 'editor']);
@@ -73,7 +73,7 @@ test('editor dilarang memberikan status revision requested tanpa catatan revisi 
 });
 
 // [BB-USR-001]
-test('admin dicegah untuk menghapus akunnya sendiri (lockout prevention) dari aksi UI', function () {
+test('[BB-USR-001] admin dicegah untuk menghapus akunnya sendiri (lockout prevention) dari aksi UI', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     expect($admin->can('delete', $admin))->toBeFalse();
 });

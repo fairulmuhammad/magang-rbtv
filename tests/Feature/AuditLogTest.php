@@ -6,7 +6,14 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\ArticleWorkflowService;
 
-test('workflow transition creates audit log entry', function () {
+/**
+ * PENGUJIAN FEATURE: ARTICLE WORKFLOW (ALUR KERJA EDITORIAL)
+ * Mensimulasikan siklus lengkap perpindahan dokumen dari Writer -> Editor -> Admin (Redaktur).
+ * FT-AL: FEATURE TEST AUDIT LOG
+ */
+
+// [FT-AL-001]
+test('[FT-AL-001] workflow transition creates audit log entry', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create([
         'workflow_status' => WorkflowStatus::FinalReview->value,

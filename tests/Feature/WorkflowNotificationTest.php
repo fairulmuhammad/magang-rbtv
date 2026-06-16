@@ -6,6 +6,13 @@ use App\Models\User;
 use App\Services\ArticleWorkflowService;
 use Illuminate\Notifications\DatabaseNotification;
 
+/**
+ * PENGUJIAN FEATURE: WORKFLOW NOTIFICATION (NOTIFIKASI INTERNAL)
+ * Mensimulasikan alur kerja editorial dengan fokus pada pengiriman notifikasi ke user yang bersangkutan.
+ * FT-WN: FEATURE TEST WORKFLOW NOTIFICATION
+ */
+
+
 function workflowNotificationForUser(User $user, string $title): DatabaseNotification
 {
     return DatabaseNotification::query()
@@ -15,7 +22,8 @@ function workflowNotificationForUser(User $user, string $title): DatabaseNotific
         ->firstOrFail();
 }
 
-test('submit notification reaches supervisors and redaktur with the expected payload', function () {
+// [FT-WN-001]
+test('[FT-WN-001] submit notification reaches supervisors and redaktur with the expected payload', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
     $admin = User::factory()->create(['role' => 'admin']);
@@ -38,7 +46,8 @@ test('submit notification reaches supervisors and redaktur with the expected pay
     expect($adminNotification->data['body'])->toBe("{$writer->name} submitted: {$article->title}");
 });
 
-test('revision request notification includes the editor feedback for the author', function () {
+// [FT-WN-002]
+test('[FT-WN-002] revision request notification includes the editor feedback for the author', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create([
@@ -57,7 +66,8 @@ test('revision request notification includes the editor feedback for the author'
     expect($notification->data['body'])->toContain($editor->name);
 });
 
-test('final review notification only reaches redaktur', function () {
+// [FT-WN-003]
+test('[FT-WN-003] final review notification only reaches redaktur', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
     $admin = User::factory()->create(['role' => 'admin']);
@@ -77,7 +87,8 @@ test('final review notification only reaches redaktur', function () {
     expect($notification->data['body'])->toBe("{$editor->name} sent for final review: {$article->title}");
 });
 
-test('publish notification reaches the author and editorial staff except the actor', function () {
+// [FT-WN-004]
+test('[FT-WN-004] publish notification reaches the author and editorial staff except the actor', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
@@ -100,7 +111,8 @@ test('publish notification reaches the author and editorial staff except the act
     expect($editorNotification->data['body'])->toBe("{$admin->name} published: {$article->title}");
 });
 
-test('archive notification reaches the author and editorial staff except the actor', function () {
+// [FT-WN-005]
+test('[FT-WN-005] archive notification reaches the author and editorial staff except the actor', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);

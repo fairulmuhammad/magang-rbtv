@@ -9,10 +9,11 @@ use Illuminate\Auth\Access\AuthorizationException;
 /**
  * PENGUJIAN FEATURE: ARTICLE WORKFLOW (ALUR KERJA EDITORIAL)
  * Mensimulasikan siklus lengkap perpindahan dokumen dari Writer -> Editor -> Admin (Redaktur).
+ * FT-ART: FEATURE TEST ARTICLE WORKFLOW
  */
 
 // [FT-ART-001]
-test('writer menyimpan naskah baru dengan status draft secara default', function () {
+test('[FT-ART-001] writer menyimpan naskah baru dengan status draft secara default', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create([
         'user_id' => $writer->id,
@@ -22,7 +23,7 @@ test('writer menyimpan naskah baru dengan status draft secara default', function
 });
 
 // [FT-ART-002]
-test('writer tidak diizinkan mengubah (update) naskah milik writer lain', function () {
+test('[FT-ART-002] writer tidak diizinkan mengubah (update) naskah milik writer lain', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $articleB = Article::factory()->create(['user_id' => $writerB->id]);
@@ -31,7 +32,7 @@ test('writer tidak diizinkan mengubah (update) naskah milik writer lain', functi
 });
 
 // [FT-ART-003]
-test('writer melakukan submit naskah draft ke editor (Transisi Draft -> Submitted)', function () {
+test('[FT-ART-003] writer melakukan submit naskah draft ke editor (Transisi Draft -> Submitted)', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writer->id, 'workflow_status' => WorkflowStatus::Draft->value]);
 
@@ -42,7 +43,7 @@ test('writer melakukan submit naskah draft ke editor (Transisi Draft -> Submitte
 });
 
 // [FT-ART-004]
-test('editor memulai peninjauan artikel (Transisi Submitted -> Under Review)', function () {
+test('[FT-ART-004] editor memulai peninjauan artikel (Transisi Submitted -> Under Review)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::Submitted->value]);
 
@@ -53,7 +54,7 @@ test('editor memulai peninjauan artikel (Transisi Submitted -> Under Review)', f
 });
 
 // [FT-ART-005] & [FT-ART-006]
-test('editor mengirim kembali naskah untuk direvisi oleh writer (Transisi Review -> Revision Requested)', function () {
+test('[FT-ART-005] & [FT-ART-006] editor mengirim kembali naskah untuk direvisi oleh writer (Transisi Review -> Revision Requested)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::UnderReview->value]);
 
@@ -69,7 +70,7 @@ test('editor mengirim kembali naskah untuk direvisi oleh writer (Transisi Review
 });
 
 // [FT-ART-007]
-test('editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Review -> Approved)', function () {
+test('[FT-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Review -> Approved)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::UnderReview->value]);
 
@@ -80,7 +81,7 @@ test('editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Review ->
 });
 
 // [FT-ART-008]
-test('editor melakukan serah terima ke tahap akhir (Transisi Approved -> Final Review)', function () {
+test('[FT-ART-008] editor melakukan serah terima ke tahap akhir (Transisi Approved -> Final Review)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::ApprovedByEditor->value]);
 
@@ -91,7 +92,7 @@ test('editor melakukan serah terima ke tahap akhir (Transisi Approved -> Final R
 });
 
 // [FT-ART-009]
-test('admin mempublikasikan naskah secara resmi (Transisi Final Review -> Published)', function () {
+test('[FT-ART-009] admin mempublikasikan naskah secara resmi (Transisi Final Review -> Published)', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::FinalReview->value]);
 
@@ -102,7 +103,7 @@ test('admin mempublikasikan naskah secara resmi (Transisi Final Review -> Publis
 });
 
 // [FT-ART-010]
-test('admin mengarsipkan naskah lawas (Transisi Published -> Archived)', function () {
+test('[FT-ART-010] admin mengarsipkan naskah lawas (Transisi Published -> Archived)', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::Published->value]);
 
@@ -113,7 +114,7 @@ test('admin mengarsipkan naskah lawas (Transisi Published -> Archived)', functio
 });
 
 // [FT-ART-011]
-test('writer secara paksa mem-bypass status ke published harus digagalkan (Exception)', function () {
+test('[FT-ART-011] writer secara paksa mem-bypass status ke published harus digagalkan (Exception)', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writer->id, 'workflow_status' => WorkflowStatus::Draft->value]);
 
