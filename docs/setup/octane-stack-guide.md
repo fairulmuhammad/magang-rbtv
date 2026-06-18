@@ -32,7 +32,14 @@ alternative to the normal dev stack (`docker-compose.yml`).
 
 ## 🚀 Starting & Stopping
 
-### Start the Octane stack
+### Start the Octane stack (Automated — Recommended)
+
+You can set up and start the entire Octane stack, including database waiting, DB import, schema fixes, and seeding with:
+```bash
+bash start-octane.sh
+```
+
+### Start the Octane stack (Manual)
 
 ```bash
 # First time (or after any code change) — builds the image and starts all containers

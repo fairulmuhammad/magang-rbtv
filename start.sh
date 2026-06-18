@@ -31,7 +31,7 @@ done
 echo -e "${GREEN}Database is ready!${NC}"
 
 echo -e "\n${YELLOW}[3/7] Importing Database Dump...${NC}"
-# Import the data from the backup if it exists
+# Import the data from   the backup if it exists
 if [ -f "server_latest_export.sql" ]; then
     bash import-database.sh --force
 else

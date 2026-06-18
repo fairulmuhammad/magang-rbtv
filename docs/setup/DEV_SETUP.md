@@ -1,148 +1,262 @@
-# Development Setup Guide
+# Kabar Jogja — Developer Setup Guide (Dev Stack)
+> **Stack:** FrankenPHP / standard PHP + Laravel (Development Mode)
+> **Compose file:** `docker-compose.yml`
+> **Setup script:** `start.sh`
+> **DB import script:** `import-database.sh`
 
-## Problem
-On Ubuntu Server (Laptop B), code changes don't reflect in the running container without rebuilding or copying files manually.
+---
 
-## Root Cause
-- Only `storage/`, `public/`, and `.env` were mounted
-- All source code (`app/`, `resources/`, `routes/`) was baked into the Docker image during build
-- PHP opcache was caching files with 2-second revalidation delay
+## 📌 Overview
 
-## Solution Implemented
+This guide covers everything you need to operate the **Development stack** (Dev Stack) — the primary setup optimized for live coding, real-time styling updates, and rapid feature development.
 
-### 1. Development Override (`docker-compose.override.yml`)
-- Mounts entire project directory for instant edits
-- Excludes `vendor/` and `node_modules/` to preserve container installations
-- Enables file watcher polling for Vite/Tailwind (required for remote filesystems)
+### Key Difference from the Octane Stack
 
-### 2. PHP Development Config (`docker/conf/php-dev.ini`)
-- Disables opcache completely for instant PHP changes
-- Increases error visibility
-- Disables realpath cache
+| | Dev Stack | Octane Stack |
+|---|---|---|
+| **File** | `docker-compose.yml` | `docker-compose.octane.yml` |
+| **Server** | Standard PHP Server | FrankenPHP worker mode |
+| **Octane** | ❌ No | ✅ Yes |
+| **Queue Worker** | ❌ No dedicated service | ✅ Separate `worker` container |
+| **Code edits** | Live (instant volume mount) | Requires rebuild |
+| **App URL** | http://localhost:8087 | http://localhost:8090 |
+| **phpMyAdmin** | http://localhost:8088 | http://localhost:8091 |
+| **MySQL port** | 3308 | 3309 |
+| **Redis port** | 6380 | 6381 |
 
-## How to Use
+> Both stacks can run **simultaneously** — they use different container names, ports,
+> networks, and volumes. They don't interfere with each other.
 
-### First Time Setup
+---
+
+## ⚙️ Initial Environment Setup
+
+For beginners, setting up the local configuration files is the first step before running the containers.
+
+### Step 1: Copy Environment Template
+Create your local environment file by copying the template:
 ```bash
-# Stop old containers
+cp .env.example .env
+```
+
+### Step 2: Configure `.env` Settings
+Open the newly created `.env` file in your text editor and ensure the database and redis parameters match the development containers:
+
+```env
+APP_NAME="Kabar Jogja"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8087
+
+DB_CONNECTION=mysql
+DB_HOST=magang-server-db          # Must match the DB container name in docker-compose.yml
+DB_PORT=3306                       # Internal MySQL port inside the network
+DB_DATABASE=magang_news_new
+DB_USERNAME=root
+DB_PASSWORD=secret
+
+REDIS_HOST=magang-server-redis    # Must match the Redis container name
+REDIS_PORT=6379                   # Internal Redis port
+```
+
+---
+
+## 🚀 Starting & Stopping
+
+### Start the Dev stack (Automated — Recommended)
+
+You can set up and start the entire development stack, including database waiting, DB import, schema fixes, seeding, and publishing assets with a single command:
+```bash
+bash start.sh
+```
+
+### Start the Dev stack (Manual)
+
+```bash
+# Start all containers in the background
+docker compose up -d
+
+# Build the containers and start (required if Dockerfile changes)
+docker compose up -d --build
+```
+
+### Stop the Dev stack
+
+```bash
+# Stop containers but keep volumes (preserves database changes)
 docker compose down
 
-# Remove old container if it exists with different name
-docker rm -f magang-app-new 2>/dev/null || true
-
-# Start with new configuration (override is auto-loaded)
-docker compose up -d --build
-
-# Clear Laravel caches once
-docker compose exec app php artisan optimize:clear
+# Stop AND wipe all data (removes database volume to start fresh)
+docker compose down -v
 ```
 
-### Daily Development
+### Check what's running
+
 ```bash
-# Start containers
-docker compose up -d
-
-# Edit files on host - changes appear instantly!
-vim resources/views/pages/home.blade.php
-
-# Refresh browser - changes visible immediately
-
-# If you change .env or config files, clear config cache:
-docker compose exec app php artisan config:clear
+docker compose ps
 ```
 
-### For Frontend Development (Vite/Tailwind)
+---
+
+## 🔄 Live Editing & Assets (How It Works)
+
+Unlike the Octane stack where code is baked directly into the Docker image, the Dev stack is designed for **instant feedback**:
+
+1. **Volume Mounts**: The local project directory is mounted into the container via the `volumes` section of `docker-compose.yml`. Any code you save locally (PHP, Blade, controllers, config) is immediately loaded.
+2. **No Caching by Default**: The development configuration disables OPCache and configuration caching, ensuring changes appear instantly on page reload.
+3. **Frontend Hot Reload (Vite/Tailwind)**:
+   To run the hot reload server for styling and script modifications:
+   ```bash
+   # Install npm packages inside the container (if not already done)
+   docker compose exec app npm install
+
+   # Start the Vite development server
+   docker compose exec app npm run dev
+   ```
+
+---
+
+## 🗄️ Database Operations
+
+All database commands are run via `docker exec` into the **`magang-server-app`** container.
+
+### Run migrations
+
 ```bash
-# Install dependencies if not already done
-docker compose exec app npm install
+# Run all pending migrations
+docker exec magang-server-app php artisan migrate
 
-# Run dev server with polling enabled (already set via CHOKIDAR_USEPOLLING)
-docker compose exec app npm run dev
+# Run migrations and force (skip confirmation prompt)
+docker exec magang-server-app php artisan migrate --force
 
-# Or run on host if you have Node.js installed
-npm run dev
+# Check migration status
+docker exec magang-server-app php artisan migrate:status
 ```
 
-### View Logs
+### Rollback migrations
+
 ```bash
+# Rollback the last batch
+docker exec magang-server-app php artisan migrate:rollback
+
+# Rollback everything (fresh slate)
+docker exec magang-server-app php artisan migrate:reset
+
+# Fresh migration (drop all tables and re-run migrations from scratch)
+docker exec magang-server-app php artisan migrate:fresh --force
+```
+
+### Seeding
+
+```bash
+# Run all seeders (DatabaseSeeder)
+docker exec magang-server-app php artisan db:seed --force
+
+# Run a specific seeder
+docker exec magang-server-app php artisan db:seed --class=RolePermissionSeeder --force
+docker exec magang-server-app php artisan db:seed --class=UserSeeder --force
+```
+
+### Import a SQL dump (the `import-database.sh` way)
+
+The project expects a SQL backup file at `server_latest_export.sql` in the project root (or `database/import/server_latest_export.sql` inside the containers).
+
+```bash
+# Run the automated import script targeting the dev DB:
+bash import-database.sh --force
+```
+
+---
+
+## 🔧 Cache & Configuration Management
+
+While developing, you occasionally need to clear or reload cached configurations.
+
+```bash
+# Clear all Laravel caches (config, route, view, application cache)
+docker exec magang-server-app php artisan optimize:clear
+
+# Clear specific caches
+docker exec magang-server-app php artisan config:clear
+docker exec magang-server-app php artisan cache:clear
+```
+
+---
+
+## 📋 Artisan Tinker & Shell Access
+
+### Open an interactive Tinker shell (Laravel REPL)
+
+```bash
+docker exec -it magang-server-app php artisan tinker
+```
+
+### Open a bash shell inside the app container
+
+```bash
+docker exec -it magang-server-app bash
+```
+
+### Open a MySQL shell
+
+```bash
+docker exec -it magang-server-db mysql -uroot -psecret magang_news_new
+```
+
+---
+
+## 📜 Viewing Logs
+
+```bash
+# View all container logs in real time
+docker compose logs -f
+
+# View logs for the app service only
 docker compose logs -f app
+
+# Watch Laravel application logs inside the container
+docker exec magang-server-app tail -f storage/logs/laravel.log
 ```
 
-### Rebuild Image (only when Dockerfile or composer.json changes)
-```bash
-docker compose build app
-docker compose up -d
-```
+---
 
-## What Changed
-
-### Before (Production-like)
-- Source code copied at build time
-- Changes required: `docker compose down && docker compose up -d --build`
-- Delay: 30-60 seconds per change
-
-### After (Development-optimized)
-- Source code mounted from host
-- Changes visible: Immediately on file save
-- Delay: 0 seconds (instant refresh)
-
-## Differences: Laptop A (WSL) vs Laptop B (Ubuntu Server)
-
-### Why Laptop A worked:
-- Likely had more volumes mounted OR you were editing inside WSL filesystem
-- Docker Desktop for Windows/WSL2 has optimized file sharing
-
-### Why Laptop B didn't work:
-- Standard `docker-compose.yml` only mounted 3 directories
-- Source code was in the image, not mounted
-- Required manual `docker cp` to update files
-
-### Now both work the same way:
-- Full source mount via `docker-compose.override.yml`
-- Instant changes on both environments
-
-## Troubleshooting
+## 🩺 Troubleshooting
 
 ### Changes still not appearing?
+Usually, this is due to browser cache or Laravel configuration cache:
 ```bash
-# Clear all Laravel caches
-docker compose exec app php artisan optimize:clear
+# 1. Clear all Laravel caches
+docker exec magang-server-app php artisan optimize:clear
 
-# Restart container
-docker compose restart app
-
-# Hard refresh browser (Ctrl+Shift+R)
-```
-
-### Vendor or node_modules issues?
-```bash
-# Reinstall inside container
-docker compose exec app composer install
-docker compose exec app npm install
+# 2. Hard refresh your browser (Ctrl + Shift + R)
 ```
 
 ### Permission issues?
+If Laravel writes files (like logs or compiled views) and throws permissions errors:
 ```bash
-# Fix storage permissions
-docker compose exec app chmod -R 775 storage bootstrap/cache
+docker exec magang-server-app chmod -R 775 storage bootstrap/cache
 ```
 
-### Opcache still caching?
+### Vite manifest not found (`ViteManifestNotFoundException`)
+If you see an error about `manifest.json` not found (e.g. at `/app/public/build/manifest.json`), it means the assets have not been compiled yet. Run:
 ```bash
-# Verify opcache is disabled
-docker compose exec app php -i | grep opcache.enable
+# 1. Install npm packages inside the container
+docker exec -it magang-server-app npm install
 
-# Should show: opcache.enable => Off => Off
+# 2. Build assets once
+docker exec -it magang-server-app npm run build
 ```
 
-## Production Notes
+### Port already in use
+If starting the containers fails with a "port already in use" message, verify if other services or the Octane stack are running on ports 8087, 8088, 3308, or 6380:
+```bash
+sudo lsof -i :8087   # Check app port
+sudo lsof -i :3308   # Check MySQL port
+```
 
-**Do NOT use `docker-compose.override.yml` in production!**
-
-For production:
-1. Remove or rename `docker-compose.override.yml`
-2. Use the standard `docker-compose.yml` which builds code into image
-3. Enable opcache for performance
-4. Use environment-specific configs
-
-The override file is in `.gitignore` (should be added) so it won't be deployed.
+### Wipe and Setup Fresh
+To delete all local data, rebuild containers, and start completely fresh:
+```bash
+docker compose down -v   # Removes volumes
+bash start.sh
+```

@@ -7,7 +7,7 @@ use App\Models\Article;
 
 class SupervisorWorkflowWidget extends WorkflowQueueWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 2;
 
     public static function canView(): bool
     {

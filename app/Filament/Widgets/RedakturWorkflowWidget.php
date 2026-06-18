@@ -7,7 +7,7 @@ use App\Models\Article;
 
 class RedakturWorkflowWidget extends WorkflowQueueWidget
 {
-    protected static ?int $sort = 6;
+    protected static ?int $sort = 3;
 
     public static function canView(): bool
     {
@@ -28,7 +28,7 @@ class RedakturWorkflowWidget extends WorkflowQueueWidget
 
     protected function getTone(): string
     {
-        return 'danger';
+        return 'info';
     }
 
     protected function getIcon(): string
@@ -48,7 +48,7 @@ class RedakturWorkflowWidget extends WorkflowQueueWidget
                 'label' => 'Final Review Queue',
                 'count' => Article::query()->where('workflow_status', WorkflowStatus::FinalReview->value)->count(),
                 'url' => $this->queueUrl('redaktur_queue'),
-                'tone' => 'danger',
+                'tone' => 'gray',
                 'hint' => 'Ready for final approval or publish',
             ],
         ];

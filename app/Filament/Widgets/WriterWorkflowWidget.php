@@ -7,7 +7,7 @@ use App\Models\Article;
 
 class WriterWorkflowWidget extends WorkflowQueueWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 1;
 
     public static function canView(): bool
     {

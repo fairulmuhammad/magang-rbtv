@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 class ArticlesChartWidget extends ChartWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 5;
 
     protected ?string $pollingInterval = null;
 
