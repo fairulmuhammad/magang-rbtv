@@ -39,7 +39,9 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->belongsToMany(Role::class, 'user_role')->withTimestamps();
     }
-
+    /**
+     * eager loading dinamic prevent N+1 query
+     */
     public function hasRole(string $role): bool
     {
         if ($this->role === $role) {
