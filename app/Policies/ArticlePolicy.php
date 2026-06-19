@@ -52,6 +52,27 @@ class ArticlePolicy
     }
 
     /**
+     * Determine whether the user can update the model.
+     */
+    /**public function update(User $user, Article $article): bool
+    {
+        // Role dengan akses update_any (Editor/Admin) selalu diizinkan
+        if ($user->hasPermission(Permissions::ARTICLE_UPDATE_ANY)) {
+            return true;
+        }
+
+        // Penulis (update_own) hanya boleh mengedit jika naskah milik sendiri 
+        // DAN statusnya masih Draft atau sedang diminta revisi (RevisionRequested)
+        return $user->hasPermission(Permissions::ARTICLE_UPDATE_OWN) 
+            && $user->id === $article->user_id
+            && in_array($article->workflow_status, [
+                WorkflowStatus::Draft->value, 
+                WorkflowStatus::RevisionRequested->value
+            ], true);
+    }
+
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Article $article): bool
