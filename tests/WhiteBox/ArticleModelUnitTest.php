@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
  */
 
 // [UT-MOD-001]
-test('[UT-MOD-001] boot method secara otomatis meng-generate slug saat artikel dibuat', function () {
+test('[WB-MOD-001] boot method secara otomatis meng-generate slug saat artikel dibuat', function () {
     // Penjelasan: Di dalam file Article.php, terdapat fungsi boot() -> creating() yang 
     // mengubah Title menjadi Slug URL-friendly secara otomatis. Kita uji apakah fitur ini bekerja.
     
@@ -26,7 +26,7 @@ test('[UT-MOD-001] boot method secara otomatis meng-generate slug saat artikel d
 });
 
 // [UT-MOD-002]
-test('[UT-MOD-002] scopePublished() hanya mengembalikan artikel dengan status published', function () {
+test('[WB-MOD-002] scopePublished() hanya mengembalikan artikel dengan status published', function () {
     // Penjelasan: Untuk mencegah Data Leak (artikel draft bocor ke publik), kita membuat
     // fungsi scopePublished() yang berfungsi sebagai filter mutlak di level Database Builder.
     

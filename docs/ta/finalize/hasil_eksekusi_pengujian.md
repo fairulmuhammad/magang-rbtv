@@ -2,17 +2,21 @@
 
 Dokumen ini berisi tabel rekapitulasi hasil eksekusi pengujian otomatis (*Automated Testing*) yang telah dilakukan pada repositori sistem informasi portal berita Kabar Jogja. Seluruh skenario pengujian di bawah ini dijalankan menggunakan framework pengujian **Pest PHP** dan difokuskan pada pengujian arsitektur **Custom Role-Based Access Control (RBAC)** dan **Article Workflow Machine**.
 
+Untuk narasi lengkap yang sudah dipisahkan berdasarkan klasifikasi metodologis, lihat:
+* [Black-box / Feature Test](appendix/test/blackbox-test/feature-test.md)
+* [White-box / Unit Test](appendix/test/whitebox-test/unit-test.md)
+
 Tabel-tabel di bawah ini dapat disalin secara langsung ke dalam Bab 4 (Hasil dan Pembahasan) pada dokumen Tesis Anda.
 
 Perintah untuk menjalankan pengujian:
 ```bash
 docker exec -it magang-server-app php artisan test \
-  tests/Feature/BlackboxUITest.php \
-  tests/Feature/CustomRBACFeatureTest.php \
-  tests/Feature/ArticleWorkflowFeatureTest.php \
-  tests/Unit/CustomRBACUnitTest.php \
-  tests/Unit/ArticlePolicyUnitTest.php \
-  tests/Unit/ArticleModelUnitTest.php
+  tests/BlackBox/BlackboxUITest.php \
+  tests/BlackBox/CustomRBACFeatureTest.php \
+  tests/BlackBox/ArticleWorkflowFeatureTest.php \
+  tests/WhiteBox/CustomRBACUnitTest.php \
+  tests/WhiteBox/ArticlePolicyUnitTest.php \
+  tests/WhiteBox/ArticleModelUnitTest.php
 ```
 
 

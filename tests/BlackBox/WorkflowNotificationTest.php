@@ -23,7 +23,7 @@ function workflowNotificationForUser(User $user, string $title): DatabaseNotific
 }
 
 // [FT-WN-001]
-test('[FT-WN-001] submit notification reaches supervisors and redaktur with the expected payload', function () {
+test('[BB-WN-001] submit notification reaches supervisors and redaktur with the expected payload', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
     $admin = User::factory()->create(['role' => 'admin']);
@@ -47,7 +47,7 @@ test('[FT-WN-001] submit notification reaches supervisors and redaktur with the 
 });
 
 // [FT-WN-002]
-test('[FT-WN-002] revision request notification includes the editor feedback for the author', function () {
+test('[BB-WN-002] revision request notification includes the editor feedback for the author', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create([
@@ -67,7 +67,7 @@ test('[FT-WN-002] revision request notification includes the editor feedback for
 });
 
 // [FT-WN-003]
-test('[FT-WN-003] final review notification only reaches redaktur', function () {
+test('[BB-WN-003] final review notification only reaches redaktur', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $writer = User::factory()->create(['role' => 'writer']);
     $admin = User::factory()->create(['role' => 'admin']);
@@ -88,7 +88,7 @@ test('[FT-WN-003] final review notification only reaches redaktur', function () 
 });
 
 // [FT-WN-004]
-test('[FT-WN-004] publish notification reaches the author and editorial staff except the actor', function () {
+test('[BB-WN-004] publish notification reaches the author and editorial staff except the actor', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
@@ -112,7 +112,7 @@ test('[FT-WN-004] publish notification reaches the author and editorial staff ex
 });
 
 // [FT-WN-005]
-test('[FT-WN-005] archive notification reaches the author and editorial staff except the actor', function () {
+test('[BB-WN-005] archive notification reaches the author and editorial staff except the actor', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $writer = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);

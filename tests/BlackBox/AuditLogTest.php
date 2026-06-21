@@ -13,7 +13,7 @@ use App\Services\ArticleWorkflowService;
  */
 
 // [FT-AL-001]
-test('[FT-AL-001] workflow transition creates audit log entry', function () {
+test('[BB-AL-001] workflow transition creates audit log entry', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create([
         'workflow_status' => WorkflowStatus::FinalReview->value,

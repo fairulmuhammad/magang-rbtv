@@ -9,7 +9,7 @@ use App\Models\User;
  */
 
 // [UT-USR-001] & [UT-USR-002]
-test('[UT-USR-001] & [UT-USR-002] fungsi isAdmin() mengembalikan boolean yang benar berdasarkan peran', function () {
+test('[WB-USR-001] & [WB-USR-002] fungsi isAdmin() mengembalikan boolean yang benar berdasarkan peran', function () {
     // Penjelasan: Method utilitas isAdmin() harus benar secara matematis. 
     // Jika rolenya 'admin', maka True. Jika 'writer', maka False.
     
@@ -22,7 +22,7 @@ test('[UT-USR-001] & [UT-USR-002] fungsi isAdmin() mengembalikan boolean yang be
 });
 
 // [UT-USR-003] & [UT-USR-004] & [UT-USR-005]
-test('[UT-USR-003] & [UT-USR-004] & [UT-USR-005] fungsi hasPermission() mengeksekusi matrik akses Custom RBAC dengan akurat', function () {
+test('[WB-USR-003] & [WB-USR-004] & [WB-USR-005] fungsi hasPermission() mengeksekusi matrik akses Custom RBAC dengan akurat', function () {
     // Penjelasan: Ini adalah inti dari sistem keamanan yang dibuat (tanpa library Spatie).
     // Kita menelusuri hardcoded array permission di dalam file User.php.
     
