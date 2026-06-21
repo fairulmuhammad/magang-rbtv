@@ -46,18 +46,19 @@ Skrip pengujian berjalan di lingkungan WSL/Linux namun berinteraksi langsung den
 Buka berkas `scratch/run_manual_scenarios.py` dan periksa beberapa variabel konfigurasi berikut:
 
 * **Direktori Output Tangkapan Layar (`ARTIFACTS_DIR`)**:
-  Secara default diarahkan ke folder penyimpanan percakapan:
+  Secara default diarahkan ke folder penyimpanan percakapan aktif:
   ```python
-  ARTIFACTS_DIR = "/home/muham/.gemini/antigravity/brain/9ca0a811-5669-4f95-8ee4-f9433f0f6e9e"
+  /home/muham/.gemini/antigravity/brain/a8f17f15-40cb-4ac8-950c-465aa2088c05
+  ARTIFACTS_DIR = "/home/muham/docker-laravel/magang/docs/screenshots"
   ```
-  Anda dapat mengubah jalur (*path*) ini ke direktori lokal mana pun di mesin Linux Anda (misalnya `./screenshots`) untuk mempermudah pengecekan file tangkapan layar hasil uji.
+  Jalur ini dapat disesuaikan ke direktori lokal di mesin Linux Anda (misalnya `./screenshots`) jika ingin menyimpan bukti tangkapan layar di tempat lain.
 
 * **Alamat CDP Host (`connect_over_cdp`)**:
   Secara default menghubungkan ke IP Windows Host di lingkungan WSL (`172.18.240.1`):
   ```python
   browser = p.chromium.connect_over_cdp("http://172.18.240.1:9222")
   ```
-  Jika alamat IP gateway Windows Host Anda berbeda, sesuaikan IP tersebut di dalam skrip.
+  Sesuaikan alamat IP gateway Windows Host jika gateway WSL di sistem Anda berbeda.
 
 ---
 
@@ -69,31 +70,35 @@ Setelah Chrome berjalan dalam mode debugging dan aplikasi web portal berita Kaba
 python3 scratch/run_manual_scenarios.py
 ```
 
-### Output Konsol yang Diharapkan:
-Selama berjalan, skrip akan menampilkan tahapan proses pengujian alur secara urut:
+### Output Konsol yang Diharapkan (Terselaraskan dengan Uji Otomatis):
+Selama berjalan, skrip akan menampilkan tahapan proses pengujian alur secara urut beserta relasi asersi unit/fiturnya:
 
 ```text
 Connecting to Chrome on Windows Host via CDP (http://172.18.240.1:9222)...
 ✓ Connected to Windows Chrome successfully!
 
 === MN-SEC-001: Guest Redirect Check ===
+  [Korelasi Pengujian Otomatis: [BB-UI-RBAC-001] guest dialihkan ke login]
   - Performing logout...
   - Already logged out.
 Current URL: http://localhost:8087/admin/login
 ✓ PASS: Guest successfully redirected to login page!
-✓ Screenshot saved to: /path/to/screenshots/MN-SEC-001.png
+✓ Screenshot saved to: /home/muham/.gemini/antigravity/brain/a8f17f15-40cb-4ac8-950c-465aa2088c05/MN-SEC-001.png
 
 === Logging in as Writer ===
 URL after Writer login: http://localhost:8087/admin/articles
 
 === MN-WRK-001 & MN-MOD-001: Create Article as Draft ===
+  [Korelasi Pengujian Otomatis:
+   - [WB-UT-MOD-001] boot method secara otomatis meng-generate slug
+   - [BB-FT-ART-001] writer menyimpan naskah baru dengan status draft secara default]
 Moving focus to Excerpt field to trigger slug generation...
 Auto-generated Slug: skenario-uji-manual-penulis-1781375045
-✓ PASS: MN-MOD-001 - Slug generated automatically!
+✓ PASS: MN-MOD-001 - Slug generated automatically! (Tervalidasi di WB-UT-MOD-001)
 Filling Content...
 ✓ ProseMirror filled successfully.
 Selecting Category...
-✓ Screenshot saved to: /path/to/screenshots/MN-MOD-001-slug.png
+✓ Screenshot saved to: /home/muham/.gemini/antigravity/brain/a8f17f15-40cb-4ac8-950c-465aa2088c05/MN-MOD-001-slug.png
 
 ...
 
@@ -104,27 +109,27 @@ Selecting Category...
 
 ## 5. Hasil Tangkapan Layar (*Visual Evidence*)
 
-Skrip pengujian akan menghasilkan berkas tangkapan layar (*screenshot*) secara otomatis sebagai bukti verifikasi manual pada folder target:
+Skrip pengujian akan menghasilkan berkas tangkapan layar (*screenshot*) secara otomatis pada folder target (`/home/muham/.gemini/antigravity/brain/a8f17f15-40cb-4ac8-950c-465aa2088c05/`) sebagai bukti fisik verifikasi manual:
 
-1. **`MN-SEC-001.png`**: Bukti pengalihan Guest ke login.
-2. **`MN-SEC-002-writer.png`**: Bukti akses `/admin/users` diblokir (403) untuk Penulis.
-3. **`MN-SEC-002-editor.png`**: Bukti akses `/admin/users` diblokir (403) untuk Penyunting.
-4. **`MN-SEC-003-admin.png`**: Bukti akses manajemen user diizinkan untuk Admin.
-5. **`MN-SEC-004-lockout.png`**: Bukti perlindungan lockout admin (tombol hapus akun sendiri tidak aktif).
-6. **`MN-MOD-001-slug.png`**: Bukti pengisian form dan pembuatan otomatis slug naskah.
-7. **`MN-MOD-002-visible.png`**: Bukti naskah *Published* tampil di halaman portal berita utama.
-8. **`MN-MOD-002-hidden.png`**: Bukti naskah *Archived* ditarik dan tidak lagi tampil di portal berita utama.
-9. **`MN-WRK-001-draft.png`**: Bukti penyimpanan naskah baru berstatus *Draft*.
-10. **`MN-WRK-002-isolation.png`**: Bukti isolasi data (penulis dilarang mengedit naskah penulis lain).
-11. **`MN-WRK-003-submitted.png`**: Bukti pengajuan naskah oleh penulis.
-12. **`MN-WRK-004-review.png`**: Bukti penyunting memulai peninjauan naskah.
-13. **`MN-WRK-005-validation.png`**: Bukti validasi kolom catatan revisi jika dikosongkan.
-14. **`MN-WRK-005-success.png`**: Bukti transisi naskah ke *Revision Requested*.
-15. **`MN-WRK-006-approved.png`**: Bukti persetujuan naskah oleh penyunting.
-16. **`MN-WRK-007-final-review.png`**: Bukti serah terima naskah ke tahap peninjauan akhir.
-17. **`MN-WRK-008-published.png`**: Bukti publikasi naskah secara resmi oleh Admin.
-18. **`MN-WRK-009-archived.png`**: Bukti pengarsipan naskah oleh Admin.
-19. **`MN-WRK-010-no-publish.png`**: Bukti pembatasan hak penulis (tidak ada opsi status "Published" di dropdown).
+1. **`MN-SEC-001.png`**: Bukti pengalihan Guest ke login (`BB-UI-RBAC-001`).
+2. **`MN-SEC-002-writer.png`**: Bukti akses `/admin/users` diblokir (403) untuk Penulis (`BB-FT-RBAC-001`/`BB-UI-RBAC-002`).
+3. **`MN-SEC-002-editor.png`**: Bukti akses `/admin/users` diblokir (403) untuk Penyunting (`BB-FT-RBAC-002`/`BB-UI-RBAC-003`).
+4. **`MN-SEC-003-admin.png`**: Bukti akses manajemen user diizinkan untuk Admin (`BB-FT-RBAC-003`/`BB-UI-RBAC-006`).
+5. **`MN-SEC-004-lockout.png`**: Bukti perlindungan lockout admin (tombol hapus akun sendiri tidak aktif) (`BB-UI-USR-001`).
+6. **`MN-MOD-001-slug.png`**: Bukti pengisian form dan pembuatan otomatis slug naskah (`WB-UT-MOD-001`).
+7. **`MN-MOD-002-visible.png`**: Bukti naskah *Published* tampil di halaman portal berita utama (`WB-UT-MOD-002`).
+8. **`MN-MOD-002-hidden.png`**: Bukti naskah *Archived* ditarik dan tidak lagi tampil di portal berita utama (`WB-UT-MOD-002`).
+9. **`MN-WRK-001-draft.png`**: Bukti penyimpanan naskah baru berstatus *Draft* (`BB-FT-ART-001`).
+10. **`MN-WRK-002-isolation.png`**: Bukti isolasi data (penulis dilarang mengedit naskah penulis lain) (`BB-FT-ART-002`/`WB-UT-POL-005`).
+11. **`MN-WRK-003-submitted.png`**: Bukti pengajuan naskah oleh penulis (`BB-FT-ART-003`/`WB-PT-M1-P2`).
+12. **`MN-WRK-004-review.png`**: Bukti penyunting memulai peninjauan naskah (`BB-FT-ART-004`/`WB-PT-M1-P3`).
+13. **`MN-WRK-005-validation.png`**: Bukti validasi kolom catatan revisi jika dikosongkan (`BB-UI-ART-004`).
+14. **`MN-WRK-005-success.png`**: Bukti transisi naskah ke *Revision Requested* (`BB-FT-ART-005`/`WB-PT-M1-P4`).
+15. **`MN-WRK-006-approved.png`**: Bukti persetujuan naskah oleh penyunting (`BB-FT-ART-007`/`WB-PT-M1-P6`).
+16. **`MN-WRK-007-final-review.png`**: Bukti serah terima naskah ke tahap peninjauan akhir (`BB-FT-ART-008`).
+17. **`MN-WRK-008-published.png`**: Bukti publikasi naskah secara resmi oleh Admin (`BB-FT-ART-009`/`WB-PT-M1-P7`).
+18. **`MN-WRK-009-archived.png`**: Bukti pengarsipan naskah oleh Admin (`BB-FT-ART-010`/`WB-PT-M1-P8`).
+19. **`MN-WRK-010-no-publish.png`**: Bukti pembatasan hak penulis (tidak ada opsi status "Published" di dropdown) (`BB-UI-ART-003`).
 
 ---
 
