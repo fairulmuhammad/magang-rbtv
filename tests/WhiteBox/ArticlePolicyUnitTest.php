@@ -10,8 +10,8 @@ use App\Policies\ArticlePolicy;
  * File ini menguji Policy secara terisolasi tanpa HTTP.
  */
 
-// [UT-POL-001] & [UT-POL-002] & [UT-POL-003]
-test('[WB-POL-001] & [WB-POL-002] & [WB-POL-003] policy view memisahkan hak lihat berdasarkan kepemilikan dan peran', function () {
+// [WB-UT-POL-001] & [WB-UT-POL-002] & [WB-UT-POL-003]
+test('[WB-UT-POL-001] & [WB-UT-POL-002] & [WB-UT-POL-003] policy view memisahkan hak lihat berdasarkan kepemilikan dan peran', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $editor  = User::factory()->create(['role' => 'editor']);
@@ -24,8 +24,8 @@ test('[WB-POL-001] & [WB-POL-002] & [WB-POL-003] policy view memisahkan hak liha
     expect($policy->view($editor, $article))->toBeTrue();
 });
 
-// [UT-POL-004] & [UT-POL-005]
-test('[WB-POL-004] & [WB-POL-005] policy update menjamin writer hanya mengedit artikel miliknya sendiri', function () {
+// [WB-UT-POL-004] & [WB-UT-POL-005]
+test('[WB-UT-POL-004] & [WB-UT-POL-005] policy update menjamin writer hanya mengedit artikel miliknya sendiri', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writerA->id]);
@@ -36,8 +36,8 @@ test('[WB-POL-004] & [WB-POL-005] policy update menjamin writer hanya mengedit a
     expect($policy->update($writerB, $article))->toBeFalse();
 });
 
-// [UT-POL-006] & [UT-POL-007]
-test('[WB-POL-006] & [WB-POL-007] policy submit hanya membolehkan penulis asli', function () {
+// [WB-UT-POL-006] & [WB-UT-POL-007]
+test('[WB-UT-POL-006] & [WB-UT-POL-007] policy submit hanya membolehkan penulis asli', function () {
     $owner = User::factory()->create(['role' => 'writer']);
     $editor = User::factory()->create(['role' => 'editor']);
     
@@ -52,8 +52,8 @@ test('[WB-POL-006] & [WB-POL-007] policy submit hanya membolehkan penulis asli',
     expect($policy->submit($editor, $article))->toBeFalse();
 });
 
-// [UT-POL-008] & [UT-POL-009]
-test('[WB-POL-008] & [WB-POL-009] policy publish terkunci eksklusif hanya untuk admin', function () {
+// [WB-UT-POL-008] & [WB-UT-POL-009]
+test('[WB-UT-POL-008] & [WB-UT-POL-009] policy publish terkunci eksklusif hanya untuk admin', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $editor = User::factory()->create(['role' => 'editor']);
     

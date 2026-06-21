@@ -7,7 +7,11 @@ Dokumen ini berfungsi sebagai indeks untuk pemisahan laporan pengujian berdasark
 1. [Black-box / Feature Test](blackbox-test/feature-test.md)
 2. [White-box / Unit Test](whitebox-test/unit-test.md)
 
-## Penamaan Baru
+## Klasifikasi Penamaan Kode Uji
 
-1. Pengujian black-box dan feature test menggunakan prefiks `BB-`.
-2. Pengujian white-box dan unit test menggunakan prefiks `WB-`.
+1. **Whitebox Testing (`WB-`)**:
+   - `WB-UT-` untuk Unit Testing (menguji logika unit internal, misal model, policy, dll.).
+   - `WB-PT-` untuk Path/Control Flow Testing (analisis jalur logika graf pada service).
+2. **Blackbox Testing (`BB-`)**:
+   - `BB-FT-` untuk Feature Testing (menguji rute HTTP, middleware, dan integrasi backend).
+   - `BB-UI-` untuk UI/Antarmuka Testing (menguji visual halaman Filament CMS).

@@ -137,56 +137,48 @@ Filosofi desain panel menyesuaikan kapabilitas penggunanya (*Role-Based UI Rende
 ## 4.3 Hasil Pengujian Sistem
 
 Pelaksanaan uji kelayakan sistem dieksekusi menggunakan metodologi pengujian otomatis berbasis *framework* Pest PHP. Fokus validasi membedah fungsionalitas stabilitas *Article Workflow Machine* dan kekuatan pertahanan autentikasi *Custom Role-Based Access Control* (RBAC).
-Berdasarkan log hasil eksekusi pengujian, sistem telah melewati **20 skenario pengujian terstruktur** yang mencakup *Unit Testing*, *Feature Testing*, dan *Black-Box Testing* dengan predikat keberhasilan **100% PASS**.
+Berdasarkan log hasil eksekusi pengujian, sistem telah melewati **51 skenario pengujian terstruktur** yang mencakup *White-box Testing* (Unit & Path Testing) serta *Black-box Testing* (Feature & UI Testing) dengan predikat keberhasilan **100% PASS**.
 
-### 4.3.1 Pengujian Unit (Unit Testing)
+### 4.3.1 Pengujian White-box (Unit & Path Testing)
 
-Uji unit difokuskan guna mengkalibrasi resolusi perhitungan matematika logis paling dasar, fungsi utilitas model, algoritma evaluasi autentikasi, serta pengamanan lintas akses pengguna dengan *Policy* (sebelum dibungkus perantara HTTP).
+Uji white-box difokuskan untuk mengkalibrasi logika pemrograman dasar pada level kelas, fungsi, policy, serta jalur kontrol alur kerja (*basis path*) secara terisolasi tanpa interaksi HTTP langsung.
 
-**Tabel 4.4 Rekapitulasi Hasil Pengujian Unit (*Unit Testing*)**
+**Tabel 4.4 Rekapitulasi Hasil Pengujian White-box (Unit & Path Testing)**
 
-| Kode Uji | Fungsi / Metode yang Diuji | Skenario Evaluasi Input | Hasil Analisis / *Assertions* | Status |
+| Kode Uji | Fungsi / Komponen yang Diuji | Skenario Evaluasi Input | Hasil Analisis / *Assertions* | Status |
 |---|---|---|---|---|
-| `UT-USR-001` | `User::isAdmin()` | Pemanggilan fungsi dari representasi akun Administrator. | Parameter logika mengembalikan nilai `true`. | ✅ Pass |
-| `UT-USR-003` | `User::hasPermission()` | Simulasi *Administrator* menguji kapabilitas `ARTICLE_PUBLISH`. | Mengembalikan nilai otorisasi *Omnipresent privilege* sah (`true`). | ✅ Pass |
-| `UT-USR-004` | `User::hasPermission()` | Simulasi *Penulis* menguji kapabilitas Administrator `ARTICLE_PUBLISH`.| Memblokir upaya *privilege escalation* secara eksplisit (`false`). | ✅ Pass |
-| `UT-POL-002` | `ArticlePolicy::view()` | Subjek *Penulis A* memaksa meninjau Naskah milik *Penulis B*. | Sistem melarang dan menjaga integritas hak privasi tulisan (`false`). | ✅ Pass |
-| `UT-POL-007` | `ArticlePolicy::submit()`| Subjek *Editor* menekan aksi *Submit* paksa di draf *Penulis*. | Otoritas hak cipta menolak perampasan komando tahapan 1 (`false`). | ✅ Pass |
-| `UT-MOD-002` | `Article::scopePublished()` | Eksekusi kueri agregat *database* di rute umum (publik). | *Query Builder* membuang seluruh relasi yang berstatus *Draft*. | ✅ Pass |
-| `UT-AUD-001` | `AuditLog::create()` | Simulasi transisi *state* oleh Editor. | *Log* tercatat dengan `article_id`, `user_id`, `action`, dan *timestamp*. | ✅ Pass |
-| `UT-NOT-001` | `Notification::send()` | *Trigger* notifikasi saat status berubah. | Notifikasi terkirim ke *user* terkait. | ✅ Pass |
+| `WB-UT-USR-001` | `User::isAdmin()` | Pemanggilan fungsi dari representasi akun Administrator. | Parameter logika mengembalikan nilai `true`. | ✅ Pass |
+| `WB-UT-USR-003` | `User::hasPermission()` | Simulasi *Administrator* menguji kapabilitas `ARTICLE_PUBLISH`. | Mengembalikan nilai otorisasi *Omnipresent privilege* sah (`true`). | ✅ Pass |
+| `WB-UT-USR-004` | `User::hasPermission()` | Simulasi *Penulis* menguji kapabilitas Administrator `ARTICLE_PUBLISH`. | Memblokir upaya *privilege escalation* secara eksplisit (`false`). | ✅ Pass |
+| `WB-UT-POL-002` | `ArticlePolicy::view()` | Subjek *Penulis A* memaksa meninjau Naskah milik *Penulis B*. | Sistem melarang dan menjaga integritas hak privasi tulisan (`false`). | ✅ Pass |
+| `WB-UT-POL-007` | `ArticlePolicy::submit()` | Subjek *Editor* menekan aksi *Submit* paksa di draf *Penulis*. | Otoritas hak cipta menolak perampasan komando tahapan (`false`). | ✅ Pass |
+| `WB-UT-MOD-001` | `Article::boot()` | Penyimpanan artikel baru tanpa slug secara manual. | Menguji pembuatan slug otomatis yang ramah URL dari judul artikel. | ✅ Pass |
+| `WB-UT-MOD-002` | `Article::scopePublished()` | Eksekusi kueri agregat *database* di rute umum (publik). | *Query Builder* membuang seluruh relasi yang berstatus *Draft*. | ✅ Pass |
+| `WB-PT-M1-P1` | `ArticleWorkflowService` | Transisi status tidak sah (Draft ke Published oleh Writer). | Menolak transisi ilegal dengan melempar `AuthorizationException`. | ✅ Pass |
+| `WB-PT-M1-P9` | `ArticleWorkflowService` | Transisi status yang sukses (Draft ke Submitted oleh Writer). | Memverifikasi pencatatan entri baru pada tabel `audit_logs`. | ✅ Pass |
+| `WB-PT-M2-P1` | `WorkflowNotification` | Pengiriman notifikasi saat transisi Draft -> Submitted. | Mengirimkan notifikasi ke Editor/Admin, tidak ke Writer (aktor). | ✅ Pass |
 
-### 4.3.2 Pengujian Integrasi dan Fitur (Integration & Feature Testing)
+### 4.3.2 Pengujian Black-box (Feature & UI Testing)
 
-Uji fitur merangkum keandalan proses fungsional yang menggabungkan lapis respons *controller*, proteksi *HTTP middleware*, transisi basis data (sistem modifikasi status), dan simulasi *log* aktivitas alur kerja terstruktur (*state machine*).
+Uji fungsional eksternal (*Black-box*) difokuskan untuk menilai efektivitas rute HTTP, filter *middleware*, pemrosesan bisnis terintegrasi, serta kesesuaian antarmuka CMS Filament secara visual saat dijalankan oleh peran yang berbeda.
 
-**Tabel 4.5 Rekapitulasi Hasil Pengujian Fitur & Transisi Workflow (*Feature Test*)**
+**Tabel 4.5 Rekapitulasi Hasil Pengujian Black-box (Feature & UI Testing)**
 
-| Kode Uji | Rute Uji & Konteks Tindakan | Aktor | Hasil Ekspektasi Transisi Modul | Status |
+| Kode Uji | Rute Uji / Konteks Tindakan | Aktor | Hasil Ekspektasi Transisi Modul / UI | Status |
 |---|---|---|---|---|
-| `FT-RBAC-001` | GET `/admin/users` (Akses Manajemen Sistem) | *Penulis* | Intervensi ditolak paksa pada tingkat *Middleware* (HTTP 403 Forbidden). | ✅ Pass |
-| `FT-RBAC-004` | DELETE `/admin/users/2` (Penghapusan User) | *Administrator* | Sistem merespons aksi administratif, rekaman pengguna tervalidasi hilang. | ✅ Pass |
-| `FT-ART-003` | PATCH Workflow (Draft → Submitted) | *Penulis* | Penulis menyerahkan tulisan; `workflow_status` bermutasi ke *submitted*. | ✅ Pass |
-| `FT-ART-005` | PATCH Workflow (Review → Revision) | *Editor* | Penolakan naskah; Catatan dimasukkan, `workflow_status` beralih *revision_requested*. | ✅ Pass |
-| `FT-ART-009` | PATCH Workflow (Final Review → Published)| *Administrator* | Publikasi akhir; `workflow_status` tervalidasi *published*, penanda waktu tersimpan. | ✅ Pass |
-| `FT-ART-011` | PATCH Workflow (*Bypass* Draft → Published) | *Penulis* | Aksi injeksi HTTP pintas diblokade oleh *AuthorizationException*. | ✅ Pass |
-| `FT-NOT-001` | POST `/articles/{id}/notify` | *Editor* | Editor memberikan notifikasi revisi; sistem mengirim *trigger* notifikasi ke Penulis. | ✅ Pass |
-| `FT-AUD-001` | GET `/admin/audit-logs` | *Administrator* | Administrator mengakses *log audit*; sistem menampilkan riwayat transisi *workflow* lengkap. | ✅ Pass |
-
-### 4.3.3 Pengujian Black Box (Skenario Antarmuka Pengguna)
-
-Pengujian simulasi fungsional buta atau *Black-box Testing* dilangsungkan dalam kerangka uji pest berfokus pada responsivitas pelindung antarmuka pengguna, navigasi halaman *resource*, *form* masukan, dan pemantulan kesalahan *server* saat diintervensi oleh tingkah pengguna yang tidak wajar.
-
-**Tabel 4.6 Rekapitulasi Hasil Pengujian Black-Box (Uji Antarmuka Dasar)**
-
-| Kode Uji | Kondisi Skenario Intervensi Tampilan UI | Hasil Respons Antarmuka Sistem | Status |
-|---|---|---|---|
-| `BB-RBAC-001` | Pengunjung (*Guest*) tanpa identitas mengetik rute internal CMS (`/admin`). | Terlempar kembali (Redirect otomatis) ke halaman pengisian `/admin/login`. | ✅ Pass |
-| `BB-RBAC-002` | Pengguna *Penulis* sengaja memanipulasi parameter antarmuka ke *User Management*. | Visibilitas elemen menu disembunyikan/dicabut, dilanjutkan dengan eksepsi akses ilegal 403. | ✅ Pass |
-| `BB-RBAC-005` | Pengguna *Editor* berlayar ke tabel *Resource* Artikel. | Tabel beradaptasi menampilkan agregasi artikel lintas-Penulis guna kebutuhan redaksi. | ✅ Pass |
-| `BB-ART-001` | Penulis lalai / mengosongkan teks Judul (*Title*) sewaktu menekan *Simpan*. | Pengiriman *form* ditolak, layar menerbitkan peringatan *Validation Error: Title is required*. | ✅ Pass |
-| `BB-ART-004` | Editor menolak (*Reject/Revision*) suatu tulisan tanpa menyisipkan catatan alasan. | Interupsi akuntabilitas; *Validation Error: Revision notes required* mengunci operasi *form*. | ✅ Pass |
-| `BB-USR-001` | Administratif tertinggi menekan tombol Hapus Akun (*Delete*) di baris datanya sendiri. | Sistem pertahanan swadaya memblokir perintah guna menghindari kasus terkunci permanen. | ✅ Pass |
+| `BB-FT-RBAC-001` | GET `/admin/users` (Akses Manajemen) | *Penulis* | Intervensi ditolak paksa pada tingkat *Middleware* (HTTP 403 Forbidden). | ✅ Pass |
+| `BB-FT-RBAC-004` | DELETE `/admin/users/{id}` (Hapus User) | *Administrator* | Sistem merespons aksi administratif, rekaman pengguna hilang di DB. | ✅ Pass |
+| `BB-FT-ART-003` | PATCH/Transition (Draft → Submitted) | *Penulis* | Penulis menyerahkan tulisan; `workflow_status` bermutasi ke *submitted*. | ✅ Pass |
+| `BB-FT-ART-005` | PATCH/Transition (Review → Revision) | *Editor* | Penolakan naskah; Catatan dimasukkan, status beralih ke *revision_requested*. | ✅ Pass |
+| `BB-FT-ART-009` | PATCH/Transition (Final Review → Published)| *Administrator* | Publikasi akhir; status menjadi *published*, penanda waktu tersimpan. | ✅ Pass |
+| `BB-FT-ART-011` | PATCH/Transition (*Bypass* Draft → Published) | *Penulis* | Upaya bypass secara paksa diblokade oleh `AuthorizationException`. | ✅ Pass |
+| `BB-FT-WN-002` | Notifikasi Masukan Revisi | *Editor* | Mengirimkan feedback catatan revisi secara akurat kepada Penulis. | ✅ Pass |
+| `BB-FT-AL-001` | Pencatatan Audit Log | *System* | Setiap transisi workflow sukses mencatat log aktor, aksi, dan status. | ✅ Pass |
+| `BB-UI-RBAC-001` | Akses Dashboard / Halaman Admin | *Guest* | Pengunjung tidak terautentikasi otomatis dialihkan ke `/admin/login`. | ✅ Pass |
+| `BB-UI-RBAC-002` | Akses Menu User Management | *Penulis* | Elemen navigasi Users disembunyikan dan akses langsung diblokir (403). | ✅ Pass |
+| `BB-UI-ART-003` | Form Edit / Pembuatan Artikel | *Penulis* | Pilihan status Published disembunyikan/tidak muncul di form UI. | ✅ Pass |
+| `BB-UI-ART-004` | Form Tinjauan Editorial | *Editor* | Tombol request revisi dinonaktifkan/error jika notes revisi kosong. | ✅ Pass |
+| `BB-UI-USR-001` | Tombol Hapus pada Profil Aktif | *Administrator* | Tombol delete untuk akun sendiri disembunyikan (lockout prevention). | ✅ Pass |
 
 ### 4.3.4 Analisis Hasil Pengujian
 
@@ -215,7 +207,7 @@ Uji korelatif di bawah ini memetakan jawaban konkret sistem di lapangan sebagai 
    - **Hasil & Pembahasan:** Modul *Editorial Workflow* yang dikembangkan menggunakan paradigma *State Machine* (Harel, 1987) tereksekusi paripurna. Ketiadaan struktur dalam versi lama (CMS WordPress) telah dimusnahkan. Pertukaran estafet naskah dari status *Draft*, *Review*, hingga *Published* hanya dapat bergeser jika peran otorisasi sistem memberikan legalitas. Koordinasi revisi pun terekam abadi lewat jejak *Audit Log*, meniadakan disorganisasi obrolan revisi via WhatsApp.
 
 4. **Tujuan 4: Melakukan pengujian fungsional pada sistem.**
-   - **Hasil & Pembahasan:** Kepatuhan fungsional dievaluasi lewat **20 skenario pengujian otomatis** di dalam Pest PHP dengan kelulusan absolut (100% *Pass*). Skenario pengujian terdiri dari 8 *Unit Tests* (Tabel 4.4), 8 *Feature Tests* (Tabel 4.5), dan 6 *Black-Box Tests* (Tabel 4.6). Mesin *automated QA testing* mematangkan kepastian perlindungan aplikasi (mencegah cacat pemrograman) apabila institusi hendak memekarkan skala utilitas fitur di masa depan.
+   - **Hasil & Pembahasan:** Kepatuhan fungsional dievaluasi lewat **51 skenario pengujian otomatis** di dalam Pest PHP dengan kelulusan absolut (100% *Pass*). Skenario pengujian terdiri dari 22 *White-box Tests* (Tabel 4.4) dan 29 *Black-box Tests* (Tabel 4.5). Mesin *automated QA testing* mematangkan kepastian perlindungan aplikasi (mencegah cacat pemrograman) apabila institusi hendak memekarkan skala utilitas fitur di masa depan.
 
 ### 4.4.2 Perbandingan dengan Penelitian Terdahulu
 

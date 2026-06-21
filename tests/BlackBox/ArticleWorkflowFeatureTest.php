@@ -12,8 +12,8 @@ use Illuminate\Auth\Access\AuthorizationException;
  * FT-ART: FEATURE TEST ARTICLE WORKFLOW
  */
 
-// [FT-ART-001]
-test('[BB-ART-001] writer menyimpan naskah baru dengan status draft secara default', function () {
+// [BB-FT-ART-001]
+test('[BB-FT-ART-001] writer menyimpan naskah baru dengan status draft secara default', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create([
         'user_id' => $writer->id,
@@ -22,8 +22,8 @@ test('[BB-ART-001] writer menyimpan naskah baru dengan status draft secara defau
     expect($article->workflow_status)->toBe(WorkflowStatus::Draft->value);
 });
 
-// [FT-ART-002]
-test('[BB-ART-002] writer tidak diizinkan mengubah (update) naskah milik writer lain', function () {
+// [BB-FT-ART-002]
+test('[BB-FT-ART-002] writer tidak diizinkan mengubah (update) naskah milik writer lain', function () {
     $writerA = User::factory()->create(['role' => 'writer']);
     $writerB = User::factory()->create(['role' => 'writer']);
     $articleB = Article::factory()->create(['user_id' => $writerB->id]);
@@ -31,8 +31,8 @@ test('[BB-ART-002] writer tidak diizinkan mengubah (update) naskah milik writer 
     expect($writerA->can('update', $articleB))->toBeFalse();
 });
 
-// [FT-ART-003]
-test('[BB-ART-003] writer melakukan submit naskah draft ke editor (Transisi Draft -> Submitted)', function () {
+// [BB-FT-ART-003]
+test('[BB-FT-ART-003] writer melakukan submit naskah draft ke editor (Transisi Draft -> Submitted)', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writer->id, 'workflow_status' => WorkflowStatus::Draft->value]);
 
@@ -42,8 +42,8 @@ test('[BB-ART-003] writer melakukan submit naskah draft ke editor (Transisi Draf
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::Submitted->value);
 });
 
-// [FT-ART-004]
-test('[BB-ART-004] editor memulai peninjauan artikel (Transisi Submitted -> Under Review)', function () {
+// [BB-FT-ART-004]
+test('[BB-FT-ART-004] editor memulai peninjauan artikel (Transisi Submitted -> Under Review)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::Submitted->value]);
 
@@ -53,8 +53,8 @@ test('[BB-ART-004] editor memulai peninjauan artikel (Transisi Submitted -> Unde
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::UnderReview->value);
 });
 
-// [FT-ART-005] & [FT-ART-006]
-test('[BB-ART-005] & [BB-ART-006] editor mengirim kembali naskah untuk direvisi oleh writer (Transisi Review -> Revision Requested)', function () {
+// [BB-FT-ART-005] & [BB-FT-ART-006]
+test('[BB-FT-ART-005] & [BB-FT-ART-006] editor mengirim kembali naskah untuk direvisi oleh writer (Transisi Review -> Revision Requested)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::UnderReview->value]);
 
@@ -69,8 +69,8 @@ test('[BB-ART-005] & [BB-ART-006] editor mengirim kembali naskah untuk direvisi 
     ]);
 });
 
-// [FT-ART-007]
-test('[BB-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Review -> Approved)', function () {
+// [BB-FT-ART-007]
+test('[BB-FT-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur (Transisi Review -> Approved)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::UnderReview->value]);
 
@@ -80,8 +80,8 @@ test('[BB-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur (Trans
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::ApprovedByEditor->value);
 });
 
-// [FT-ART-008]
-test('[BB-ART-008] editor melakukan serah terima ke tahap akhir (Transisi Approved -> Final Review)', function () {
+// [BB-FT-ART-008]
+test('[BB-FT-ART-008] editor melakukan serah terima ke tahap akhir (Transisi Approved -> Final Review)', function () {
     $editor = User::factory()->create(['role' => 'editor']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::ApprovedByEditor->value]);
 
@@ -91,8 +91,8 @@ test('[BB-ART-008] editor melakukan serah terima ke tahap akhir (Transisi Approv
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::FinalReview->value);
 });
 
-// [FT-ART-009]
-test('[BB-ART-009] admin mempublikasikan naskah secara resmi (Transisi Final Review -> Published)', function () {
+// [BB-FT-ART-009]
+test('[BB-FT-ART-009] admin mempublikasikan naskah secara resmi (Transisi Final Review -> Published)', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::FinalReview->value]);
 
@@ -102,8 +102,8 @@ test('[BB-ART-009] admin mempublikasikan naskah secara resmi (Transisi Final Rev
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::Published->value);
 });
 
-// [FT-ART-010]
-test('[BB-ART-010] admin mengarsipkan naskah lawas (Transisi Published -> Archived)', function () {
+// [BB-FT-ART-010]
+test('[BB-FT-ART-010] admin mengarsipkan naskah lawas (Transisi Published -> Archived)', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $article = Article::factory()->create(['workflow_status' => WorkflowStatus::Published->value]);
 
@@ -113,8 +113,8 @@ test('[BB-ART-010] admin mengarsipkan naskah lawas (Transisi Published -> Archiv
     expect($updatedArticle->workflow_status)->toBe(WorkflowStatus::Archived->value);
 });
 
-// [FT-ART-011]
-test('[BB-ART-011] writer secara paksa mem-bypass status ke published harus digagalkan (Exception)', function () {
+// [BB-FT-ART-011]
+test('[BB-FT-ART-011] writer secara paksa mem-bypass status ke published harus digagalkan (Exception)', function () {
     $writer = User::factory()->create(['role' => 'writer']);
     $article = Article::factory()->create(['user_id' => $writer->id, 'workflow_status' => WorkflowStatus::Draft->value]);
 
