@@ -14,11 +14,11 @@ class ArticleForm
         return $schema
             ->components([
                 \Filament\Forms\Components\TextInput::make('workflow_status_label')
-                    ->label('Workflow Status')
+                    ->label(__('workflow_status'))
                     ->disabled()
                     ->formatStateUsing(function (?Model $record) {
                         if (!$record) {
-                            return 'Draft';
+                            return __('draft');
                         }
 
                         try {
@@ -29,11 +29,11 @@ class ArticleForm
                         }
                     })
                     ->columnSpanFull()
-                    ->helperText(fn (?Model $record) => $record?->submitted_at ? 'Submitted on ' . $record->submitted_at->format('M d, Y H:i') : 'Not yet submitted')
+                    ->helperText(fn (?Model $record) => $record?->submitted_at ? __('submitted_on') . ' ' . $record->submitted_at->format('M d, Y H:i') : __('not_yet_submitted'))
                     ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\Textarea::make('revision_notes')
-                    ->label('Revision Notes')
+                    ->label(__('revision_notes'))
                     ->disabled(fn (?Model $record) => !(
                         $record
                         && auth()->user()?->can('requestRevisions', $record)
@@ -41,14 +41,14 @@ class ArticleForm
                     ))
                     ->columnSpanFull()
                     ->rows(5)
-                    ->placeholder('Write revision feedback for the writer...')
+                    ->placeholder(__('revision_feedback_writer'))
                     ->helperText(fn (?Model $record) => $record?->revision_notes_updated_at
-                        ? 'Received on ' . $record->revision_notes_updated_at->format('M d, Y H:i')
+                        ? __('received_on') . ' ' . $record->revision_notes_updated_at->format('M d, Y H:i')
                         : (
                             auth()->user()?->can('requestRevisions', $record ?? new \App\Models\Article())
-                            ? 'Use Request Revisions to send feedback to the writer.'
+                            ? __('use_request_revisions')
                             : (auth()->user()?->can('startReview', $record ?? new \App\Models\Article())
-                                ? 'Start review first, then you can request revisions with notes.'
+                                ? __('start_review_first')
                                 : null)
                         ))
                     ->hidden(fn (?Model $record) => !$record || (
@@ -58,6 +58,7 @@ class ArticleForm
                     )),
 
                 \Filament\Forms\Components\TextInput::make('title')
+                    ->label(__('title'))
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull()
@@ -69,18 +70,20 @@ class ArticleForm
                     }),
 
                 \Filament\Forms\Components\TextInput::make('slug')
+                    ->label(__('slug'))
                     ->required()
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->columnSpanFull(),
 
                 \Filament\Forms\Components\Textarea::make('excerpt')
-                    ->label('Excerpt')
+                    ->label(__('excerpt'))
                     ->maxLength(500)
                     ->columnSpanFull()
-                    ->helperText('A brief description of the article (optional)'),
+                    ->helperText(__('excerpt_helper')),
 
                 \Filament\Forms\Components\RichEditor::make('content')
+                    ->label(__('content'))
                     ->required()
                     ->columnSpanFull()
                     ->toolbarButtons([
@@ -101,7 +104,7 @@ class ArticleForm
                     ]),
 
                 \Filament\Forms\Components\FileUpload::make('featured_image_url')
-                    ->label('Featured Image')
+                    ->label(__('featured_image'))
                     ->image()
                     ->directory('articles')
                     ->disk('public')
@@ -113,6 +116,7 @@ class ArticleForm
                     ->columnSpanFull(),
 
                 \Filament\Forms\Components\Select::make('category_id')
+                    ->label(__('category'))
                     ->relationship('category', 'name')
                     ->required()
                     ->createOptionForm([
@@ -122,6 +126,7 @@ class ArticleForm
                     ]),
 
                 \Filament\Forms\Components\Select::make('user_id')
+                    ->label(__('author'))
                     ->relationship('user', 'name')
                     ->required()
                     ->default(fn () => \Illuminate\Support\Facades\Auth::id())
@@ -130,46 +135,48 @@ class ArticleForm
                     ->dehydrated(),
 
                 \Filament\Forms\Components\Select::make('status')
+                    ->label(__('status'))
                     ->options([
-                        'draft' => 'Draft',
-                        'published' => 'Published',
-                        'archived' => 'Archived',
+                        'draft' => __('draft'),
+                        'published' => __('published'),
+                        'archived' => __('archived'),
                     ])
                     ->required()
                     ->default('draft')
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter()),
 
                 \Filament\Forms\Components\DateTimePicker::make('published_at')
-                    ->label('Publish Date')
+                    ->label(__('publish_date'))
                     ->default(now()),
 
                 \Filament\Forms\Components\Toggle::make('is_featured')
-                    ->label('Featured Article')
-                    ->helperText('Show in main featured section')
+                    ->label(__('featured_article'))
+                    ->helperText(__('featured_helper'))
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
                     ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\Toggle::make('is_popular')
-                    ->label('Popular Article')
-                    ->helperText('Show in popular section')
+                    ->label(__('popular_article'))
+                    ->helperText(__('popular_helper'))
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
                     ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\Toggle::make('is_trending')
-                    ->label('Trending Article')
-                    ->helperText('Show in trending section')
+                    ->label(__('trending_article'))
+                    ->helperText(__('trending_helper'))
                     ->hidden(fn (?Model $record) => $record === null),
 
                 \Filament\Forms\Components\TextInput::make('display_priority')
-                    ->label('Display Priority')
+                    ->label(__('display_priority'))
                     ->numeric()
                     ->default(0)
-                    ->helperText('Higher number = higher priority (0-100)')
+                    ->helperText(__('priority_helper'))
                     ->disabled(fn () => \Illuminate\Support\Facades\Auth::user()->isWriter())
                     ->hidden(fn (?Model $record) => $record === null),
 
 
                 \Filament\Forms\Components\Select::make('tags')
+                    ->label(__('tags'))
                     ->relationship('tags', 'name')
                     ->multiple()
                     ->preload()

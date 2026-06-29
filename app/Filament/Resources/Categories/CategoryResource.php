@@ -18,7 +18,22 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
+
+    public static function getNavigationLabel(): string
+    {
+        return __('categories');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('category');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('categories');
+    }
 
     protected static ?string $recordTitleAttribute = 'Category';
 

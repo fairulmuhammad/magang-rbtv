@@ -30,11 +30,11 @@ class CategoryForm
                     ->columnSpanFull(),
 
                 \Filament\Forms\Components\ColorPicker::make('color')
-                    ->label('Category Color')
+                    ->label(__('category_color'))
                     ->default('#3B82F6'),
 
                 \Filament\Forms\Components\Toggle::make('is_active')
-                    ->label('Active')
+                    ->label(__('active'))
                     ->default(true),
             ]);
     }

@@ -20,6 +20,21 @@ class TagResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
+    public static function getNavigationLabel(): string
+    {
+        return __('tags');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('tag');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('tags');
+    }
+
     protected static ?string $recordTitleAttribute = 'Tag';
 
     public static function form(Schema $schema): Schema

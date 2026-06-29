@@ -15,54 +15,54 @@ class TagsTable
         return $table
             ->columns([
                 \Filament\Tables\Columns\TextColumn::make('name')
-                    ->label('Tag Name')
+                    ->label(__('name'))
                     ->searchable()
                     ->sortable(),
 
                 \Filament\Tables\Columns\TextColumn::make('slug')
-                    ->label('Slug')
+                    ->label(__('slug'))
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\ColorColumn::make('color')
-                    ->label('Color')
+                    ->label(__('color'))
                     ->toggleable(),
 
                 \Filament\Tables\Columns\TextColumn::make('articles_count')
-                    ->label('Articles')
+                    ->label(__('articles_count'))
                     ->counts('articles')
                     ->sortable()
                     ->badge(),
 
                 \Filament\Tables\Columns\IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('active'))
                     ->boolean()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\TextColumn::make('created_at')
-                    ->label('Created')
+                    ->label(__('created'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 \Filament\Tables\Columns\TextColumn::make('updated_at')
-                    ->label('Updated')
+                    ->label(__('updated'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 \Filament\Tables\Filters\TernaryFilter::make('is_active')
-                    ->label('Active Status')
+                    ->label(__('active'))
                     ->boolean()
-                    ->trueLabel('Active tags only')
-                    ->falseLabel('Inactive tags only')
+                    ->trueLabel(__('active'))
+                    ->falseLabel(__('inactive'))
                     ->native(false),
 
                 \Filament\Tables\Filters\Filter::make('has_articles')
-                    ->label('Has Articles')
+                    ->label(__('has_articles'))
                     ->query(fn ($query) => $query->has('articles'))
                     ->toggle(),
             ])
@@ -74,13 +74,13 @@ class TagsTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     \Filament\Actions\BulkAction::make('activate')
-                        ->label('Activate Selected')
+                        ->label(__('activate_selected'))
                         ->icon('heroicon-o-check-circle')
                         ->action(fn ($records) => $records->each->update(['is_active' => true]))
                         ->color('success'),
 
                     \Filament\Actions\BulkAction::make('deactivate')
-                        ->label('Deactivate Selected')
+                        ->label(__('deactivate_selected'))
                         ->icon('heroicon-o-x-circle')
                         ->action(fn ($records) => $records->each->update(['is_active' => false]))
                         ->color('warning'),

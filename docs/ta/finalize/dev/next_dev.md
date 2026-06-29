@@ -1,7 +1,7 @@
 # Next Developer Handoff: Multi-Language Filament Dashboard
 
-**Date:** 2026-06-29  
-**Status:** In Progress (60% complete)  
+**Date:** 2026-06-29 (Updated: 2026-06-29 23:34)  
+**Status:** ~60% → 85% complete (BLOCKING ISSUE)  
 **Feature:** Per-user language switching (English / Bahasa Indonesia) for Filament admin dashboard.
 
 ---
@@ -10,56 +10,39 @@
 
 ### ✅ COMPLETED
 
-#### 1. Database & User Model
+#### 1. Database & User Model (UNCHANGED)
 - **Migration:** `database/migrations/2026_04_04_000141_add_locale_to_users_table.php`
   - Added `locale` column (varchar(5), default 'en') to `users` table.
   - Run with: `docker exec magang-server-app php artisan migrate --force`
-
 - **User Model:** `app/Models/User.php`
   - Added `'locale'` to `$fillable` array.
   - Added cast: `'locale' => 'string'`.
 
-#### 2. Middleware & Routing
+#### 2. Middleware & Routing (UNCHANGED)
 - **Middleware:** `app/Http/Middleware/SetUserLocale.php`
   - Reads `auth()->user()->locale` on each request.
   - Sets app locale via `App::setLocale()`.
   - Enables automatic Filament UI translation switching.
-
 - **Middleware Registration:** `bootstrap/app.php`
   - Registered `'locale'` alias.
-
 - **Filament Admin Panel:** `app/Providers/Filament/AdminPanelProvider.php`
   - Added `SetUserLocale::class` to middleware stack (line 129).
   - Registered locale switch route in `boot()` method (lines 32-36).
   - Registered topbar render hooks for language switcher (lines 38-47).
-
 - **Web Routes:** `routes/web.php`
   - All routes wrapped with `locale` middleware.
   - Route: `POST /admin/locale/switch` → `LocaleController@switch` (name: `filament.admin.locale.switch`).
 
-#### 3. Language Switcher UI
+#### 3. Language Switcher UI (UNCHANGED)
 - **Topbar Component:** `resources/views/filament/admin/topbar/language-switcher.blade.php`
   - Dropdown with EN/ID toggle + checkmark on current language.
   - Form POSTs to `route('filament.admin.locale.switch')`.
   - Shows globe icon in topbar.
-
 - **Controller:** `app/Http/Controllers/LocaleController.php`
   - `switch()` method: validates locale, updates `auth()->user()->locale`, flashes success message, redirects back.
 
-#### 4. Translation Files (Base Structure)
-- **English:** `lang/en/messages.php` (110+ keys)
-- **Indonesian:** `lang/id/messages.php` (110+ keys)
-
-Keys include:
-- Common UI: `save`, `cancel`, `delete`, `edit`, `create`, `search`, `filter`, `actions`, `status`, `date`, `name`, `email`, `role`, `language`.
-- Articles: `articles`, `title`, `content`, `category`, `tag`, `author`, `published_at`, `draft`, `published`, `submitted`, `revision_requested`, `approved`, `archived`.
-- Workflow: `workflow`, `submit`, `review`, `approve`, `reject`, `request_revision`, `revision_notes`, `final_review`.
-- Users: `users`, `admin`, `editor`, `writer`.
-- Dashboard Widgets: `total_articles`, `published_articles`, `draft_articles`, `categories`, `total_users`, `todays_articles`, `views`, `latest_articles`, `not_published`.
-- Workflow Queues: `writer_queue`, `writer_queue_desc`, `supervisor_queue`, `supervisor_queue_desc`, `redaktur_queue`, `redaktur_queue_desc`.
-
-#### 5. Dashboard Widgets (Partially Translated)
-All widget strings now use `__('key')` helpers:
+#### 4. Dashboard Widgets (✅ ALL TRANSLATED — Verified Working)
+All widget strings now use `__('key')` helpers, and these work correctly in the browser:
 - `app/Filament/Widgets/StatsOverviewWidget.php` ✅
 - `app/Filament/Widgets/ArticlesChartWidget.php` ✅
 - `app/Filament/Widgets/LatestArticlesWidget.php` ✅
@@ -67,259 +50,264 @@ All widget strings now use `__('key')` helpers:
 - `app/Filament/Widgets/SupervisorWorkflowWidget.php` ✅
 - `app/Filament/Widgets/RedakturWorkflowWidget.php` ✅
 
----
+#### 5. Articles Resource — ALL files updated with `__('key')` calls
+- `app/Filament/Resources/Articles/Schemas/ArticleForm.php` ✅
+  - All labels replaced: `workflow_status`, `revision_notes`, `title`, `slug`, `excerpt`, `content`, `featured_image`, `category`, `author` (user_id), `status`, `publish_date`, `featured_article`, `popular_article`, `trending_article`, `display_priority`, `tags`
+  - Placeholders and helper texts also translated
+- `app/Filament/Resources/Articles/Tables/ArticlesTable.php` ✅
+  - All column labels, filter labels, action button labels, bulk action labels, notification titles translated
+- `app/Filament/Resources/Articles/ArticleResource.php` ✅
+  - Added `getNavigationLabel()`, `getModelLabel()`, `getPluralModelLabel()` methods returning `__('key')`
+- `app/Filament/Resources/Articles/Pages/CreateArticle.php` ✅
+  - "Save Draft" → `__('save_draft')`, "Submit to Editor" → `__('submit_to_editor')`, notification title translated
+- `app/Filament/Resources/Articles/Pages/EditArticle.php` ✅
+  - All action labels and notification titles translated
+- `app/Filament/Resources/Articles/Pages/ListArticles.php` ✅ (No hardcoded strings — minor duplicate import fixed)
 
-### ⚠️ IN PROGRESS (40% remaining)
+#### 6. Users Resource — ALL files updated with `__('key')` calls
+- `app/Filament/Resources/Users/Schemas/UserForm.php` ✅
+  - Labels: `email_address`, `confirm_password`, role options (`admin`, `editor`, `writer`), `language`
+- `app/Filament/Resources/Users/Tables/UsersTable.php` ✅
+  - Labels: `email_address`, `created_at`, `updated_at`
+- `app/Filament/Resources/Users/UserResource.php` ✅
+  - Added `getNavigationLabel()`, `getModelLabel()`, `getPluralModelLabel()` methods
+- `app/Filament/Resources/Users/Pages/CreateUser.php` ✅ (No hardcoded strings)
+- `app/Filament/Resources/Users/Pages/EditUser.php` ✅ (No hardcoded strings)
+- `app/Filament/Resources/Users/Pages/ListUsers.php` ✅ (No hardcoded strings)
 
-#### 1. Articles Resource (Create/Edit/List Pages)
-**Files to update:**
-- `app/Filament/Resources/Articles/Schemas/ArticleForm.php`
-  - Lines 17-182: Replace hardcoded labels like `'Workflow Status'` → `__('workflow_status')`, `'Revision Notes'` → `__('revision_notes')`, `'Title'` → `__('title')`, `'Excerpt'` → `__('excerpt')`, `'Content'` → `__('content')`, `'Featured Image'` → `__('featured_image')`, `'Category'` → `__('category')`, `'Author'` → `__('author')`, `'Publish Date'` → `__('published_at')`, `'Featured Article'` → `__('featured_article')`, etc.
-  - Add missing keys to `lang/en/messages.php` and `lang/id/messages.php`.
+#### 7. Categories Resource (Phase 2) — All files updated
+- `app/Filament/Resources/Categories/CategoryResource.php` ✅
+- `app/Filament/Resources/Categories/Schemas/CategoryForm.php` ✅
+- `app/Filament/Resources/Categories/Tables/CategoriesTable.php` ✅
+- Pages: No hardcoded strings
 
-- `app/Filament/Resources/Articles/Pages/CreateArticle.php`
-  - Update page title, heading, subtitle if present.
+#### 8. Tags Resource (Phase 2) — All files updated
+- `app/Filament/Resources/Tags/TagResource.php` ✅
+- `app/Filament/Resources/Tags/Schemas/TagForm.php` ✅
+- `app/Filament/Resources/Tags/Tables/TagsTable.php` ✅
+- Pages: No hardcoded strings
 
-- `app/Filament/Resources/Articles/Pages/EditArticle.php`
-  - Update page title, heading, subtitle if present.
-
-- `app/Filament/Resources/Articles/Pages/ListArticles.php`
-  - Update page title, heading, subtitle if present.
-
-- `app/Filament/Resources/Articles/Tables/ArticlesTable.php`
-  - Replace all `->label('…')` with `__('…')` (e.g., `'Title'` → `__('title')`, `'Category'` → `__('category')`, `'Status'` → `__('status')`, `'Views'` → `__('views')`, `'Author'` → `__('author')`, `'Published At'` → `__('published_at')`).
-  - Update heading/description if present.
-  - Action buttons: `'Edit'` → `__('edit')`, `'Delete'` → `__('delete')`, `'View'` → `__('view')`.
-
-- `app/Filament/Resources/Articles/ArticleResource.php`
-  - Update resource title, navigation label, plural/singular labels.
-
-#### 2. Users Resource (Create/Edit/List Pages)
-**Files to update:**
-- `app/Filament/Resources/Users/Schemas/UserForm.php`
-  - Replace hardcoded labels: `'Name'` → `__('name')`, `'Email'` → `__('email')`, `'Role'` → `__('role')`, `'Password'` → `__('password')`, `'Confirm Password'` → `__('confirm_password')`, etc.
-  - Add missing keys to translation files.
-
-- `app/Filament/Resources/Users/Pages/CreateUser.php`
-  - Update page title, heading, subtitle.
-
-- `app/Filament/Resources/Users/Pages/EditUser.php`
-  - Update page title, heading, subtitle.
-
-- `app/Filament/Resources/Users/Pages/ListUsers.php`
-  - Update page title, heading, subtitle.
-
-- `app/Filament/Resources/Users/Tables/UsersTable.php`
-  - Replace column labels: `'Name'` → `__('name')`, `'Email'` → `__('email')`, `'Role'` → `__('role')`, `'Created At'` → `__('date')`, etc.
-  - Update heading/description if present.
-  - Action buttons.
-
-- `app/Filament/Resources/Users/UserResource.php`
-  - Update resource title, navigation label, plural/singular labels.
-
-#### 3. Other Resources (Categories, Tags, Ads)
-**Optional but recommended for consistency:**
-- Apply same pattern to `CategoryResource`, `TagResource`, `AdResource` and their respective forms/tables.
+#### 9. Translation Files — Fully populated
+- **English:** `lang/en/messages.php` — 150+ keys covering all UI areas
+- **Indonesian:** `lang/id/messages.php` — 150+ matching keys
+- New keys added per resource: ArticleForm fields, table columns/filters, workflow actions, notification titles, category/tag labels, user fields
 
 ---
 
-## Translation Key Reference
+### 🔴 BLOCKING ISSUE: Translation keys NOT resolving to translated values
 
-### How to Use Translation Keys
+**Symptom:** When testing in the browser via `http://100.89.251.20:8087/admin` (with locale switched to ID), the dashboard widgets are translated correctly, BUT the Article/User/Category/Tag resource pages show raw translation **key names** instead of translated values. For example:
 
-**Pattern:** All UI-visible hardcoded strings should be wrapped in `__('key')` function call.
+| Expected (ID) | Actual Displayed |
+|---|---|
+| "Judul" | "title" |
+| "Ringkasan" | "excerpt" |
+| "Konten" | "content" |
+| "Simpan Draf" | "save_draft" |
+| "Kirim ke Editor" | "submit_to_editor" |
+| "Deskripsi singkat artikel (opsional)" | "excerpt_helper" |
 
-**Examples:**
+**This affects ALL resource forms and tables** (Articles, Users, Categories, Tags) but NOT the dashboard widgets (StatsOverviewWidget, LatestArticlesWidget, etc.).
 
-```php
-// ❌ BEFORE
-Stat::make('Total Articles', $totalArticles)
-    ->description('All articles in the system')
+#### Root Cause Analysis
 
-// ✅ AFTER
-Stat::make(__('total_articles'), $totalArticles)
-    ->description(__('all_articles_system'))
-```
+1. **Translation file format:** Translation files use the **`messages.php`** file (i.e., `lang/en/messages.php`, `lang/id/messages.php`). In Laravel, when using `__('key')` without a namespace, it looks for a **JSON translation file** (`lang/en.json`, `lang/id.json`) first. If no JSON file exists, it falls back to the default `messages.php` namespace.
 
-```php
-// ❌ BEFORE
-TextInput::make('title')
-    ->label('Title')
-    ->placeholder('Enter article title...')
-
-// ✅ AFTER
-TextInput::make('title')
-    ->label(__('title'))
-    ->placeholder(__('placeholder_article_title'))
-```
-
-### Adding New Translation Keys
-
-1. Identify the hardcoded string.
-2. Create a key name (lowercase, underscore-separated, descriptive).
-3. Add to both `lang/en/messages.php` and `lang/id/messages.php`.
-
-**Example:**
-```php
-// lang/en/messages.php
-'featured_image' => 'Featured Image',
-'placeholder_article_title' => 'Enter article title...',
-
-// lang/id/messages.php
-'featured_image' => 'Gambar Unggulan',
-'placeholder_article_title' => 'Masukkan judul artikel...',
-```
-
----
-
-## Current Translation Files
-
-### `lang/en/messages.php`
-**Contains 110+ keys for:**
-- Common actions & UI: save, cancel, delete, edit, create, search, filter, actions, status, date, name, email, role, language, login, logout, password, etc.
-- Articles: articles, article, title, content, category, tag, author, published_at, draft, published, submitted, revision_requested, approved, archived.
-- Workflow: workflow, submit, review, approve, reject, request_revision, revision_notes, final_review, revised.
-- Users: users, user, admin, editor, writer.
-- Messages: saved_successfully, deleted_successfully, error_occurred, profile_updated_successfully, etc.
-- Dashboard Widgets: total_articles, published_articles, draft_articles, categories, total_users, todays_articles, views, latest_articles, not_published, writer_queue, writer_queue_desc, supervisor_queue, supervisor_queue_desc, redaktur_queue, redaktur_queue_desc.
-
-### `lang/id/messages.php`
-**Same structure as English, with Bahasa Indonesia translations.**
-
----
-
-## Testing the Implementation
-
-### Prerequisites
-- Container is running: `docker ps | grep magang-server-app` (status: unhealthy is OK, app is functional).
-- DB migrations applied: `docker exec magang-server-app php artisan migrate:status | grep locale`.
-
-### Steps
-1. **Clear caches:**
-   ```bash
-   docker exec magang-server-app php artisan config:cache
-   docker exec magang-server-app php artisan route:cache
-   docker exec magang-server-app php artisan view:clear
+2. **Verified behavior in CLI/Tinker:**
+   ```php
+   __('excerpt')           // returns "excerpt" (key name as fallback)
+   __('messages.excerpt')  // returns "Excerpt" (correct translated value)
+   __('total_articles')    // returns "Total Articles" (works correctly!)
+   __('messages.total_articles') // returns "Total Articles" (works)
    ```
 
-2. **Login to Filament admin:**
-   - URL: `http://100.89.251.20:8087/admin`
-   - Credentials:
-     - Admin: `admin@rbtv.com` / `admin123`
-     - Editor: `editor-fairul@rbtv.com` / `Editor123`
-     - Writer: `writer-fairul@rbtv.com` / `Writer123`
+3. **Why dashboard widgets work but resources don't:**
+   - Dashboard widgets use `__('total_articles')` and it works → means the `messages` namespace IS being resolved as default for those specific calls.
+   - Resource files use `__('excerpt')` and it fails → likely Filament's internal rendering context doesn't auto-resolve the `messages` namespace.
+   - **Possible cause 1:** Laravel's `trans()` helper vs `__()` helper behavior differs in Filament's Livewire component context.
+   - **Possible cause 2:** OpCache caching old PHP files (confirmed: OpCache is **Enabled** on the container).
+   - **Possible cause 3:** The `SetUserLocale` middleware doesn't run for Livewire/Filament internal AJAX requests.
 
-3. **Test language switcher:**
-   - Top-right corner: should show globe icon.
-   - Click → dropdown with "EN" / "ID" options.
-   - Select "ID" → page reloads in Bahasa Indonesia.
-   - Select "EN" → page reloads in English.
-   - Check that dashboard widgets, article/user pages, buttons, labels all display in the selected language.
+4. **OpCache confirmed enabled:**
+   ```bash
+   docker exec magang-server-app php -r "echo opcache_get_status(false)['opcache_enabled'] ? 'Enabled' : 'Disabled';"
+   # Output: Enabled
+   ```
+   - OpCache was cleared via `opcache_reset()` but the old compiled files may still be cached.
+   - The container runs PHP 8.x with OpCache enabled, meaning PHP files are cached after first execution.
+   - `php artisan optimize:clear` does NOT clear OpCache by default.
 
-4. **Verify persistence:**
-   - Switch to ID.
-   - Refresh page → should remain in ID.
-   - Log out → log back in as same user → should still be in ID.
-   - Log in as different user (e.g., Editor) → should default to EN (unless that user previously set ID).
+#### Attempted Fixes (with limited success)
 
-### Known Issues
-- Container status shows `unhealthy` due to pre-existing Redis/Telescope issue. This does NOT affect app functionality. Do NOT run `docker compose down` (prototyping still in use).
-- Filament v4.9.4 + Livewire 3.x work with translation keys transparently (no special setup needed beyond `__()` calls).
+1. ✅ Added all missing `->label(__('key'))` calls to form/table fields
+2. ✅ Ran `php artisan optimize:clear` (clears config, cache, routes, views, events, compiled)
+3. ✅ Ran `php artisan config:clear` and `php artisan cache:clear`
+4. ⚠️ Ran `opcache_reset()` in PHP CLI — may not persist in FPM context
+5. ❓ **Not yet tried:** Restarting the PHP-FPM container to force OpCache reset
+6. ❓ **Not yet tried:** Using `trans('messages.key')` instead of `__('key')` in resource files
+7. ❓ **Not yet tried:** Creating `lang/en.json` and `lang/id.json` files (Laravel JSON translation format)
 
----
+#### Recommended Fix Path
 
-## Remaining Work for Next Developer
+**Hypothesis:** The issue is a combination of OpCache caching + the `__()` helper not resolving the `messages` namespace in Filament forms/tables context.
 
-### Phase 1: Complete Articles & Users Translation (1-2 hours)
-1. Open `app/Filament/Resources/Articles/Schemas/ArticleForm.php`.
-2. Replace all hardcoded field labels, helper texts, placeholders with `__('key')` calls.
-3. Add missing keys to `lang/en/messages.php` and `lang/id/messages.php`.
-4. Repeat for `ArticlesTable.php`, `CreateArticle.php`, `EditArticle.php`, `ListArticles.php`.
-5. Repeat for all Users resource files (same process).
-6. Test via Filament admin: create/edit/list articles and users in both EN and ID.
+**Recommended next steps (in order):**
 
-**Suggested automation:** Use `execute_code` to bulk-replace hardcoded strings in form/table files. Alternatively, manual patching is fine (~30-40 small patches total).
+1. **Restart the PHP-FPM container** to force a full OpCache reset:
+   ```bash
+   docker restart magang-server-app
+   ```
+   Then test again in browser.
 
-### Phase 2: Optional – Categories, Tags, Ads Translation (30-45 min)
-- Apply same pattern to remaining resources for consistency.
+2. **If that doesn't work, try explicit namespace** in the resource files:
+   ```php
+   // Change this:
+   ->label(__('title'))
+   // To this:
+   ->label(trans('messages.title'))
+   ```
+   Test with just ONE file first (e.g., `CategoryForm.php`) to see if the namespace makes a difference.
 
-### Phase 3: Frontend (Homepage, Article Pages, etc.) – IF REQUIRED
-- **Scope note:** Current implementation affects **Filament admin only**. Frontend/public pages are **NOT** translated.
-- If frontend translation is required, create separate `lang/en/frontend.php` and `lang/id/frontend.php`, then wrap frontend Blade views with `__('key')` calls.
-- **Decision:** User stated this is out of scope for now. Confirm before starting.
+3. **If namespace approach works,** you need to update ALL resource files to use `trans('messages.key')` instead of `__('key')`. This is a large but mechanical change.
 
-### Phase 4: Documentation Updates
-- Update thesis document (Bab 3/4) with translation feature description and usage.
-- Update Tabel 3.6 (feature list) to include "Multi-language Filament Dashboard (EN/ID)".
+4. **Alternative: Create JSON translation files** as a more robust solution:
+   - Create `lang/en.json` with the same key-value pairs
+   - Create `lang/id.json` with the same key-value pairs
+   - The `__('key')` function looks for JSON files first, so this would allow plain `__('key')` calls to work without namespace
 
----
+5. **Debug the middleware** for Livewire requests:
+   - Check if `SetUserLocale` middleware runs for Filament's Livewire component requests
+   - Add `\Illuminate\Support\Facades\Log::info('Locale set to: ' . app()->getLocale(), ['url' => request()->url()]);` in the middleware to verify it runs
+   - Check if `locale` middleware alias is properly registered in `bootstrap/app.php`
 
-## Architecture & Design Decisions
-
-### Why Translation Keys Instead of Hardcoded Strings?
-- **Scalability:** Easy to add more languages (FR, ES, etc.) without code changes.
-- **Maintenance:** All UI strings in one place (`lang/en/messages.php`, `lang/id/messages.php`).
-- **User experience:** Seamless language switching without page refresh (via Filament's built-in translation support).
-
-### Middleware Approach (`SetUserLocale`)
-- Runs on every request → reads `auth()->user()->locale` → sets app locale.
-- Why not session-based? Because locale is persisted in DB; this way, it survives logout/login cycles.
-- Why middleware instead of trait? Middleware runs early in request lifecycle; guaranteed to set locale before Filament renders.
-
-### Topbar Language Switcher
-- Placed in `TOPBAR_END` render hook → appears top-right, near logout button.
-- POST form → `LocaleController@switch` → updates DB → redirects back.
-- User sees changes immediately on next page load.
-
-### Translation Key Naming Convention
-- Lowercase, underscore-separated: `total_articles`, `writer_queue_desc`.
-- Grouped by feature: All article keys start with context (e.g., `article_*`, `workflow_*`).
-- Descriptive: `writer_queue_desc` (not just `desc`) for clarity.
+6. **Check for a cached config** overriding translations:
+   - Run `docker exec magang-server-app php artisan config:clear`
+   - Check `config/app.php` for any `'locale'` or `'fallback_locale'` overrides
 
 ---
 
-## Quick Checklist for Next Dev
+## Architecture & Design Decisions (UPDATED)
 
-- [ ] Read this document fully.
-- [ ] Review `lang/en/messages.php` and `lang/id/messages.php` to understand key structure.
-- [ ] Open `app/Filament/Resources/Articles/Schemas/ArticleForm.php` → identify hardcoded strings.
-- [ ] Create/add missing translation keys.
-- [ ] Replace strings with `__('key')` calls.
-- [ ] Test Articles pages (list, create, edit) in EN and ID.
-- [ ] Repeat for Users resource.
-- [ ] Run caches: `config:cache`, `route:cache`, `view:clear`.
-- [ ] Test via browser: `http://100.89.251.20:8087/admin`.
-- [ ] Commit changes with message: `feat: complete multi-language translation for Articles and Users resources`.
-- [ ] Update thesis document (Bab 3, Tabel 3.6, feature description).
+### Translation File Loading Order in Laravel
+
+Laravel resolves `__('key')` in the following order:
+
+1. **JSON translation files** (`lang/en.json`, `lang/id.json`) — checked first for dot-notated keys
+2. **PHP namespace files** (`lang/en/messages.php`) — checked second, accessed as `__('messages.key')`
+3. **Fallback** — returns the key string itself if not found in either
+
+**Implication:** Using `__('key')` without namespace only works reliably if:
+- A JSON translation file exists with that key, OR
+- Laravel's translator has been configured to auto-resolve the default namespace (which happens in some contexts but not all)
+
+**Current state:** We use only PHP files (`messages.php`), so `__('key')` works in some contexts (widgets) but not others (resource forms/tables). The inconsistent behavior suggests a context-dependent namespace resolution.
+
+### Why Use `trans('messages.key')` Instead?
+- Explicitly tells Laravel which file to look in
+- Works consistently in all contexts (Blade, Livewire, Filament forms/tables)
+- More maintainable when multiple translation files exist
+
+### Why Use JSON Translation Files Instead?
+- Native Laravel feature: `__('key')` just works
+- No namespace prefix needed
+- More portable (can be used with JS frontend)
+- Standard approach for many Laravel multi-language apps
+
+### Current Files Modified
+
+| File | Changes |
+|------|---------|
+| `lang/en/messages.php` | Added 50+ new translation keys |
+| `lang/id/messages.php` | Added 50+ new translation keys |
+| `app/Filament/Resources/Articles/Schemas/ArticleForm.php` | All labels → `__('key')` |
+| `app/Filament/Resources/Articles/Tables/ArticlesTable.php` | All labels, filters, actions → `__('key')` |
+| `app/Filament/Resources/Articles/ArticleResource.php` | Nav/model labels → `__('key')` |
+| `app/Filament/Resources/Articles/Pages/CreateArticle.php` | Action labels → `__('key')` |
+| `app/Filament/Resources/Articles/Pages/EditArticle.php` | Action labels → `__('key')` |
+| `app/Filament/Resources/Users/Schemas/UserForm.php` | Labels → `__('key')` |
+| `app/Filament/Resources/Users/Tables/UsersTable.php` | Labels → `__('key')` |
+| `app/Filament/Resources/Users/UserResource.php` | Nav/model labels → `__('key')` |
+| `app/Filament/Resources/Categories/CategoryResource.php` | Nav/model labels → `__('key')` |
+| `app/Filament/Resources/Categories/Schemas/CategoryForm.php` | Labels → `__('key')` |
+| `app/Filament/Resources/Categories/Tables/CategoriesTable.php` | Labels → `__('key')` |
+| `app/Filament/Resources/Tags/TagResource.php` | Nav/model labels → `__('key')` |
+| `app/Filament/Resources/Tags/Schemas/TagForm.php` | Labels → `__('key')` |
+| `app/Filament/Resources/Tags/Tables/TagsTable.php` | Labels → `__('key')` |
+
+---
+
+## Recommendations for Next Developer
+
+### BLOCKER FIX (Priority 1)
+1. **Restart the container:** `docker restart magang-server-app` then test in browser
+2. **If still broken:** Test with explicit `trans('messages.key')` on one file
+3. **If explicit namespace works:** Bulk-replace `__('key')` → `trans('messages.key')` in all resource files
+4. **If nothing works:** Create `lang/en.json` and `lang/id.json` files as JSON translations
+5. **Also check:** If `config/app.php` has `'locale' => 'en'` hardcoded, this could override middleware
+
+### JSON Translation File Approach (Recommended Long-term Fix)
+Create `lang/en.json`:
+```json
+{
+    "dashboard": "Dashboard",
+    "excerpt": "Excerpt",
+    "save_draft": "Save Draft",
+    ...
+}
+```
+Create `lang/id.json`:
+```json
+{
+    "dashboard": "Dasbor",
+    "excerpt": "Ringkasan",
+    "save_draft": "Simpan Draf",
+    ...
+}
+```
+Then `__('excerpt')` will work without namespace. Copy all keys from `messages.php` into the JSON files.
+
+### Debugging Steps if Still Broken
+1. Add `Log::info()` in `SetUserLocale` middleware to verify it fires
+2. Check `bootstrap/cache/config.php` for cached locale settings
+3. Verify Livewire doesn't bypass the middleware
+4. Test with `php artisan tinker --execute="echo __('excerpt', [], 'id');"` (should return "Ringkasan" if locale works)
+5. Clear OpCache via PHP-FPM reload: `kill -USR2 $(pgrep php-fpm)` or restart container
+
+### If Fix Works — Final Steps
+1. Run `php artisan optimize:clear`
+2. Test all pages in both EN and ID
+3. Commit with message: `feat: complete multi-language translation for all Filament resources`
+4. Update thesis document (Bab 3/4) with translation feature description
 
 ---
 
 ## Important Notes for Future Enhancements
 
-### If you need to add a new Resource (e.g., Comments, Reports, etc.):
+### If you need to add a new Resource:
 1. Create form/table files as usual.
-2. **Before finalizing,** wrap all UI strings in `__('key')`.
+2. **Before finalizing,** wrap all UI strings in `trans('messages.key')` or `__('key')` (depending on which approach ends up working).
 3. Add keys to both `lang/en/messages.php` and `lang/id/messages.php`.
 4. Test in both languages.
 
-### If you need to add a new language (e.g., French):
+### If you need to add a new language:
 1. Create `lang/fr/messages.php` with all keys translated.
-2. Update language switcher view (`language-switcher.blade.php`) to include FR option.
+2. Update language switcher view to include FR option.
 3. Update `LocaleController@switch` if you want to validate locale codes.
 
-### If translation keys feel incomplete:
-- Filament falls back to the key name itself if a translation is missing (e.g., `__('missing_key')` displays as `missing_key`).
-- Check Laravel logs or browser console for warnings.
-- Add the missing key to both language files immediately.
+### Known Issues (Unchanged)
+- Container status shows `unhealthy` due to pre-existing Redis/Telescope issue. This does NOT affect app functionality. Do NOT run `docker compose down` (prototyping still in use).
+- Filament v4.9.4 + Livewire 3.x work with translation keys transparently (no special setup needed beyond `__()` calls).
 
 ---
 
-## Contact & Questions
+## Testing Credentials
+- URL: `http://100.89.251.20:8087/admin`
+- Admin: `admin@rbtv.com` / `admin123`
+- Editor: `editor-fairul@rbtv.com` / `Editor123`
+- Writer: `writer-fairul@rbtv.com` / `Writer123`
 
-If the next developer has questions:
-1. Check this document first.
-2. Review the code changes in git (`git log --oneline -- app/Http/Middleware/SetUserLocale.php`, etc.).
-3. Look at similar Filament widgets/resources for pattern examples.
-4. Test incrementally: make one change, clear caches, test in browser.
+---
+
+**Contact:** If the next developer has questions, check this document first, then review git log for recent changes.
 
 **Good luck! 🚀**

@@ -60,13 +60,13 @@ class EditArticle extends EditRecord
         return [
             // Writer actions
             Action::make('saveDraft')
-                ->label('Save Draft')
+                ->label(__('save_draft'))
                 ->submit('save')
                 ->keyBindings(['mod+s'])
                 ->visible(fn (): bool => in_array($status, [WorkflowStatus::Draft->value, WorkflowStatus::RevisionRequested->value], true) && $isWriterOwner()),
 
             Action::make('submitToEditor')
-                ->label(fn (): string => $status === WorkflowStatus::RevisionRequested->value ? 'Submit Revised' : 'Submit to Editor')
+                ->label(fn (): string => $status === WorkflowStatus::RevisionRequested->value ? __('submit_revised') : __('submit_to_editor'))
                 ->color('info')
                 ->visible(fn (): bool => in_array($status, [WorkflowStatus::Draft->value, WorkflowStatus::RevisionRequested->value], true) && $isWriterOwner())
                 ->action(function (): void {
@@ -87,7 +87,7 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title($workflowStatus === WorkflowStatus::Revised ? 'Revised article resubmitted' : 'Article submitted to editor')
+                        ->title($workflowStatus === WorkflowStatus::Revised ? __('revised_resubmitted') : __('article_submitted_editor'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
@@ -95,7 +95,7 @@ class EditArticle extends EditRecord
 
             // Editor actions
             Action::make('startReview')
-                ->label('Start Review')
+                ->label(__('start_review'))
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isEditor() && in_array($status, [WorkflowStatus::Submitted->value, WorkflowStatus::Revised->value], true))
@@ -109,14 +109,14 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Review started')
+                        ->title(__('review_started'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
 
             Action::make('requestRevisions')
-                ->label('Request Revisions')
+                ->label(__('request_revisions'))
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isEditor() && $status === WorkflowStatus::UnderReview->value)
@@ -133,8 +133,8 @@ class EditArticle extends EditRecord
                     if (mb_strlen($revisionNotes) < 10) {
                         Notification::make()
                             ->danger()
-                            ->title('Revision notes are required')
-                            ->body('Please write at least 10 characters in Revision Notes before requesting revisions.')
+                            ->title(__('revision_notes_required'))
+                            ->body(__('revision_notes_required_body'))
                             ->send();
 
                         return;
@@ -144,14 +144,14 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Revision request sent')
+                        ->title(__('revision_request_sent'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
 
             Action::make('approveByEditor')
-                ->label('Approve & Send to Redaktur')
+                ->label(__('approve_send_redaktur'))
                 ->color('success')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isEditor() && $status === WorkflowStatus::UnderReview->value)
@@ -165,7 +165,7 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Article approved by Supervisor')
+                        ->title(__('article_approved_supervisor'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
@@ -173,7 +173,7 @@ class EditArticle extends EditRecord
 
             // Admin actions
             Action::make('sendToRedaktur')
-                ->label('Send to Final Review')
+                ->label(__('send_to_final_review'))
                 ->color('warning')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isAdmin() && $status === WorkflowStatus::ApprovedByEditor->value)
@@ -187,14 +187,14 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Article sent to final review')
+                        ->title(__('article_sent_final_review'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
 
             Action::make('publish')
-                ->label('Publish')
+                ->label(__('publish'))
                 ->color('success')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isAdmin() && $status === WorkflowStatus::FinalReview->value)
@@ -208,14 +208,14 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Article published')
+                        ->title(__('article_published'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
 
             Action::make('archive')
-                ->label('Archive')
+                ->label(__('archive'))
                 ->color('danger')
                 ->requiresConfirmation()
                 ->visible(fn (): bool => $isAdmin() && $status !== WorkflowStatus::Archived->value)
@@ -229,19 +229,19 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Article archived')
+                        ->title(__('article_archived'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));
                 }),
 
             Action::make('returnToDraft')
-                ->label('Return to Draft')
+                ->label(__('return_to_draft'))
                 ->color('danger')
                 ->requiresConfirmation()
                 ->form([
                     \Filament\Forms\Components\Textarea::make('return_reason')
-                        ->label('Reason for returning to Draft')
+                        ->label(__('reason_return_draft'))
                         ->required()
                         ->minLength(10)
                         ->rows(4),
@@ -259,8 +259,8 @@ class EditArticle extends EditRecord
 
                     Notification::make()
                         ->success()
-                        ->title('Article returned to Draft')
-                        ->body('The article has been moved back to Draft. The author has been notified.')
+                        ->title(__('article_returned_draft'))
+                        ->body(__('article_returned_draft_body'))
                         ->send();
 
                     $this->redirect(static::getResource()::getUrl('index'));

@@ -21,7 +21,7 @@ class ArticlesTable
         return $table
             ->columns([
                 \Filament\Tables\Columns\ImageColumn::make('featured_image_url')
-                    ->label('Image')
+                    ->label(__('image'))
                     ->circular()
                     ->size(50),
 
@@ -35,12 +35,12 @@ class ArticlesTable
                     ->sortable(),
 
                 \Filament\Tables\Columns\TextColumn::make('user.name')
-                    ->label('Author')
+                    ->label(__('author'))
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\TextColumn::make('workflow_status')
-                    ->label('Workflow Status')
+                    ->label(__('workflow_status'))
                     ->badge()
                     ->formatStateUsing(function ($state) {
                         try {
@@ -76,31 +76,31 @@ class ArticlesTable
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 \Filament\Tables\Columns\TextColumn::make('published_at')
-                    ->label('Published')
+                    ->label(__('published'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\IconColumn::make('is_featured')
-                    ->label('Featured')
+                    ->label(__('featured'))
                     ->boolean()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\IconColumn::make('is_popular')
-                    ->label('Popular')
+                    ->label(__('popular'))
                     ->boolean()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\TextColumn::make('display_priority')
-                    ->label('Priority')
+                    ->label(__('priority'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(),
 
                 \Filament\Tables\Columns\TextColumn::make('views_count')
-                    ->label('Views')
+                    ->label(__('views'))
                     ->numeric()
                     ->sortable()
                     ->toggleable(),
@@ -112,11 +112,11 @@ class ArticlesTable
             ])
             ->filters([
                 \Filament\Tables\Filters\SelectFilter::make('queue_preset')
-                    ->label('Queue Preset')
+                    ->label(__('queue_preset'))
                     ->options([
-                        'writer_queue' => 'Writer Queue',
-                        'supervisor_queue' => 'Supervisor Queue',
-                        'redaktur_queue' => 'Redaktur Queue',
+                        'writer_queue' => __('writer_queue'),
+                        'supervisor_queue' => __('supervisor_queue'),
+                        'redaktur_queue' => __('redaktur_queue'),
                     ])
                     ->query(function ($query, array $data) {
                         return match ($data['value'] ?? null) {
@@ -139,14 +139,14 @@ class ArticlesTable
                     }),
 
                 \Filament\Tables\Filters\SelectFilter::make('workflow_status')
-                    ->label('Workflow Status')
+                    ->label(__('workflow_status'))
                     ->options(WorkflowStatus::options()),
 
                 \Filament\Tables\Filters\SelectFilter::make('status')
                     ->options([
-                        'draft' => 'Draft',
-                        'published' => 'Published',
-                        'archived' => 'Archived',
+                        'draft' => __('draft'),
+                        'published' => __('published'),
+                        'archived' => __('archived'),
                     ])
                     ->hidden(),
 
@@ -154,16 +154,16 @@ class ArticlesTable
                     ->relationship('category', 'name'),
 
                 \Filament\Tables\Filters\TernaryFilter::make('is_featured')
-                    ->label('Featured Articles')
-                    ->placeholder('All articles')
-                    ->trueLabel('Featured only')
-                    ->falseLabel('Non-featured only'),
+                    ->label(__('featured_articles'))
+                    ->placeholder(__('all_articles'))
+                    ->trueLabel(__('featured_only'))
+                    ->falseLabel(__('non_featured_only')),
 
                 \Filament\Tables\Filters\TernaryFilter::make('is_popular')
-                    ->label('Popular Articles')
-                    ->placeholder('All articles')
-                    ->trueLabel('Popular only')
-                    ->falseLabel('Non-popular only'),
+                    ->label(__('popular_articles'))
+                    ->placeholder(__('all_articles'))
+                    ->trueLabel(__('popular_only'))
+                    ->falseLabel(__('non_popular_only')),
 
                 \Filament\Tables\Filters\Filter::make('published_at')
                     ->form([
@@ -178,7 +178,7 @@ class ArticlesTable
             ])
             ->recordActions([
                 Action::make('submit')
-                    ->label('Submit to Supervisor')
+                    ->label(__('submit_to_supervisor'))
                     ->icon('heroicon-o-paper-airplane')
                     ->color('info')
                     ->requiresConfirmation()
@@ -193,13 +193,13 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Submitted, $actor);
 
                         Notification::make()
-                            ->title('Article submitted to Supervisor')
+                            ->title(__('article_submitted_supervisor'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('startReview')
-                    ->label('Start Review')
+                    ->label(__('start_review'))
                     ->icon('heroicon-o-eye')
                     ->color('warning')
                     ->requiresConfirmation()
@@ -214,23 +214,23 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::UnderReview, $actor);
 
                         Notification::make()
-                            ->title('Review started')
+                            ->title(__('review_started'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('requestRevisions')
-                    ->label('Request Revisions')
+                    ->label(__('request_revisions'))
                     ->icon('heroicon-o-exclamation-circle')
                     ->color('warning')
                     ->form([
                         \Filament\Forms\Components\Textarea::make('revision_notes')
-                            ->label('Feedback to Writer')
+                            ->label(__('feedback_to_writer'))
                             ->required()
                             ->minLength(10)
-                            ->placeholder('Explain what needs to be revised...')
+                            ->placeholder(__('revision_placeholder'))
                             ->rows(6)
-                            ->helperText('Be specific and constructive. The writer will see this message.'),
+                            ->helperText(__('revision_helper')),
                     ])
                     ->visible(fn ($record) => auth()->user()?->can('requestRevisions', $record) && $record->workflow_status === 'under_review')
                     ->action(function ($record, array $data): void {
@@ -248,13 +248,13 @@ class ArticlesTable
                         );
 
                         Notification::make()
-                            ->title('Revision request sent with feedback')
+                            ->title(__('revision_request_sent'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('approveByEditor')
-                    ->label('Approve & Send to Redaktur')
+                    ->label(__('approve_send_redaktur'))
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->requiresConfirmation()
@@ -269,13 +269,13 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::ApprovedByEditor, $actor);
 
                         Notification::make()
-                            ->title('Article approved by Supervisor')
+                            ->title(__('article_approved_supervisor'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('sendToRedaktur')
-                    ->label('Send to Final Review')
+                    ->label(__('send_to_final_review'))
                     ->icon('heroicon-o-document-check')
                     ->color('warning')
                     ->requiresConfirmation()
@@ -290,19 +290,19 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::FinalReview, $actor);
 
                         Notification::make()
-                            ->title('Article sent to Redaktur for final review')
+                            ->title(__('article_sent_redaktur'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('returnToDraft')
-                    ->label('Return to Draft')
+                    ->label(__('return_to_draft'))
                     ->icon('heroicon-o-arrow-uturn-left')
                     ->color('danger')
                     ->requiresConfirmation()
                     ->form([
                         \Filament\Forms\Components\Textarea::make('return_reason')
-                            ->label('Reason for returning to Draft')
+                            ->label(__('reason_return_draft'))
                             ->required()
                             ->minLength(10)
                             ->rows(4),
@@ -320,13 +320,13 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Draft, $actor, $reason);
 
                         Notification::make()
-                            ->title('Article returned to Draft')
+                            ->title(__('article_returned_draft'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('publish')
-                    ->label('Publish')
+                    ->label(__('publish'))
                     ->icon('heroicon-o-rocket-launch')
                     ->color('danger')
                     ->requiresConfirmation()
@@ -341,13 +341,13 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Published, $actor);
 
                         Notification::make()
-                            ->title('Article published')
+                            ->title(__('article_published'))
                             ->success()
                             ->send();
                     }),
 
                 Action::make('archive')
-                    ->label('Archive')
+                    ->label(__('archive'))
                     ->icon('heroicon-o-archive-box')
                     ->color('danger')
                     ->requiresConfirmation()
@@ -362,7 +362,7 @@ class ArticlesTable
                         app(ArticleWorkflowService::class)->transition($record, WorkflowStatus::Archived, $actor);
 
                         Notification::make()
-                            ->title('Article archived')
+                            ->title(__('article_archived'))
                             ->success()
                             ->send();
                     }),
@@ -374,7 +374,7 @@ class ArticlesTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     BulkAction::make('publish')
-                        ->label('Publish Selected')
+                        ->label(__('publish_selected'))
                         ->icon('heroicon-o-eye')
                         ->requiresConfirmation()
                         ->authorize(fn () => Gate::allows('publish-articles'))
@@ -392,17 +392,17 @@ class ArticlesTable
                         })
                         ->color('success'),
                     BulkAction::make('feature')
-                        ->label('Mark as Featured')
+                        ->label(__('mark_as_featured'))
                         ->icon('heroicon-o-star')
                         ->action(fn ($records) => $records->each->update(['is_featured' => true]))
                         ->color('warning'),
                     BulkAction::make('unfeature')
-                        ->label('Remove from Featured')
+                        ->label(__('remove_from_featured'))
                         ->icon('heroicon-o-star')
                         ->action(fn ($records) => $records->each->update(['is_featured' => false]))
                         ->color('gray'),
                     BulkAction::make('mark_popular')
-                        ->label('Mark as Popular')
+                        ->label(__('mark_as_popular'))
                         ->icon('heroicon-o-fire')
                         ->action(fn ($records) => $records->each->update(['is_popular' => true]))
                         ->color('danger'),

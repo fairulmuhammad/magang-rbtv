@@ -30,11 +30,11 @@ class TagForm
                     ->columnSpanFull(),
 
                 \Filament\Forms\Components\ColorPicker::make('color')
-                    ->label('Tag Color')
+                    ->label(__('tag_color'))
                     ->default('#10B981'),
 
                 \Filament\Forms\Components\Toggle::make('is_active')
-                    ->label('Active')
+                    ->label(__('active'))
                     ->default(true),
             ]);
     }

@@ -17,7 +17,7 @@ class UserForm
                 TextInput::make('name')
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label(__('email_address'))
                     ->email()
                     ->required(),
                 DateTimePicker::make('email_verified_at'),
@@ -31,16 +31,16 @@ class UserForm
                 TextInput::make('password_confirmation')
                     ->password()
                     ->revealable()
-                    ->label('Confirm Password')
+                    ->label(__('confirm_password'))
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(false),
                 Select::make('role')
-                    ->options(['admin' => 'Admin', 'editor' => 'Editor', 'writer' => 'Writer'])
+                    ->options(['admin' => __('admin'), 'editor' => __('editor'), 'writer' => __('writer')])
                     ->default('writer')
                     ->required(),
                 Select::make('locale')
-                    ->label('Language')
-                    ->options(['en' => 'English', 'id' => 'Bahasa Indonesia'])
+                    ->label(__('language'))
+                    ->options(['en' => __('english'), 'id' => __('indonesian')])
                     ->default('en')
                     ->required(),
             ]);

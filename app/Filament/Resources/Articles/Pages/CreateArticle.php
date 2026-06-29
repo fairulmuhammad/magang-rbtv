@@ -22,9 +22,9 @@ class CreateArticle extends CreateRecord
     protected function getFormActions(): array
     {
         return [
-            $this->getCreateFormAction()->label('Save Draft'),
+            $this->getCreateFormAction()->label(__('save_draft')),
             Action::make('submitToEditor')
-                ->label('Submit to Editor')
+                ->label(__('submit_to_editor'))
                 ->color('info')
                 ->action('createAndSubmit'),
             $this->getCancelFormAction(),
@@ -54,7 +54,7 @@ class CreateArticle extends CreateRecord
 
         Notification::make()
             ->success()
-            ->title('Article submitted to editor')
+            ->title(__('article_submitted_editor'))
             ->send();
 
         $this->submitAfterCreate = false;

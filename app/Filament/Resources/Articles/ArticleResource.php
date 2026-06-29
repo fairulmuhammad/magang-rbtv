@@ -20,11 +20,20 @@ class ArticleResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static ?string $navigationLabel = 'Articles';
+    public static function getNavigationLabel(): string
+    {
+        return __('articles');
+    }
 
-    protected static ?string $modelLabel = 'Article';
+    public static function getModelLabel(): string
+    {
+        return __('article');
+    }
 
-    protected static ?string $pluralModelLabel = 'Articles';
+    public static function getPluralModelLabel(): string
+    {
+        return __('articles');
+    }
 
     protected static ?string $recordTitleAttribute = 'title';
 
