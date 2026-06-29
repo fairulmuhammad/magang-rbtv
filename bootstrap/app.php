@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'editor' => \App\Http\Middleware\EditorMiddleware::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'locale' => \App\Http\Middleware\SetUserLocale::class,
         ]);
 
         // Rate Limiting

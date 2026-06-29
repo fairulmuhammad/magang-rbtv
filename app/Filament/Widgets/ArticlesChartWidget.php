@@ -14,7 +14,7 @@ class ArticlesChartWidget extends ChartWidget
 
     public function getHeading(): string
     {
-        return 'Articles Published (Last 7 Days)';
+        return __('articles_published_last_7_days');
     }
 
     protected function getData(): array
@@ -42,7 +42,7 @@ class ArticlesChartWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Published Articles',
+                    'label' => __('published_articles'),
                     'data' => $data,
                     'borderColor' => '#2563eb',
                     'backgroundColor' => 'rgba(37, 99, 235, 0.1)',

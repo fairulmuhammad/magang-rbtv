@@ -37,6 +37,7 @@ def handle_exception(exctype, value, tb):
 
 sys.excepthook = handle_exception
 
+BASE_URL = "http://localhost:8087"
 
 def take_screenshot(page, filename):
     path = os.path.join(ARTIFACTS_DIR, filename)
@@ -103,7 +104,7 @@ def take_screenshot(page, filename):
 
 def force_logout(page):
     print("  - Performing logout...")
-    page.goto("http://localhost:8087/admin", wait_until="domcontentloaded")
+    page.goto(f"{BASE_URL}/admin", wait_until="domcontentloaded")
     page.wait_for_timeout(2000)
     if "login" not in page.url:
         try:
@@ -123,16 +124,33 @@ def force_logout(page):
         print("  - Already logged out.")
 
 def run():
-    print("Connecting to Chrome on Windows Host via CDP (http://172.18.240.1:9222)...")
+    print("Launching local Chromium for testing...")
     with sync_playwright() as p:
+        # Try headed first, fallback to headless if no X server
         try:
-            browser = p.chromium.connect_over_cdp("http://172.18.240.1:9222")
-            print("✓ Connected to Windows Chrome successfully!")
+            browser = p.chromium.launch(headless=False, args=[
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-web-security",
+                "--disable-features=IsolateOrigins,site-per-process"
+            ])
+            print("✓ Local Chromium launched successfully (headed)!")
         except Exception as e:
-            print(f"✗ Failed to connect to Windows Chrome: {e}")
-            return
+            print(f"✗ Headed launch failed: {e}")
+            print("  - Retrying with headless mode...")
+            try:
+                browser = p.chromium.launch(headless=True, args=[
+                    "--no-sandbox",
+                    "--disable-setuid-sandbox",
+                    "--disable-web-security",
+                    "--disable-features=IsolateOrigins,site-per-process"
+                ])
+                print("✓ Local Chromium launched successfully (headless)!")
+            except Exception as e2:
+                print(f"✗ Failed to launch Chromium: {e2}")
+                return
         
-        context = browser.contexts[0]
+        context = browser.new_context(viewport={"width": 1280, "height": 720})
         page = context.new_page()
         global current_page
         current_page = page
@@ -168,7 +186,7 @@ def run():
         print("\n=== MN-SEC-001: Guest Redirect Check ===")
         print("  [Korelasi Pengujian Otomatis: [BB-UI-RBAC-001] guest dialihkan ke login]")
         force_logout(page)
-        page.goto("http://localhost:8087/admin", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         current_url = page.url
         print(f"Current URL: {current_url}")
@@ -182,7 +200,7 @@ def run():
         # 2. Login as Writer
         # ---------------------------------------------------------
         print("\n=== Logging in as Writer ===")
-        page.goto("http://localhost:8087/admin/login", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         page.fill("input[type='email']", "writer-fairul@rbtv.com")
         page.fill("input[type='password']", "Writer123")
@@ -197,7 +215,7 @@ def run():
         print("  [Korelasi Pengujian Otomatis:")
         print("   - [WB-UT-MOD-001] boot method secara otomatis meng-generate slug")
         print("   - [BB-FT-ART-001] writer menyimpan naskah baru dengan status draft secara default]")
-        page.goto("http://localhost:8087/admin/articles/create", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/create", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
         # Fill Form Title
@@ -293,7 +311,7 @@ def run():
         print("  [Korelasi Pengujian Otomatis:")
         print("   - [BB-FT-RBAC-001] writer dicegah membaca daftar user oleh middleware")
         print("   - [BB-UI-RBAC-002] menu user management tidak dapat diakses oleh writer]")
-        page.goto("http://localhost:8087/admin/users", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         print(f"Current URL: {page.url}")
         if "users" in page.url and (page.locator("text=403").is_visible() or page.locator("text=Forbidden").is_visible()):
@@ -312,7 +330,7 @@ def run():
         print("   - [WB-UT-POL-005] policy update menjamin writer hanya mengedit artikel sendiri")
         print("   - [BB-FT-ART-002] writer tidak diizinkan mengubah naskah milik writer lain")
         print("   - [BB-UI-RBAC-004] tabel artikel mengisolasi tampilan data berdasarkan ownership]")
-        page.goto("http://localhost:8087/admin/articles/1/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/1/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         print(f"URL: {page.url}")
         if "edit" in page.url and (
@@ -336,7 +354,7 @@ def run():
         print("   - [BB-FT-ART-003] writer melakukan submit naskah draft ke editor")
         print("   - [WB-PT-M1-P2] transition to Submitted sets submitted_at")
         print("   - [BB-FT-WN-001] submit notification reaches supervisors]")
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
         # Click "Submit to Editor"
@@ -352,7 +370,7 @@ def run():
         # 7. Login as Editor
         # ---------------------------------------------------------
         print("\n=== Logging in as Editor ===")
-        page.goto("http://localhost:8087/admin/login", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         page.fill("input[type='email']", "editor-fairul@rbtv.com")
         page.fill("input[type='password']", "Editor123")
@@ -367,7 +385,7 @@ def run():
         print("  [Korelasi Pengujian Otomatis:")
         print("   - [BB-FT-RBAC-002] editor dicegah membaca daftar user oleh middleware")
         print("   - [BB-UI-RBAC-003] menu user management tidak dapat diakses oleh editor]")
-        page.goto("http://localhost:8087/admin/users", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         if "forbidden" in page.content().lower() or page.locator("text=Forbidden").is_visible() or page.locator("text=403").is_visible():
             print("✓ PASS: Editor received 403 Forbidden on Users Page! (Tervalidasi di BB-FT-RBAC-002)")
@@ -382,7 +400,7 @@ def run():
         print("  [Korelasi Pengujian Otomatis:")
         print("   - [BB-FT-ART-004] editor memulai peninjauan artikel")
         print("   - [WB-PT-M1-P3] transition to UnderReview sets reviewed_at & reviewed_by]")
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
         # Click "Start Review"
@@ -393,7 +411,7 @@ def run():
         print(f"URL after Start Review: {page.url}")
         
         # Go back to edit to check status label
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label: {status_label}")
@@ -432,7 +450,7 @@ def run():
         page.wait_for_timeout(3000)
         
         # Verify status
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after revision request: {status_label}")
@@ -449,14 +467,14 @@ def run():
         # 11. Writer Resubmits Article
         # ---------------------------------------------------------
         print("\n=== Writer Resubmits Revised Article ===")
-        page.goto("http://localhost:8087/admin/login", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         page.fill("input[type='email']", "writer-fairul@rbtv.com")
         page.fill("input[type='password']", "Writer123")
         page.click("button[type='submit']")
         page.wait_for_timeout(3000)
         
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
         page.locator("button:has-text('Submit Revised')").click()
@@ -473,14 +491,14 @@ def run():
         print("  [Korelasi Pengujian Otomatis:")
         print("   - [BB-FT-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur")
         print("   - [WB-PT-M1-P6] transition to ApprovedByEditor sets approved_at]")
-        page.goto("http://localhost:8087/admin/login", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         page.fill("input[type='email']", "editor-fairul@rbtv.com")
         page.fill("input[type='password']", "Editor123")
         page.click("button[type='submit']")
         page.wait_for_timeout(3000)
         
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
         # Start Review first
@@ -489,7 +507,7 @@ def run():
         page.locator("button:has-text('Confirm'):visible").click()
         page.wait_for_timeout(3000)
         
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
         # Approve
@@ -498,7 +516,7 @@ def run():
         page.locator("button:has-text('Confirm'):visible").click()
         page.wait_for_timeout(3000)
         
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after approval: {status_label}")
@@ -520,7 +538,7 @@ def run():
         print("   - [BB-UI-RBAC-006] halaman user management berhasil diakses oleh admin")
         print("   - [BB-FT-RBAC-005] admin dicegah melakukan manipulasi hapus akun sendiri")
         print("   - [BB-UI-USR-001] admin dicegah untuk menghapus akun sendiri dari aksi UI]")
-        page.goto("http://localhost:8087/admin/login", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         page.fill("input[type='email']", "admin@rbtv.com")
         page.fill("input[type='password']", "admin123")
@@ -528,7 +546,7 @@ def run():
         page.wait_for_timeout(3000)
         
         # MN-SEC-003: Admin Users Page Access
-        page.goto("http://localhost:8087/admin/users", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         print(f"URL: {page.url}")
         if "users" in page.url and not page.locator("text=403").is_visible():
@@ -564,7 +582,7 @@ def run():
         print("   - [WB-PT-M1-P7] transition to Published sets status and published_at")
         print("   - [BB-FT-WN-003] final review notification reaches only redaktur")
         print("   - [BB-FT-WN-004] publish notification reaches author and editorial staff]")
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
         # Admin transits to Final Review
@@ -574,7 +592,7 @@ def run():
         page.wait_for_timeout(3000)
         
         # Verify Final Review status
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label: {status_label}")
@@ -591,7 +609,7 @@ def run():
         page.wait_for_timeout(3000)
         
         # Verify Published status
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after publishing: {status_label}")
@@ -606,7 +624,7 @@ def run():
         # ---------------------------------------------------------
         print("\n=== MN-MOD-002: Scope Published - Public Visibility Check ===")
         print("  [Korelasi Pengujian Otomatis: [WB-UT-MOD-002] scopePublished() hanya mengembalikan artikel status published]")
-        page.goto("http://localhost:8087/", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
         is_visible = page.locator(f"text={title}").first.is_visible() or title in page.content()
@@ -625,7 +643,7 @@ def run():
         print("   - [BB-FT-ART-010] admin mengarsipkan naskah lawas")
         print("   - [WB-PT-M1-P8] transition to Archived sets status to archived")
         print("   - [BB-FT-WN-005] archive notification reaches author and editorial staff]")
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
         # Archive
@@ -635,7 +653,7 @@ def run():
         page.wait_for_timeout(3000)
         
         # Verify status
-        page.goto(f"http://localhost:8087/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after archiving: {status_label}")
@@ -646,7 +664,7 @@ def run():
         take_screenshot(page, "MN-WRK-009-archived.png")
         
         # Go to frontpage to check invisibility
-        page.goto("http://localhost:8087/", wait_until="domcontentloaded")
+        page.goto(f"{BASE_URL}/", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         is_visible = page.locator(f"text={title}").first.is_visible() or title in page.content()
         print(f"Is archived article visible on public frontpage? {is_visible}")

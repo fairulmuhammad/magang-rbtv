@@ -18,12 +18,12 @@ class WriterWorkflowWidget extends WorkflowQueueWidget
 
     protected function getHeading(): string
     {
-        return 'Writer Queue';
+        return __('writer_queue');
     }
 
     protected function getDescription(): string
     {
-        return 'Drafts and revision work that still belongs to the writer.';
+        return __('writer_queue_desc');
     }
 
     protected function getTone(): string

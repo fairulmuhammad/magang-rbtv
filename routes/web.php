@@ -5,29 +5,32 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Homepage
-Route::get('/', [HomeController::class, 'index'])->name('home');
+// Apply locale middleware to all web routes
+Route::middleware(['locale'])->group(function () {
+    // Homepage
+    Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Kabar Jogja Style Homepage
-Route::get('/kabar-jogja', function () {
-    return view('pages.kabar-jogja-home');
-})->name('kabar-jogja-home');
+    // Kabar Jogja Style Homepage
+    Route::get('/kabar-jogja', function () {
+        return view('pages.kabar-jogja-home');
+    })->name('kabar-jogja-home');
 
-// Search
-Route::get('/search', [HomeController::class, 'search'])->name('search');
+    // Search
+    Route::get('/search', [HomeController::class, 'search'])->name('search');
 
-// Articles
-Route::get('/article/{article:slug}', [ArticleController::class, 'show'])->name('article.show');
+    // Articles
+    Route::get('/article/{article:slug}', [ArticleController::class, 'show'])->name('article.show');
 
-// Categories
-Route::get('/category/{category:slug}', [ArticleController::class, 'category'])->name('category.show');
+    // Categories
+    Route::get('/category/{category:slug}', [ArticleController::class, 'category'])->name('category.show');
 
-// Tags
-Route::get('/tag/{tag:slug}', [ArticleController::class, 'tag'])->name('tag.show');
+    // Tags
+    Route::get('/tag/{tag:slug}', [ArticleController::class, 'tag'])->name('tag.show');
 
-// Ad tracking
-Route::get('/ad/click/{id}', [AdClickController::class, 'click'])->name('ad.click');
-Route::post('/ad/view/{id}', [AdClickController::class, 'view'])->name('ad.view');
+    // Ad tracking
+    Route::get('/ad/click/{id}', [AdClickController::class, 'click'])->name('ad.click');
+    Route::post('/ad/view/{id}', [AdClickController::class, 'view'])->name('ad.view');
+});
 
 // API endpoints for dynamic content
 Route::prefix('api')->group(function () {

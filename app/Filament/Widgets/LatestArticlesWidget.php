@@ -47,7 +47,7 @@ class LatestArticlesWidget extends BaseWidget
                     }),
 
                 Tables\Columns\TextColumn::make('views_count')
-                    ->label('Views')
+                    ->label(__('views'))
                     ->sortable()
                     ->numeric()
                     ->icon('heroicon-m-eye'),
@@ -60,9 +60,9 @@ class LatestArticlesWidget extends BaseWidget
                 Tables\Columns\TextColumn::make('published_at')
                     ->dateTime('d M Y, H:i')
                     ->sortable()
-                    ->default('Not published'),
+                    ->default(__('not_published')),
             ])
-            ->heading('Latest Articles')
-            ->description('10 most recent articles');
+            ->heading(__('latest_articles'))
+            ->description(__('ten_most_recent_articles'));
     }
 }

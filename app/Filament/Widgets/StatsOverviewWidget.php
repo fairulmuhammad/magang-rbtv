@@ -35,8 +35,8 @@ class StatsOverviewWidget extends BaseWidget
         $todayArticles = $stats['todayArticles'];
 
         return [
-            Stat::make('Total Articles', $totalArticles)
-                ->description('All articles in the system')
+            Stat::make(__('total_articles'), $totalArticles)
+                ->description(__('all_articles_system'))
                 ->descriptionIcon('heroicon-m-document-text')
                 ->color('primary')
                 ->chart([7, 12, 15, 18, 21, 24, $totalArticles])
@@ -44,40 +44,40 @@ class StatsOverviewWidget extends BaseWidget
                     'class' => 'fi-wi-stats-overview-stat',
                 ]),
 
-            Stat::make('Published Articles', $publishedArticles)
-                ->description('Live on the website')
+            Stat::make(__('published_articles'), $publishedArticles)
+                ->description(__('live_website'))
                 ->descriptionIcon('heroicon-m-check-circle')
                 ->color('success')
                 ->extraAttributes([
                     'class' => 'fi-wi-stats-overview-stat',
                 ]),
 
-            Stat::make('Draft Articles', $draftArticles)
-                ->description('Pending publication')
+            Stat::make(__('draft_articles'), $draftArticles)
+                ->description(__('pending_publication'))
                 ->descriptionIcon('heroicon-m-pencil-square')
                 ->color('warning')
                 ->extraAttributes([
                     'class' => 'fi-wi-stats-overview-stat',
                 ]),
 
-            Stat::make('Categories', $totalCategories)
-                ->description('Active categories')
+            Stat::make(__('categories'), $totalCategories)
+                ->description(__('active_categories'))
                 ->descriptionIcon('heroicon-m-tag')
                 ->color('info')
                 ->extraAttributes([
                     'class' => 'fi-wi-stats-overview-stat',
                 ]),
 
-            Stat::make('Total Users', $totalUsers)
-                ->description('Registered users')
+            Stat::make(__('total_users'), $totalUsers)
+                ->description(__('registered_users'))
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('primary')
                 ->extraAttributes([
                     'class' => 'fi-wi-stats-overview-stat',
                 ]),
 
-            Stat::make('Today\'s Articles', $todayArticles)
-                ->description('Created today')
+            Stat::make(__('todays_articles'), $todayArticles)
+                ->description(__('created_today'))
                 ->descriptionIcon('heroicon-m-calendar')
                 ->color($todayArticles > 0 ? 'success' : 'gray')
                 ->extraAttributes([

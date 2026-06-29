@@ -25,8 +25,8 @@ class User extends Authenticatable implements FilamentUser
         'email',
         'password',
         'role',
+        'locale',
     ];
-
     /**
      * Get the articles for the user.
      */
@@ -141,6 +141,7 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'locale' => 'string',
         ];
     }
 

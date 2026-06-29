@@ -28,9 +28,22 @@ class AdminPanelProvider extends PanelProvider
 {
     public function boot(): void
     {
+        // Register locale switch route inside admin panel
+        \Illuminate\Support\Facades\Route::middleware('web')->group(function () {
+            \Illuminate\Support\Facades\Route::post('/admin/locale/switch', [
+                \App\Http\Controllers\LocaleController::class, 'switch',
+            ])->name('filament.admin.locale.switch');
+        });
+
         FilamentView::registerRenderHook(
             PanelsRenderHook::TOPBAR_END,
             fn (): mixed => view('filament.admin.topbar.logout'),
+        );
+
+        // Language switcher before logout button
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::TOPBAR_END,
+            fn (): mixed => view('filament.admin.topbar.language-switcher'),
         );
     }
 
@@ -97,7 +110,7 @@ class AdminPanelProvider extends PanelProvider
                         shouldRegisterUserMenu: true,
                         shouldRegisterNavigation: false,
                         hasAvatars: false,
-                        slug: 'my-profile'
+                        slug: 'profile'
                     )
                     ->enableTwoFactorAuthentication(
                         force: false,
@@ -113,6 +126,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                \App\Http\Middleware\SetUserLocale::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

@@ -38,6 +38,11 @@ class UserForm
                     ->options(['admin' => 'Admin', 'editor' => 'Editor', 'writer' => 'Writer'])
                     ->default('writer')
                     ->required(),
+                Select::make('locale')
+                    ->label('Language')
+                    ->options(['en' => 'English', 'id' => 'Bahasa Indonesia'])
+                    ->default('en')
+                    ->required(),
             ]);
     }
 }

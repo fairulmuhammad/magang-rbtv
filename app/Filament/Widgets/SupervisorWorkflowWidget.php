@@ -18,12 +18,12 @@ class SupervisorWorkflowWidget extends WorkflowQueueWidget
 
     protected function getHeading(): string
     {
-        return 'Supervisor Queue';
+        return __('supervisor_queue');
     }
 
     protected function getDescription(): string
     {
-        return 'Submissions waiting for review and revised articles waiting to be checked again.';
+        return __('supervisor_queue_desc');
     }
 
     protected function getTone(): string

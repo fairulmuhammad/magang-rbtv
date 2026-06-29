@@ -18,12 +18,12 @@ class RedakturWorkflowWidget extends WorkflowQueueWidget
 
     protected function getHeading(): string
     {
-        return 'Redaktur Queue';
+        return __('redaktur_queue');
     }
 
     protected function getDescription(): string
     {
-        return 'Final review articles waiting for publication.';
+        return __('redaktur_queue_desc');
     }
 
     protected function getTone(): string
