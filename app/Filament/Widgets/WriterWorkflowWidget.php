@@ -38,7 +38,7 @@ class WriterWorkflowWidget extends WorkflowQueueWidget
 
     protected function getQuickLabel(): string
     {
-        return 'Writer';
+        return __('writer');
     }
 
     protected function getItems(): array
@@ -47,25 +47,25 @@ class WriterWorkflowWidget extends WorkflowQueueWidget
 
         return [
             [
-                'label' => 'Draft',
+                'label' => __('draft'),
                 'count' => Article::query()->where('user_id', $userId)->where('workflow_status', WorkflowStatus::Draft->value)->count(),
                 'url' => $this->queueUrl('writer_queue'),
                 'tone' => 'gray',
-                'hint' => 'Unsubmitted articles',
+                'hint' => __('unsubmitted_articles'),
             ],
             [
-                'label' => 'Revision Requested',
+                'label' => __('revision_requested'),
                 'count' => Article::query()->where('user_id', $userId)->where('workflow_status', WorkflowStatus::RevisionRequested->value)->count(),
                 'url' => $this->queueUrl('writer_queue'),
                 'tone' => 'warning',
-                'hint' => 'Needs editorial changes',
+                'hint' => __('needs_editorial_changes'),
             ],
             [
-                'label' => 'Needs Resubmit',
+                'label' => __('needs_resubmit'),
                 'count' => Article::query()->where('user_id', $userId)->where('workflow_status', WorkflowStatus::Revised->value)->count(),
                 'url' => $this->queueUrl('writer_queue'),
                 'tone' => 'info',
-                'hint' => 'Ready to send back',
+                'hint' => __('ready_to_send_back'),
             ],
         ];
     }

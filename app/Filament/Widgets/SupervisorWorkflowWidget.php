@@ -38,25 +38,25 @@ class SupervisorWorkflowWidget extends WorkflowQueueWidget
 
     protected function getQuickLabel(): string
     {
-        return 'Supervisor';
+        return __('supervisor');
     }
 
     protected function getItems(): array
     {
         return [
             [
-                'label' => 'Submitted',
+                'label' => __('submitted'),
                 'count' => Article::query()->where('workflow_status', WorkflowStatus::Submitted->value)->count(),
                 'url' => $this->queueUrl('supervisor_queue'),
                 'tone' => 'info',
-                'hint' => 'Waiting for the first review',
+                'hint' => __('waiting_first_review'),
             ],
             [
-                'label' => 'Revised Waiting Review',
+                'label' => __('revised_waiting_review'),
                 'count' => Article::query()->where('workflow_status', WorkflowStatus::Revised->value)->count(),
                 'url' => $this->queueUrl('supervisor_queue'),
                 'tone' => 'warning',
-                'hint' => 'Returned by the writer and ready again',
+                'hint' => __('returned_by_writer'),
             ],
         ];
     }

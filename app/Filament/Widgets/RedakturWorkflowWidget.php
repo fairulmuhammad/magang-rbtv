@@ -38,18 +38,18 @@ class RedakturWorkflowWidget extends WorkflowQueueWidget
 
     protected function getQuickLabel(): string
     {
-        return 'Redaktur';
+        return __('redaktur');
     }
 
     protected function getItems(): array
     {
         return [
             [
-                'label' => 'Final Review Queue',
+                'label' => __('final_review_queue'),
                 'count' => Article::query()->where('workflow_status', WorkflowStatus::FinalReview->value)->count(),
                 'url' => $this->queueUrl('redaktur_queue'),
                 'tone' => 'gray',
-                'hint' => 'Ready for final approval or publish',
+                'hint' => __('ready_final_approval'),
             ],
         ];
     }

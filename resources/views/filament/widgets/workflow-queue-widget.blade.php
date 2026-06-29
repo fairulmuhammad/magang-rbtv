@@ -61,7 +61,7 @@
                     </div>
 
                     <div style="margin-top:18px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:{{ $toneClass['bg'] }};">
-                        <span>Open queue</span>
+                        <span>{{ __('open_queue') }}</span>
                         <x-filament::icon icon="heroicon-m-arrow-right" class="h-4 w-4" />
                     </div>
                 </a>

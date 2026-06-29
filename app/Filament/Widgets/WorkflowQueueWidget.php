@@ -37,7 +37,7 @@ abstract class WorkflowQueueWidget extends Widget
 
     protected function getQuickLabel(): string
     {
-        return 'Queue';
+        return __('queue');
     }
 
     protected function getViewData(): array

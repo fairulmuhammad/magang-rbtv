@@ -1,0 +1,60 @@
+/* Top Bar Alignment & Spacing */
+.filament-top-bar {
+    min-height: 56px;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+/* Align all direct children on the same center line */
+.filament-top-bar > .flex {
+    align-items: center;
+}
+
+/* Ensure consistent gap on any horizontal spacing utility in the top bar */
+.filament-top-bar .space-x-2 > *:not(:last-child) {
+    margin-right: 0.5rem;
+}
+
+.filament-top-bar .space-x-3 > *:not(:last-child) {
+    margin-right: 0.75rem;
+}
+
+.filament-top-bar .space-x-4 > *:not(:last-child) {
+    margin-right: 1rem;
+}
+
+/* Force right-side inline items to align vertically centered */
+.filament-top-bar [class*="ml-"] {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+/* Make injected top-bar buttons share a consistent height & center alignment */
+.filament-top-bar .logout-button,
+.filament-top-bar .language-switcher-btn {
+    min-height: 32px;
+    line-height: 1.25;
+}
+
+/* Right-side action cluster alignment (keeps injected controls on one line) */
+.filament-top-bar [class*="ml-auto"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Container height control — prevents logo from pushing the bar taller */
+.filament-top-bar .fi-logo {
+    max-height: 40px;
+}
+
+/* Visual Separation */
+.filament-top-bar {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* Filament's user menu trigger padding for tighter alignment */
+.filament-top-bar .relative.group {
+    padding: 0.25rem;
+}
