@@ -226,113 +226,224 @@
 
 /* ===== TOP BAR RIGHT-SIDE SPACING & ALIGNMENT ===== */
 
-/* Logout form — remove margin-left (causes uneven spacing);
-   keep flex centering so icon sits on the same vertical line */
-.fi-topbar-logout-form {
+/* Adjust topbar height to keep it clean and non-bulky (56px) */
+.fi-topbar {
+    min-height: 3.5rem !important; /* 56px */
+    height: 3.5rem !important;
+}
+
+/* Align topbar end container and forms on the same vertical center line */
+.fi-topbar-end,
+.fi-topbar-logout-form,
+.fi-lang-switcher-form {
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: center !important;
+    height: 2.25rem !important; /* 36px */
 }
 
-.fi-topbar-logout-form button {
-    padding: 0.5rem !important;
-    border-radius: 0.5rem !important;
-    background-color: transparent !important;
-    transition: all 0.15s ease !important;
-}
-
-.fi-topbar-logout-form button:hover {
-    background-color: rgb(243, 244, 246) !important;
-}
-
-.dark .fi-topbar-logout-form button:hover {
-    background-color: rgb(55, 65, 81) !important;
-}
-
-/* Parent container that holds notification, avatar, logout, language switcher */
+/* Ensure right-side items are pushed to the end and have 4px (0.25rem) spacing */
 .fi-topbar-end {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 0.75rem !important;          /* consistent breathing room between every item */
-    justify-content: flex-end !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: 0 !important;
+    gap: 0.25rem !important; /* 4px spacing between notifications bell and user menu */
 }
 
-/* Every direct child (notification widget, avatar, logout, lang btn) —
-   force same vertical center line and uniform height */
-.fi-topbar-end > *,
-.fi-topbar-end > form {
-    display: flex !important;
-    align-items: center !important;
-    align-self: center !important;
-    height: auto !important;
-    min-height: 2.25rem !important;    /* uniform 36px hit area */
-    line-height: 1 !important;
+/* Even, tight 4px spacing between topbar end container and injected forms */
+.fi-topbar-end ~ .fi-topbar-logout-form,
+.fi-topbar-logout-form ~ .fi-lang-switcher-form {
+    margin-inline-start: 0.25rem !important;
+}
+
+/* Remove default browser/vendor margins for forms in topbar */
+.fi-topbar-logout-form,
+.fi-lang-switcher-form {
     margin: 0 !important;
+    padding: 0 !important;
 }
 
-/* Language switcher trigger — matches avatar button styling */
-.fi-lang-switcher-trigger {
+/* ===== LANGUAGE SWITCHER BUTTON STYLE ===== */
+.fi-lang-switcher-btn {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 0.375rem !important;
-    padding: 0.5rem 0.75rem !important;
-    font-size: 0.875rem !important;
-    font-weight: 500 !important;
-    line-height: 1.25rem !important;
-    border-radius: 0.5rem !important;
-    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
-    background-color: transparent !important;
-    color: rgb(107, 114, 128) !important;
-    border: none !important;
-    cursor: pointer !important;
-    white-space: nowrap !important;
-}
-
-.fi-lang-switcher-trigger:hover {
-    background-color: rgb(243, 244, 246) !important;
+    height: 2.25rem !important; /* 36px */
+    padding: 0 0.625rem !important;
+    font-size: 0.8125rem !important; /* text-xs/sm mix for compact look */
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid rgb(229, 231, 235) !important;
+    background-color: rgb(255, 255, 255) !important;
     color: rgb(55, 65, 81) !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
-.fi-lang-switcher-trigger:focus-visible {
-    outline: 2px solid rgb(59, 130, 246) !important;
-    outline-offset: 2px !important;
+.fi-lang-switcher-btn:hover {
+    background-color: rgb(243, 244, 246) !important;
+    border-color: rgb(209, 213, 219) !important;
+    color: rgb(17, 24, 39) !important;
 }
 
-/* Dark mode */
-.dark .fi-lang-switcher-trigger {
+.fi-lang-switcher-flag {
+    font-size: 1.125rem !important; /* clear flag visibility */
+    line-height: 1 !important;
+}
+
+.fi-lang-switcher-text {
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+}
+
+/* Dark mode language switcher */
+.dark .fi-lang-switcher-btn {
+    background-color: rgb(31, 41, 55) !important;
+    border-color: rgb(55, 65, 81) !important;
     color: rgb(209, 213, 219) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
 }
 
-.dark .fi-lang-switcher-trigger:hover {
+.dark .fi-lang-switcher-btn:hover {
     background-color: rgb(55, 65, 81) !important;
-    color: rgb(229, 231, 235) !important;
+    border-color: rgb(75, 85, 99) !important;
+    color: rgb(243, 244, 246) !important;
 }
 
-/* Language switcher icons */
-.fi-lang-switcher-icon {
+/* ===== LOGOUT BUTTON STYLE ===== */
+.fi-topbar-logout-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 2.25rem !important; /* 36px */
+    width: 2.25rem !important;  /* 36px (square) */
+    border-radius: 0.375rem !important;
+    border: 1px solid rgb(229, 231, 235) !important;
+    background-color: rgb(255, 255, 255) !important;
+    color: rgb(107, 114, 128) !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.fi-topbar-logout-btn:hover {
+    background-color: rgb(254, 242, 242) !important; /* subtle red tint */
+    border-color: rgb(252, 165, 165) !important;
+    color: rgb(239, 68, 68) !important; /* red icon */
+}
+
+.fi-topbar-logout-icon {
     width: 1.25rem !important;
     height: 1.25rem !important;
 }
 
-.fi-lang-switcher-chevron {
-    width: 1rem !important;
-    height: 1rem !important;
-    opacity: 0.6 !important;
+/* Dark mode logout */
+.dark .fi-topbar-logout-btn {
+    background-color: rgb(31, 41, 55) !important;
+    border-color: rgb(55, 65, 81) !important;
+    color: rgb(156, 163, 175) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
 }
 
-.fi-lang-switcher-label {
-    font-size: 0.875rem !important;
-    font-weight: 500 !important;
+.dark .fi-topbar-logout-btn:hover {
+    background-color: rgba(239, 68, 68, 0.1) !important; /* subtle dark red tint */
+    border-color: rgb(185, 28, 28) !important;
+    color: rgb(248, 113, 113) !important;
 }
 
-/* Language switcher dropdown — keeps consistent width */
-.fi-lang-switcher {
-    min-width: 220px !important;
+/* ===== UNIFORM NOTIFICATIONS & USER MENU STYLE ===== */
+
+/* Force database notification trigger to match other buttons in size and layout */
+.fi-database-notifications-trigger,
+.fi-topbar-end button.fi-icon-btn {
+    height: 2.25rem !important;
+    width: 2.25rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid rgb(229, 231, 235) !important;
+    background-color: rgb(255, 255, 255) !important;
+    color: rgb(107, 114, 128) !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
-.fi-lang-switcher .filament-dropdown-list-item {
-    padding: 0.5rem 1rem !important;
+.fi-database-notifications-trigger:hover,
+.fi-topbar-end button.fi-icon-btn:hover {
+    background-color: rgb(243, 244, 246) !important;
+    border-color: rgb(209, 213, 219) !important;
+    color: rgb(55, 65, 81) !important;
+}
+
+/* Dark mode database notifications */
+.dark .fi-database-notifications-trigger,
+.dark .fi-topbar-end button.fi-icon-btn {
+    background-color: rgb(31, 41, 55) !important;
+    border-color: rgb(55, 65, 81) !important;
+    color: rgb(156, 163, 175) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
+}
+
+.dark .fi-database-notifications-trigger:hover,
+.dark .fi-topbar-end button.fi-icon-btn:hover {
+    background-color: rgb(55, 65, 81) !important;
+    border-color: rgb(75, 85, 99) !important;
+    color: rgb(229, 231, 235) !important;
+}
+
+/* Make sure the badge count sits perfectly on the notification button */
+.fi-database-notifications-trigger span.fi-icon-btn-badge {
+    top: -2px !important;
+    right: -2px !important;
+}
+
+/* Style user menu trigger button to be a 36px square matching other buttons */
+.fi-user-menu button {
+    height: 2.25rem !important;
+    width: 2.25rem !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid rgb(229, 231, 235) !important;
+    background-color: rgb(255, 255, 255) !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.fi-user-menu button:hover {
+    background-color: rgb(243, 244, 246) !important;
+    border-color: rgb(209, 213, 219) !important;
+}
+
+/* Dark mode user menu */
+.dark .fi-user-menu button {
+    background-color: rgb(31, 41, 55) !important;
+    border-color: rgb(55, 65, 81) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
+}
+
+.dark .fi-user-menu button:hover {
+    background-color: rgb(55, 65, 81) !important;
+    border-color: rgb(75, 85, 99) !important;
+}
+
+/* Make initials avatar inside user menu trigger a clean square with rounded corners */
+.fi-user-menu .fi-avatar {
+    height: 100% !important;
+    width: 100% !important;
+    border-radius: 0.375rem !important; /* rounded-md */
+    font-size: 0.8125rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.025em !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
 }
 
 .dark .fi-ta-row:hover {

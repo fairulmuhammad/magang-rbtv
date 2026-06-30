@@ -175,6 +175,14 @@ Sesi ini berfokus pada kekuatan argumen penulisan, orisinalitas penelitian, dan 
     *   *Pertanyaan:* Mengapa Saudara menggunakan State Machine (State Transition Diagram) di samping Flowchart biasa pada pemodelan Bab III? Apa yang membedakannya?
     *   *Jawaban Terbaik:* Flowchart hanya menggambarkan urutan aktivitas (*flow of activities*) secara prosedural. Flowchart tidak mampu mendefinisikan perubahan status keadaan objek (*state transition*) secara formal beserta aturan validasi dan penolakan transisinya. Dengan *State Machine*, kita dapat memetakan semua kemungkinan keadaan naskah (*state*) dan kejadian pemicu (*event*) secara mutlak, sehingga implementasi kode database *state validation* dapat dijamin ketangguhannya tanpa celah logika.
 
+15. **Pemilihan Model Otorisasi RBAC vs DAC, MAC, dan ABAC**
+    *   *Pertanyaan:* Mengapa Saudara menggunakan model kontrol akses berbasis peran (RBAC)? Mengapa tidak menggunakan DAC, MAC, atau ABAC? Jelaskan perbandingannya dalam konteks portal berita Kabar Jogja!
+    *   *Jawaban Terbaik:* 
+        1. **DAC (Discretionary Access Control):** DAC memberikan wewenang penuh kepada pemilik objek (pembuat data) untuk membagikan atau membatasi hak akses objek tersebut kepada pengguna lain secara bebas. Model ini tidak cocok karena pada portal berita redaksional, hak akses harus dikendalikan secara terpusat oleh regulasi redaksi perusahaan, bukan diserahkan secara subjektif kepada masing-masing Penulis.
+        2. **MAC (Mandatory Access Control):** MAC membatasi akses secara sangat kaku berdasarkan klasifikasi keamanan sistem terpusat (seperti tingkat kerahasiaan militer: *Top Secret, Confidential*). Model ini terlalu kompleks dan tidak relevan untuk operasional portal berita publik.
+        3. **ABAC (Attribute-Based Access Control):** ABAC mengevaluasi hak akses secara dinamis berdasarkan berbagai kombinasi atribut (subjek, objek, lingkungan seperti IP, waktu, lokasi). ABAC sangat fleksibel tetapi memerlukan mesin pengambil keputusan (*Policy Decision Point*) yang rumit. Hal ini akan menjadi *over-engineering* bagi organisasi media seperti RBTV yang memiliki struktur operasional tetap, hierarkis, dan berbasis peran jabatan yang statis.
+        4. **RBAC (Role-Based Access Control):** RBAC memberikan wewenang akses langsung berdasarkan fungsi pekerjaan (peran/role) pengguna dalam organisasi. Karena operasional redaksi RBTV (Penulis, Editor, Administrator) secara nyata terbagi dalam peran-peran hierarkis dan kaku tersebut, RBAC merupakan model yang paling pas, paling efisien, mudah diimplementasikan, mudah diaudit, dan berkinerja tinggi.
+
 ---
 
 ### 🔹 Sesi 7: Pendalaman Arsitektur & Implementasi (Sesi Tambahan)
