@@ -1,17 +1,16 @@
 <form
     action="{{ filament()->getLogoutUrl() }}"
     method="post"
-    class="fi-topbar-logout-form"
+    class="fi-topbar-logout-form flex items-center"
 >
     @csrf
 
-    <x-filament::button
+    <x-filament::icon-button
         color="gray"
-        :icon="\Filament\Support\Icons\Heroicon::ArrowLeftOnRectangle"
-        labeled-from="sm"
+        icon="heroicon-o-arrow-left-on-rectangle"
+        label="Sign out"
         tag="button"
         type="submit"
-    >
-        Sign out
-    </x-filament::button>
+        tooltip="Sign out"
+    />
 </form>

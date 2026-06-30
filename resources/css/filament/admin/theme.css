@@ -176,6 +176,8 @@
 .fi-topbar {
     background-color: rgb(255, 255, 255) !important;
     border-bottom: 1px solid rgb(229, 231, 235);
+    min-height: 4rem; /* ~64px */
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 /* ===== FORMS ===== */
@@ -222,12 +224,116 @@
     display: none !important;
 }
 
+/* ===== TOP BAR RIGHT-SIDE SPACING & ALIGNMENT ===== */
+
+/* Logout form — remove margin-left (causes uneven spacing);
+   keep flex centering so icon sits on the same vertical line */
 .fi-topbar-logout-form {
-    display: flex;
-    align-items: center;
-    margin-left: 0.75rem;
+    display: inline-flex !important;
+    align-items: center !important;
 }
 
+.fi-topbar-logout-form button {
+    padding: 0.5rem !important;
+    border-radius: 0.5rem !important;
+    background-color: transparent !important;
+    transition: all 0.15s ease !important;
+}
+
+.fi-topbar-logout-form button:hover {
+    background-color: rgb(243, 244, 246) !important;
+}
+
+.dark .fi-topbar-logout-form button:hover {
+    background-color: rgb(55, 65, 81) !important;
+}
+
+/* Parent container that holds notification, avatar, logout, language switcher */
+.fi-topbar-end {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.75rem !important;          /* consistent breathing room between every item */
+    justify-content: flex-end !important;
+}
+
+/* Every direct child (notification widget, avatar, logout, lang btn) —
+   force same vertical center line and uniform height */
+.fi-topbar-end > *,
+.fi-topbar-end > form {
+    display: flex !important;
+    align-items: center !important;
+    align-self: center !important;
+    height: auto !important;
+    min-height: 2.25rem !important;    /* uniform 36px hit area */
+    line-height: 1 !important;
+    margin: 0 !important;
+}
+
+/* Language switcher trigger — matches avatar button styling */
+.fi-lang-switcher-trigger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.375rem !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    line-height: 1.25rem !important;
+    border-radius: 0.5rem !important;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    background-color: transparent !important;
+    color: rgb(107, 114, 128) !important;
+    border: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+}
+
+.fi-lang-switcher-trigger:hover {
+    background-color: rgb(243, 244, 246) !important;
+    color: rgb(55, 65, 81) !important;
+}
+
+.fi-lang-switcher-trigger:focus-visible {
+    outline: 2px solid rgb(59, 130, 246) !important;
+    outline-offset: 2px !important;
+}
+
+/* Dark mode */
+.dark .fi-lang-switcher-trigger {
+    color: rgb(209, 213, 219) !important;
+}
+
+.dark .fi-lang-switcher-trigger:hover {
+    background-color: rgb(55, 65, 81) !important;
+    color: rgb(229, 231, 235) !important;
+}
+
+/* Language switcher icons */
+.fi-lang-switcher-icon {
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+}
+
+.fi-lang-switcher-chevron {
+    width: 1rem !important;
+    height: 1rem !important;
+    opacity: 0.6 !important;
+}
+
+.fi-lang-switcher-label {
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+}
+
+/* Language switcher dropdown — keeps consistent width */
+.fi-lang-switcher {
+    min-width: 220px !important;
+}
+
+.fi-lang-switcher .filament-dropdown-list-item {
+    padding: 0.5rem 1rem !important;
+}
 
 .dark .fi-ta-row:hover {
     background-color: rgb(31, 41, 55) !important; /* Gray-800 */
