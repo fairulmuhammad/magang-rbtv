@@ -270,29 +270,29 @@ cp .env.example .env
 
 3. **Build and start Docker containers**
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 4. **Install dependencies inside container**
 ```bash
-docker exec -it magang-app composer install
-docker exec -it magang-app npm install
-docker exec -it magang-app npm run build
+docker compose exec app composer install
+docker compose exec app npm install
+docker compose exec app npm run build
 ```
 
 5. **Generate application key**
 ```bash
-docker exec -it magang-app php artisan key:generate
+docker compose exec app php artisan key:generate
 ```
 
 6. **Run migrations and seeders**
 ```bash
-docker exec -it magang-app php artisan migrate:fresh --seed
+docker compose exec app php artisan migrate:fresh --seed
 ```
 
 7. **Create admin user**
 ```bash
-docker exec -it magang-app php artisan make:filament-user
+docker compose exec app php artisan make:filament-user
 ```
 
 8. **Access the application**
@@ -405,27 +405,27 @@ cp .env.example .env
 nano .env  # or use your preferred editor
 
 # 3. Start Docker containers
-docker-compose up -d
+docker compose up -d
 
 # 4. Install PHP dependencies
-docker exec -it magang-app composer install
+docker compose exec app composer install
 
 # 5. Install Node dependencies
-docker exec -it magang-app npm install
+docker compose exec app npm install
 
 # 6. Generate application key
-docker exec -it magang-app php artisan key:generate
+docker compose exec app php artisan key:generate
 
 # 7. Run migrations and seeders
-docker exec -it magang-app php artisan migrate:fresh --seed
+docker compose exec app php artisan migrate:fresh --seed
 
 # 8. Build frontend assets
-docker exec -it magang-app npm run build
+docker compose exec app npm run build
 # Or for development with hot reload:
-docker exec -it magang-app npm run dev
+docker compose exec app npm run dev
 
 # 9. Create your admin account
-docker exec -it magang-app php artisan make:filament-user
+docker compose exec app php artisan make:filament-user
 # Follow prompts to set name, email, password
 
 # 10. Access the application
@@ -565,7 +565,7 @@ git push origin main
 php artisan test
 
 # Or with Docker
-docker exec -it magang-app php artisan test
+docker compose exec app php artisan test
 ```
 
 #### What to Contribute
