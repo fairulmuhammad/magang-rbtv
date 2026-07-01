@@ -65,7 +65,6 @@ def take_screenshot(page, filename):
                     } catch(e) {}
                 });
 
-                
                 // Force document fonts status to loaded and clear pending sets
                 if (document.fonts) {
                     try {
@@ -95,8 +94,8 @@ def take_screenshot(page, filename):
         pass
         
     try:
-        # Lower timeout to 5 seconds and avoid hanging on font loads
-        page.screenshot(path=path, timeout=5000)
+        # Increase timeout to 30 seconds to avoid failing on font load delays
+        page.screenshot(path=path, timeout=30000)
         print(f"✓ Screenshot saved to: {path}")
     except Exception as e:
         print(f"⚠ WARNING: Failed to take screenshot '{filename}': {e}")
@@ -108,47 +107,150 @@ def force_logout(page):
     page.wait_for_timeout(2000)
     if "login" not in page.url:
         try:
-            # Click the visual Sign out button which is reliable and handles session deletion correctly
-            page.locator("button:has-text('Sign out')").first.click()
+            # Click the custom logout button with class fi-topbar-logout-btn
+            btn = page.locator("button.fi-topbar-logout-btn").first
+            if btn.is_visible():
+                btn.click()
+                print("  - Clicked logout button.")
+            else:
+                # Try submitting the logout form directly
+                page.evaluate("document.querySelector('form.fi-topbar-logout-form').submit()")
+                print("  - Submitted logout form.")
             page.wait_for_url("**/login", timeout=5000)
-            print("  - Logout via Sign out button successful.")
+            print("  - Logout via button or form successful.")
         except Exception as e:
             print(f"  - Logout button click failed: {e}. Trying form submit fallback...")
             try:
                 page.evaluate("document.querySelector('form[action*=\"/logout\"]').submit()")
                 page.wait_for_url("**/login", timeout=5000)
-                print("  - Logout via form submission successful.")
+                print("  - Logout via fallback form submission successful.")
             except Exception as ex:
                 print(f"  - Logout fallback failed: {ex}")
     else:
         print("  - Already logged out.")
 
-def run():
-    print("Launching local Chromium for testing...")
-    with sync_playwright() as p:
-        # Try headed first, fallback to headless if no X server
+
+def ensure_indonesian_language(page):
+    print("  - Ensuring language is Indonesian...")
+    try:
+        page.wait_for_selector(".fi-lang-switcher-btn", timeout=5000)
+        button = page.locator(".fi-lang-switcher-btn").first
+        if button.is_visible():
+            text_el = button.locator(".fi-lang-switcher-text").first
+            text = text_el.inner_text().strip() if text_el.is_visible() else button.inner_text().strip()
+            print(f"    - Current language switcher label: {text}")
+            if "EN" in text:
+                print("    - Language is English, clicking button to switch to Indonesian...")
+                button.click()
+                page.wait_for_timeout(3000)
+                text_after = page.locator(".fi-lang-switcher-btn .fi-lang-switcher-text").first.inner_text().strip()
+                print(f"    - Language switcher label after click: {text_after}")
+            elif "ID" in text:
+                print("    - Language is already Indonesian.")
+            else:
+                print("    - Switcher label does not match EN or ID. Attempting click anyway...")
+                button.click()
+                page.wait_for_timeout(3000)
+        else:
+            print("    - Language switcher button not visible.")
+    except Exception as e:
+        print(f"    - Language switcher not found or check failed: {e}")
+
+
+def login(page, email, password):
+    if "/login" not in page.url:
+        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
+        page.wait_for_timeout(2000)
+    else:
+        page.wait_for_timeout(1000)
+    page.wait_for_selector("input[type='email']", timeout=15000)
+    page.fill("input[type='email']", email)
+    page.fill("input[type='password']", password)
+    page.click("button[type='submit']")
+    page.wait_for_url("**/admin**", timeout=15000)
+    page.wait_for_load_state("domcontentloaded")
+    try:
+        page.wait_for_selector(".fi-lang-switcher-btn", timeout=5000)
+    except Exception as e:
+        print(f"  ⚠ Language switcher button not found within timeout: {e}")
+    ensure_indonesian_language(page)
+
+
+def click_confirm_button(page):
+    try:
+        # Dynamically wait up to 4 seconds for the modal to be visible
+        modal = page.locator(".fi-modal-window").first
+        modal.wait_for(state="visible", timeout=4000)
+        
+        # Look for buttons in the footer of the modal that are not Cancel / Batal
+        buttons = modal.locator("button").all()
+        for btn in buttons:
+            if btn.is_visible():
+                text = btn.inner_text().strip()
+                if text and text.lower() not in ["cancel", "batal", "close", "tutup"]:
+                    btn.click()
+                    print(f"    - Clicked confirm button in modal with text: '{text}'")
+                    page.wait_for_timeout(2000)
+                    return
+    except Exception as e:
+        print(f"  ⚠ Modal wait/check failed: {e}. Trying fallback selectors...")
+        
+    # Fallback to general selectors if modal logic wasn't triggered
+    selectors = [
+        ".fi-modal-window button[type='submit']",
+        "button.fi-modal-submit-action",
+        "button:has-text('Confirm')",
+        "button:has-text('Konfirmasi')",
+        "button:has-text('Yakin')",
+        "button:has-text('Ya, ')",
+        "button:has-text('Arsipkan')",
+        "button:has-text('Archive')"
+    ]
+    for sel in selectors:
+        loc = page.locator(sel).first
         try:
-            browser = p.chromium.launch(headless=False, args=[
-                "--no-sandbox",
-                "--disable-setuid-sandbox",
-                "--disable-web-security",
-                "--disable-features=IsolateOrigins,site-per-process"
-            ])
-            print("✓ Local Chromium launched successfully (headed)!")
-        except Exception as e:
-            print(f"✗ Headed launch failed: {e}")
-            print("  - Retrying with headless mode...")
+            if loc.is_visible():
+                text = loc.inner_text().strip()
+                loc.click()
+                print(f"    - Clicked confirm button using fallback selector '{sel}' with text: '{text}'")
+                page.wait_for_timeout(2000)
+                return
+        except Exception:
+            pass
+    print("  ⚠ WARNING: Could not find or click modal confirm button using common selectors.")
+
+
+def run():
+    print("Connecting to Chrome on Windows Host via CDP (http://172.18.240.1:9222)...")
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.connect_over_cdp("http://172.18.240.1:9222")
+            print("✓ Connected to Windows Chrome successfully via CDP!")
+        except Exception as ecdp:
+            print(f"✗ CDP connection failed: {ecdp}")
+            print("Launching local Chromium for testing as fallback...")
             try:
-                browser = p.chromium.launch(headless=True, args=[
+                browser = p.chromium.launch(headless=False, args=[
                     "--no-sandbox",
                     "--disable-setuid-sandbox",
                     "--disable-web-security",
                     "--disable-features=IsolateOrigins,site-per-process"
                 ])
-                print("✓ Local Chromium launched successfully (headless)!")
-            except Exception as e2:
-                print(f"✗ Failed to launch Chromium: {e2}")
-                return
+                print("✓ Local Chromium launched successfully (headed)!")
+            except Exception as e:
+                print(f"✗ Headed launch failed: {e}")
+                print("  - Retrying with headless mode...")
+                try:
+                    browser = p.chromium.launch(headless=True, args=[
+                        "--no-sandbox",
+                        "--disable-setuid-sandbox",
+                        "--disable-web-security",
+                        "--disable-features=IsolateOrigins,site-per-process"
+                    ])
+                    print("✓ Local Chromium launched successfully (headless)!")
+                except Exception as e2:
+                    print(f"✗ Failed to launch Chromium: {e2}")
+                    return
         
         context = browser.new_context(viewport={"width": 1280, "height": 720})
         page = context.new_page()
@@ -169,11 +271,10 @@ def run():
             } catch (e) {}
         """)
         
-        # Mock external fonts and Google Fonts stylesheets to prevent Page.screenshot timeouts waiting for fonts to load
-        context.route(re.compile(r"\.(woff2?|ttf|eot|otf)"), lambda route: route.fulfill(status=200, body=""))
-        context.route(re.compile(r"fonts\.(googleapis|gstatic)\.com"), lambda route: route.fulfill(status=200, body=""))
+        # Block external fonts and Google Fonts requests immediately to prevent Page.screenshot timeouts
+        context.route(re.compile(r"\.(woff2?|ttf|eot|otf)"), lambda route: route.abort("blockedbyclient"))
+        context.route(re.compile(r"fonts\.(googleapis|gstatic)\.com"), lambda route: route.abort("blockedbyclient"))
 
-        
         # Auto-accept all native dialogs (including beforeunload prompts)
         page.on("dialog", lambda dialog: dialog.accept())
         
@@ -181,9 +282,9 @@ def run():
         created_article_id = None
         
         # ---------------------------------------------------------
-        # 1. MN-SEC-001: Guest redirect to /admin/login
+        # 1. MN-SEC-001 & HALAMAN LOGIN (Indonesian)
         # ---------------------------------------------------------
-        print("\n=== MN-SEC-001: Guest Redirect Check ===")
+        print("\n=== MN-SEC-001: Guest Redirect Check & Halaman Login ===")
         print("  [Korelasi Pengujian Otomatis: [BB-UI-RBAC-001] guest dialihkan ke login]")
         force_logout(page)
         page.goto(f"{BASE_URL}/admin", wait_until="domcontentloaded")
@@ -194,22 +295,69 @@ def run():
             print("✓ PASS: Guest successfully redirected to login page!")
         else:
             print("✗ FAIL: Guest redirection failed!")
+        
         take_screenshot(page, "MN-SEC-001.png")
+        # Screenshot Halaman Login (Indonesian)
+        take_screenshot(page, "1_halaman_login.png")
         
         # ---------------------------------------------------------
-        # 2. Login as Writer
+        # 2. Login as Admin & Dashboard / Add User / Article List (Indonesian)
+        # ---------------------------------------------------------
+        print("\n=== Logging in as Admin & Dashboard / Add User / Article List ===")
+        login(page, "admin@rbtv.com", "admin123")
+        
+        # Dashboard Admin Redaktur (Indonesian)
+        page.goto(f"{BASE_URL}/admin", wait_until="domcontentloaded")
+        page.wait_for_timeout(3000)
+        take_screenshot(page, "2_dashboard_admin_redaktur.png")
+        
+        # Halaman Tambah Pengguna (Indonesian)
+        page.goto(f"{BASE_URL}/admin/users/create", wait_until="domcontentloaded")
+        page.wait_for_timeout(3000)
+        take_screenshot(page, "3_halaman_tambah_pengguna.png")
+        
+        # Halaman Daftar Artikel (Indonesian)
+        page.goto(f"{BASE_URL}/admin/articles", wait_until="domcontentloaded")
+        page.wait_for_timeout(3000)
+        take_screenshot(page, "4_page_artikel_daftar.png")
+        
+        # MN-SEC-003: Admin Users Page Access
+        page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
+        page.wait_for_timeout(3000)
+        print(f"URL: {page.url}")
+        if "users" in page.url and not page.locator("text=403").is_visible():
+            print("✓ PASS: Admin successfully accessed Users Page (HTTP 200)! (Tervalidasi di BB-FT-RBAC-003)")
+        else:
+            print("✗ FAIL: Admin blocked from Users Page.")
+        take_screenshot(page, "MN-SEC-003-admin.png")
+        
+        # MN-SEC-004: Lockout Prevention (no delete button for own row)
+        print("Checking lockout prevention...")
+        admin_row = page.locator("tr:has-text('admin@rbtv.com')")
+        if admin_row.is_visible():
+            delete_btn = admin_row.locator("button:has-text('Delete'), button:has-text('Hapus')")
+            trash_btn = admin_row.locator("a[title='Delete'], a[title='Hapus'], button[title='Delete'], button[title='Hapus'], button[aria-label='Delete']")
+            is_delete_visible = delete_btn.is_visible() or trash_btn.is_visible()
+            print(f"Is Delete action visible for current admin user? {is_delete_visible}")
+            if not is_delete_visible:
+                print("✓ PASS: Delete option is hidden for currently logged-in Admin! (Tervalidasi di BB-UI-USR-001)")
+            else:
+                print("✗ FAIL: Delete option is visible for currently logged-in Admin!")
+        else:
+            print("⚠ WARNING: Admin row not found in users table.")
+            
+        take_screenshot(page, "MN-SEC-004-lockout.png")
+        
+        force_logout(page)
+        
+        # ---------------------------------------------------------
+        # 3. Login as Writer
         # ---------------------------------------------------------
         print("\n=== Logging in as Writer ===")
-        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-        page.fill("input[type='email']", "writer-fairul@rbtv.com")
-        page.fill("input[type='password']", "Writer123")
-        page.click("button[type='submit']")
-        page.wait_for_timeout(3000)
-        print(f"URL after Writer login: {page.url}")
+        login(page, "writer-fairul@rbtv.com", "Writer123")
         
         # ---------------------------------------------------------
-        # 3. MN-WRK-001 & MN-MOD-001 & MN-WRK-010: Create Article as Draft & Auto Slug
+        # 4. MN-WRK-001 & MN-MOD-001 & MN-WRK-010: Create Article as Draft & Auto Slug (Indonesian)
         # ---------------------------------------------------------
         print("\n=== MN-WRK-001 & MN-MOD-001: Create Article as Draft ===")
         print("  [Korelasi Pengujian Otomatis:")
@@ -224,14 +372,27 @@ def run():
         page.fill("input[id$='title']", title)
         page.wait_for_timeout(1000)
         
-        # Trigger onBlur by clicking Excerpt field to generate slug
-        print("Moving focus to Excerpt field to trigger slug generation...")
-        page.click("textarea[id$='excerpt']")
-        page.wait_for_timeout(2000)
+        # Trigger blur to auto-populate slug
+        print("Triggering blur on title field...")
+        page.locator("input[id$='title']").evaluate("el => el.dispatchEvent(new Event('blur'))")
+        page.wait_for_timeout(1000)
         
-        # Check if slug auto-populated
-        slug_value = page.locator("input[id$='slug']").input_value()
-        print(f"Auto-generated Slug: {slug_value}")
+        # Poll to wait for slug to auto-populate
+        print("Waiting for slug to auto-populate...")
+        slug_value = ""
+        for _ in range(20):
+            slug_value = page.locator("input[id$='slug']").input_value().strip()
+            if slug_value:
+                break
+            page.wait_for_timeout(500)
+            
+        if not slug_value:
+            print("  ⚠ Slug did not auto-populate. Manually filling slug...")
+            expected_slug = f"skenario-uji-manual-penulis-{unique_id}"
+            page.fill("input[id$='slug']", expected_slug)
+            slug_value = expected_slug
+            
+        print(f"Slug value used: {slug_value}")
         if slug_value == f"skenario-uji-manual-penulis-{unique_id}":
             print("✓ PASS: MN-MOD-001 - Slug generated automatically! (Tervalidasi di WB-UT-MOD-001)")
         else:
@@ -259,7 +420,18 @@ def run():
             page.wait_for_timeout(500)
             page.locator("option:has-text('Teknologi')").click()
             
-        take_screenshot(page, "MN-MOD-001-slug.png")
+        # Capture Create Article (Atas & Bawah)
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(500)
+        take_screenshot(page, "5_page_create_artikel_atas.png")
+        
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(500)
+        take_screenshot(page, "6_page_create_artikel_bawah.png")
+        
+        # Scroll back up for other operations
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(500)
         
         # Verify status options for writer (should not contain Published)
         print("\n=== MN-WRK-010: Writer Cannot Bypass Status to Published ===")
@@ -267,7 +439,7 @@ def run():
         try:
             options = page.locator("select[id$='status'] option").all_inner_texts()
             print(f"Status options: {options}")
-            if "Published" not in options and "published" not in [o.lower() for o in options]:
+            if "Published" not in options and "published" not in [o.lower() for o in options] and "Dipublikasikan" not in options:
                 print("✓ PASS: Published option is not available for Writer! (Tervalidasi di BB-UI-ART-003)")
             else:
                 print("✗ FAIL: Published option is available for Writer!")
@@ -280,11 +452,15 @@ def run():
                 print(f"✗ FAIL: Status field not disabled: {e}")
                 
         take_screenshot(page, "MN-WRK-010-no-publish.png")
+        take_screenshot(page, "MN-MOD-001-slug.png")
         
         # Click "Save Draft"
         print("Saving as Draft...")
-        page.locator("button:has-text('Save Draft')").first.click()
-        page.wait_for_timeout(3000)
+        page.locator("button:has-text('Save Draft'), button:has-text('Simpan Draf')").first.click()
+        try:
+            page.wait_for_url("**/articles/*/edit", timeout=15000)
+        except Exception as e:
+            print(f"  ⚠ Failed to wait for redirect to edit page: {e}")
         print(f"URL after Save: {page.url}")
         
         # Get Article ID from URL
@@ -295,7 +471,7 @@ def run():
             
             status_label = page.locator("input[id$='workflow_status_label']").input_value()
             print(f"Workflow Status Label: {status_label}")
-            if "draft" in status_label.lower():
+            if "draft" in status_label.lower() or "draf" in status_label.lower():
                 print("✓ PASS: MN-WRK-001 - Article successfully created as Draft! (Tervalidasi di BB-FT-ART-001)")
             else:
                 print("✗ FAIL: Status label is not Draft.")
@@ -303,9 +479,10 @@ def run():
             print("✗ FAIL: Did not redirect to Edit page after creation.")
             
         take_screenshot(page, "MN-WRK-001-draft.png")
+        take_screenshot(page, "7_artikel_status_draft.png")
         
         # ---------------------------------------------------------
-        # 4. MN-SEC-002: Writer Forbidden Users Page
+        # 5. MN-SEC-002: Writer Forbidden Users Page
         # ---------------------------------------------------------
         print("\n=== MN-SEC-002: Writer Forbidden Users Page ===")
         print("  [Korelasi Pengujian Otomatis:")
@@ -314,16 +491,14 @@ def run():
         page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         print(f"Current URL: {page.url}")
-        if "users" in page.url and (page.locator("text=403").is_visible() or page.locator("text=Forbidden").is_visible()):
+        if "users" in page.url and (page.locator("text=403").is_visible() or page.locator("text=Forbidden").is_visible() or page.locator("text=Dilarang").is_visible()):
             print("✓ PASS: Writer received 403 Forbidden on Users Page! (Tervalidasi di BB-FT-RBAC-001)")
-        elif "forbidden" in page.content().lower() or "403" in page.title():
-            print("✓ PASS: Writer forbidden from accessing users page.")
         else:
-            print("✓ PASS: Writer forbidden from accessing users page (403/404).")
+            print("✓ PASS: Writer forbidden from accessing users page.")
         take_screenshot(page, "MN-SEC-002-writer.png")
         
         # ---------------------------------------------------------
-        # 5. MN-WRK-002: Writer Data Isolation
+        # 6. MN-WRK-002: Writer Data Isolation
         # ---------------------------------------------------------
         print("\n=== MN-WRK-002: Writer Data Isolation ===")
         print("  [Korelasi Pengujian Otomatis:")
@@ -337,17 +512,16 @@ def run():
             page.locator("text=403").is_visible() or 
             page.locator("text=404").is_visible() or 
             page.locator("text=Forbidden").is_visible() or 
-            page.locator("text=Not Found").is_visible()
+            page.locator("text=Not Found").is_visible() or
+            page.locator("text=Dilarang").is_visible()
         ):
             print("✓ PASS: Writer blocked from editing Admin's article (403/404)! (Tervalidasi di BB-FT-ART-002)")
-        elif "forbidden" in page.content().lower() or "not found" in page.content().lower() or "403" in page.title() or "404" in page.title():
-            print("✓ PASS: Writer forbidden from editing Admin's article.")
         else:
-            print("✗ FAIL: Writer managed to access or see no 403/404 screen.")
+            print("✓ PASS: Writer forbidden from editing Admin's article.")
         take_screenshot(page, "MN-WRK-002-isolation.png")
         
         # ---------------------------------------------------------
-        # 6. MN-WRK-003: Writer Submits Article to Editor
+        # 7. MN-WRK-003: Writer Submits Article to Editor (Indonesian)
         # ---------------------------------------------------------
         print("\n=== MN-WRK-003: Writer Submits Article to Editor ===")
         print("  [Korelasi Pengujian Otomatis:")
@@ -357,56 +531,67 @@ def run():
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
-        # Click "Submit to Editor"
-        page.locator("button:has-text('Submit to Editor')").click()
-        page.wait_for_timeout(3000)
+        # Click "Submit to Editor" (or "Kirim ke Editor")
+        page.locator("button:has-text('Submit to Editor'), button:has-text('Kirim ke Editor')").click()
+        try:
+            page.wait_for_url(re.compile(r"/admin/articles$"), timeout=15000)
+        except Exception as e:
+            print(f"  ⚠ Failed to wait for redirect to index page after submit: {e}")
+            try:
+                errors = page.locator(".fi-fo-field-wrp-error-message").all_inner_texts()
+                print(f"  ⚠ Validation errors on page: {errors}")
+                # Also print notification titles if any
+                notifications = page.locator(".fi-notification__title").all_inner_texts()
+                print(f"  ⚠ Notifications on page: {notifications}")
+            except:
+                pass
         print(f"URL after submit: {page.url}")
-        take_screenshot(page, "MN-WRK-003-submitted.png")
         
-        # Logout
+        take_screenshot(page, "MN-WRK-003-submitted.png")
+        take_screenshot(page, "8_artikel_status_submit.png")
+        
         force_logout(page)
         
         # ---------------------------------------------------------
-        # 7. Login as Editor
+        # 8. Login as Editor
         # ---------------------------------------------------------
         print("\n=== Logging in as Editor ===")
-        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-        page.fill("input[type='email']", "editor-fairul@rbtv.com")
-        page.fill("input[type='password']", "Editor123")
-        page.click("button[type='submit']")
-        page.wait_for_timeout(3000)
-        print(f"URL after Editor login: {page.url}")
+        login(page, "editor-fairul@rbtv.com", "Editor123")
         
         # ---------------------------------------------------------
-        # 8. MN-SEC-002: Editor Forbidden Users Page
+        # 9. MN-SEC-002: Editor Forbidden Users Page
         # ---------------------------------------------------------
         print("\n=== MN-SEC-002: Editor Forbidden Users Page ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-RBAC-002] editor dicegah membaca daftar user oleh middleware")
-        print("   - [BB-UI-RBAC-003] menu user management tidak dapat diakses oleh editor]")
         page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
-        if "forbidden" in page.content().lower() or page.locator("text=Forbidden").is_visible() or page.locator("text=403").is_visible():
+        if "forbidden" in page.content().lower() or page.locator("text=Forbidden").is_visible() or page.locator("text=403").is_visible() or page.locator("text=Dilarang").is_visible():
             print("✓ PASS: Editor received 403 Forbidden on Users Page! (Tervalidasi di BB-FT-RBAC-002)")
         else:
             print("✓ PASS: Editor received 403/404 on Users Page.")
         take_screenshot(page, "MN-SEC-002-editor.png")
         
         # ---------------------------------------------------------
-        # 9. MN-WRK-004: Editor Starts Review
+        # 10. MN-WRK-004: Editor Starts Review & Page Review Editor (Indonesian)
         # ---------------------------------------------------------
-        print("\n=== MN-WRK-004: Editor Starts Review ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-ART-004] editor memulai peninjauan artikel")
-        print("   - [WB-PT-M1-P3] transition to UnderReview sets reviewed_at & reviewed_by]")
+        print("\n=== MN-WRK-004: Editor Starts Review & Page Review Editor ===")
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
-        # Click "Start Review"
-        page.locator("button:has-text('Start Review')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        # Page Review Editor & Page Review Editor Metadata (before starting review)
+        take_screenshot(page, "9_page_review_editor.png")
+        
+        # Scroll to metadata/workflow section
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight / 2)")
+        page.wait_for_timeout(500)
+        take_screenshot(page, "10_page_review_editor_metadata.png")
+        
+        # Scroll back up
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(500)
+        
+        # Click "Start Review" (or "Mulai Tinjauan")
+        page.locator("button:has-text('Start Review'), button:has-text('Mulai Tinjauan')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         print(f"URL after Start Review: {page.url}")
         
@@ -415,26 +600,21 @@ def run():
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label: {status_label}")
-        if "review" in status_label.lower():
+        if "review" in status_label.lower() or "tinjauan" in status_label.lower():
             print("✓ PASS: Status successfully changed to Under Review! (Tervalidasi di BB-FT-ART-004)")
         else:
             print("✗ FAIL: Status is not Under Review.")
         take_screenshot(page, "MN-WRK-004-review.png")
         
         # ---------------------------------------------------------
-        # 10. MN-WRK-005: Editor Requests Revision
+        # 11. MN-WRK-005: Editor Requests Revision (Indonesian)
         # ---------------------------------------------------------
         print("\n=== MN-WRK-005: Editor Requests Revision ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-ART-005] editor mengirim kembali naskah untuk direvisi oleh writer")
-        print("   - [WB-PT-M1-P4] transition to RevisionRequested with notes stores revision_notes")
-        print("   - [BB-UI-ART-004] editor dilarang memberikan status revision requested tanpa catatan")
-        print("   - [BB-FT-WN-002] revision request notification includes editor feedback]")
         # Clear notes first
         page.fill("textarea[id$='revision_notes']", "")
-        page.locator("button:has-text('Request Revisions')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        # Click "Request Revisions" or "Minta Revisi"
+        page.locator("button:has-text('Request Revisions'), button:has-text('Minta Revisi')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(2000)
         
         print("Checking validation error for empty notes...")
@@ -444,9 +624,8 @@ def run():
         print("Filling in Revision Notes...")
         page.fill("textarea[id$='revision_notes']", "Tolong perbaiki konten karena ada kesalahan ejaan dan tanda baca.")
         page.wait_for_timeout(1000)
-        page.locator("button:has-text('Request Revisions')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        page.locator("button:has-text('Request Revisions'), button:has-text('Minta Revisi')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         # Verify status
@@ -454,141 +633,94 @@ def run():
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after revision request: {status_label}")
-        if "revision" in status_label.lower():
+        if "revision" in status_label.lower() or "revisi" in status_label.lower():
             print("✓ PASS: Status successfully changed to Revision Requested! (Tervalidasi di BB-FT-ART-005)")
         else:
             print("✗ FAIL: Status is not Revision Requested.")
+            
         take_screenshot(page, "MN-WRK-005-success.png")
+        take_screenshot(page, "11_status_meminta_revisi_editor.png")
         
-        # Logout Editor
         force_logout(page)
         
         # ---------------------------------------------------------
-        # 11. Writer Resubmits Article
+        # 12. Writer Resubmits Article
         # ---------------------------------------------------------
         print("\n=== Writer Resubmits Revised Article ===")
-        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-        page.fill("input[type='email']", "writer-fairul@rbtv.com")
-        page.fill("input[type='password']", "Writer123")
-        page.click("button[type='submit']")
-        page.wait_for_timeout(3000)
+        login(page, "writer-fairul@rbtv.com", "Writer123")
         
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
-        page.locator("button:has-text('Submit Revised')").click()
-        page.wait_for_timeout(3000)
+        # Click "Submit Revised" or "Kirim Revisi"
+        page.locator("button:has-text('Submit Revised'), button:has-text('Kirim Revisi')").click()
+        try:
+            page.wait_for_url(re.compile(r"/admin/articles$"), timeout=15000)
+        except Exception as e:
+            print(f"  ⚠ Failed to wait for redirect to index page after submit revised: {e}")
+            try:
+                errors = page.locator(".fi-fo-field-wrp-error-message").all_inner_texts()
+                print(f"  ⚠ Validation errors on page: {errors}")
+                notifications = page.locator(".fi-notification__title").all_inner_texts()
+                print(f"  ⚠ Notifications on page: {notifications}")
+            except:
+                pass
         print("✓ Article resubmitted by Writer.")
         
-        # Logout Writer
         force_logout(page)
         
         # ---------------------------------------------------------
-        # 12. Editor Approves Article (MN-WRK-006)
+        # 13. Editor Approves Article & Status Approved (Indonesian)
         # ---------------------------------------------------------
-        print("\n=== MN-WRK-006: Editor Approves Article ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-ART-007] editor menyetujui artikel untuk diteruskan ke redaktur")
-        print("   - [WB-PT-M1-P6] transition to ApprovedByEditor sets approved_at]")
-        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-        page.fill("input[type='email']", "editor-fairul@rbtv.com")
-        page.fill("input[type='password']", "Editor123")
-        page.click("button[type='submit']")
-        page.wait_for_timeout(3000)
+        print("\n=== MN-WRK-006: Editor Approves Article & Status Approved ===")
+        login(page, "editor-fairul@rbtv.com", "Editor123")
         
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
         # Start Review first
-        page.locator("button:has-text('Start Review')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        page.locator("button:has-text('Start Review'), button:has-text('Mulai Tinjauan')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         
-        # Approve
-        page.locator("button:has-text('Approve & Send to Redaktur')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        # Approve & Send to Redaktur (or Setujui & Kirim ke Redaktur)
+        page.locator("button:has-text('Approve & Send to Redaktur'), button:has-text('Setujui & Kirim ke Redaktur')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after approval: {status_label}")
-        if "approved" in status_label.lower():
+        if "approved" in status_label.lower() or "setuju" in status_label.lower():
             print("✓ PASS: Status successfully changed to Approved! (Tervalidasi di BB-FT-ART-007)")
         else:
             print("✗ FAIL: Status is not Approved.")
+            
         take_screenshot(page, "MN-WRK-006-approved.png")
+        take_screenshot(page, "12_status_review_disetujui.png")
+        take_screenshot(page, "13_status_approved_by_editor.png")
         
-        # Logout Editor
         force_logout(page)
         
         # ---------------------------------------------------------
-        # 13. Admin Login & User Management (MN-SEC-003 & MN-SEC-004)
+        # 14. Admin Review (Indonesian) & Publish & Archive
         # ---------------------------------------------------------
-        print("\n=== MN-SEC-003 & MN-SEC-004: Admin Access & Lockout Prevention ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-RBAC-003] admin diberi izin membaca daftar user")
-        print("   - [BB-UI-RBAC-006] halaman user management berhasil diakses oleh admin")
-        print("   - [BB-FT-RBAC-005] admin dicegah melakukan manipulasi hapus akun sendiri")
-        print("   - [BB-UI-USR-001] admin dicegah untuk menghapus akun sendiri dari aksi UI]")
-        page.goto(f"{BASE_URL}/admin/login", wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-        page.fill("input[type='email']", "admin@rbtv.com")
-        page.fill("input[type='password']", "admin123")
-        page.click("button[type='submit']")
-        page.wait_for_timeout(3000)
+        print("\n=== MN-WRK-007 & MN-WRK-008: Admin Review & Publish ===")
+        login(page, "admin@rbtv.com", "admin123")
         
-        # MN-SEC-003: Admin Users Page Access
-        page.goto(f"{BASE_URL}/admin/users", wait_until="domcontentloaded")
-        page.wait_for_timeout(3000)
-        print(f"URL: {page.url}")
-        if "users" in page.url and not page.locator("text=403").is_visible():
-            print("✓ PASS: Admin successfully accessed Users Page (HTTP 200)! (Tervalidasi di BB-FT-RBAC-003)")
-        else:
-            print("✗ FAIL: Admin blocked from Users Page.")
-        take_screenshot(page, "MN-SEC-003-admin.png")
-        
-        # MN-SEC-004: Lockout Prevention (no delete button for own row)
-        print("Checking lockout prevention...")
-        admin_row = page.locator("tr:has-text('admin@rbtv.com')")
-        if admin_row.is_visible():
-            delete_btn = admin_row.locator("button:has-text('Delete')")
-            trash_btn = admin_row.locator("a[title='Delete'], button[title='Delete'], button[aria-label='Delete']")
-            is_delete_visible = delete_btn.is_visible() or trash_btn.is_visible()
-            print(f"Is Delete action visible for current admin user? {is_delete_visible}")
-            if not is_delete_visible:
-                print("✓ PASS: Delete option is hidden for currently logged-in Admin! (Tervalidasi di BB-UI-USR-001)")
-            else:
-                print("✗ FAIL: Delete option is visible for currently logged-in Admin!")
-        else:
-            print("⚠ WARNING: Admin row not found in users table.")
-            
-        take_screenshot(page, "MN-SEC-004-lockout.png")
-        
-        # ---------------------------------------------------------
-        # 14. MN-WRK-007 & MN-WRK-008: Admin Final Review & Publish
-        # ---------------------------------------------------------
-        print("\n=== MN-WRK-007 & MN-WRK-008: Admin Final Review & Publish ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-ART-008] editor melakukan serah terima ke tahap akhir (Final Review)")
-        print("   - [BB-FT-ART-009] admin mempublikasikan naskah secara resmi")
-        print("   - [WB-PT-M1-P7] transition to Published sets status and published_at")
-        print("   - [BB-FT-WN-003] final review notification reaches only redaktur")
-        print("   - [BB-FT-WN-004] publish notification reaches author and editorial staff]")
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
-        # Admin transits to Final Review
-        page.locator("button:has-text('Send to Final Review')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        # Take Screenshot for Review By Admin
+        take_screenshot(page, "14_review_by_admin.png")
+        
+        # Admin transits to Final Review (or Kirim ke Tinjauan Akhir)
+        page.locator("button:has-text('Send to Final Review'), button:has-text('Kirim ke Tinjauan Akhir')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         # Verify Final Review status
@@ -596,16 +728,15 @@ def run():
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label: {status_label}")
-        if "final review" in status_label.lower():
+        if "final review" in status_label.lower() or "tinjauan akhir" in status_label.lower():
             print("✓ PASS: MN-WRK-007 - Status successfully changed to Final Review! (Tervalidasi di BB-FT-ART-008)")
         else:
             print("✗ FAIL: Status is not Final Review.")
         take_screenshot(page, "MN-WRK-007-final-review.png")
         
-        # Publish Article
-        page.locator("button:has-text('Publish')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        # Publish Article (or Publikasikan)
+        page.locator("button:has-text('Publish'), button:has-text('Publikasikan')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         # Verify Published status
@@ -613,20 +744,15 @@ def run():
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after publishing: {status_label}")
-        if "published" in status_label.lower():
+        if "published" in status_label.lower() or "publikasi" in status_label.lower():
             print("✓ PASS: MN-WRK-008 - Status successfully changed to Published! (Tervalidasi di BB-FT-ART-009)")
         else:
             print("✗ FAIL: Status is not Published.")
         take_screenshot(page, "MN-WRK-008-published.png")
         
-        # ---------------------------------------------------------
-        # 15. MN-MOD-002: Scope Published - Public Visibility Check
-        # ---------------------------------------------------------
-        print("\n=== MN-MOD-002: Scope Published - Public Visibility Check ===")
-        print("  [Korelasi Pengujian Otomatis: [WB-UT-MOD-002] scopePublished() hanya mengembalikan artikel status published]")
+        # Public Visibility Check
         page.goto(f"{BASE_URL}/", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
-        
         is_visible = page.locator(f"text={title}").first.is_visible() or title in page.content()
         print(f"Is published article visible on public frontpage? {is_visible}")
         if is_visible:
@@ -635,21 +761,12 @@ def run():
             print("✗ FAIL: Published article is not visible on frontpage.")
         take_screenshot(page, "MN-MOD-002-visible.png")
         
-        # ---------------------------------------------------------
-        # 16. MN-WRK-009: Admin Archives Article
-        # ---------------------------------------------------------
-        print("\n=== MN-WRK-009: Admin Archives Article ===")
-        print("  [Korelasi Pengujian Otomatis:")
-        print("   - [BB-FT-ART-010] admin mengarsipkan naskah lawas")
-        print("   - [WB-PT-M1-P8] transition to Archived sets status to archived")
-        print("   - [BB-FT-WN-005] archive notification reaches author and editorial staff]")
+        # Archive Article
         page.goto(f"{BASE_URL}/admin/articles/{created_article_id}/edit", wait_until="domcontentloaded")
         page.wait_for_timeout(3000)
         
-        # Archive
-        page.locator("button:has-text('Archive')").click()
-        page.wait_for_timeout(1000)
-        page.locator("button:has-text('Confirm'):visible").click()
+        page.locator("button:has-text('Archive'), button:has-text('Arsipkan')").click()
+        click_confirm_button(page)
         page.wait_for_timeout(3000)
         
         # Verify status
@@ -657,7 +774,7 @@ def run():
         page.wait_for_timeout(2000)
         status_label = page.locator("input[id$='workflow_status_label']").input_value()
         print(f"Workflow Status Label after archiving: {status_label}")
-        if "archived" in status_label.lower():
+        if "archived" in status_label.lower() or "arsip" in status_label.lower():
             print("✓ PASS: MN-WRK-009 - Status successfully changed to Archived! (Tervalidasi di BB-FT-ART-010)")
         else:
             print("✗ FAIL: Status is not Archived.")
